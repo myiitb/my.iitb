@@ -417,7 +417,7 @@
       attachments: mouUploadedFile ? [mouUploadedFile] : [],
       versions: mouFirstVersion(mode),
       trackChanges: [],
-      remarks: asDraft ? 'Draft — not yet submitted.' : 'Newly submitted — awaiting MOU Team review.',
+      remarks: '', // no automatic remark: it went stale as the MOU moved on; the status chip says where it is (2026-11-27, user)
       mouMember: null, // Manisha assigns it (2026-11-23, user)
       status: asDraft ? 'Initiated' : State.MOU_STATUS.team,
       statusLabel: asDraft ? 'Initiated' : State.MOU_STATUS.team,

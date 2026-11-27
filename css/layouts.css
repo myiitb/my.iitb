@@ -161,6 +161,8 @@ html:has(.app-shell) {
 
 /* ---------- Responsive shell ---------- */
 @media (max-width: 980px) {
+  /* The shell stacks and the whole page scrolls here, so the app-page lock (html:has(.app-shell)) is lifted. */
+  html:has(.app-shell) { overflow-y: auto; }
   .app-shell {
     flex-direction: column;
     height: auto;

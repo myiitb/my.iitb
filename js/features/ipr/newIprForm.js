@@ -222,7 +222,7 @@
       licensee: document.getElementById('iprLicensee').value.trim() || '—',
       publication: document.getElementById('iprPublication').value,
       certified: asDraft ? false : !!document.getElementById('chkCertifyIpr').checked,
-      remarks: asDraft ? 'Draft — not yet submitted.' : 'Newly submitted — awaiting IPR Team review.',
+      remarks: '', // no automatic remark (stale once the record moves on; 2026-11-27, user)
       status: asDraft ? 'Draft' : 'Under IPR Review',
       statusLabel: asDraft ? 'Draft' : 'Under IPR Review',
       pendingWith: asDraft ? null : 'iprt',
