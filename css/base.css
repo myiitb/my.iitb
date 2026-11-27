@@ -1,0 +1,94 @@
+/* Base — font setup, reset, body, code, numbers, links, form-control inheritance.
+   Split from main / components / dashboard.css on 2026-11-27 — rules moved, not changed. */
+
+/* ---------- Reset ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* DM Sans is drawn at one optical size, 14, at every text size — as Abhikalpa does (UI-1). Without it a 20 / 40 px
+   heading picks DM Sans's display cut and looks like another font. The font shorthand resets this, hence !important. */
+*,
+*::before,
+*::after { font-variation-settings: "opsz" 14 !important; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* rem base = the browser's 1rem (16px by default) at every screen width (UI-2, 2026-11-26): the sizes seen at
+     1440 are the sizes everywhere; wider screens get more room, not bigger chrome. Ctrl + / − and the browser's
+     font-size setting scale everything together. rem = draft px / 16. Spacing uses --space-* only. */
+  font-size: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--gray-700);
+  font-family: var(--font-sans);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Only DM Sans and DM Mono anywhere in V3 (2026-11-24, user): code-like tags would otherwise use the browser's
+   own monospace. */
+code, kbd, samp, pre { font-family: var(--font-mono); }
+
+/* ── Numeric values: DM Mono + tabular figures ────────────────────────────
+   Single source for every monetary / comparative number in tables and forms,
+   so columns of figures line up digit-for-digit. Add new numeric classes here
+   (or just use `.num`) — don't re-declare font-family in the other sheets.
+   `input.` / attribute selectors outrank `.field-input { font-family: inherit }`
+   in components.css, which loads after this sheet (app.css order). */
+.num,
+.data-table td.num,
+.budget-table td.amt,
+.budget-line .amt,
+.b-value,
+.budget-row .d-value,
+.fund-row .fr-value,
+.summary-item .s-value,
+.stat-tile .st-num,
+.balance-chip .bc-num,
+.hub-stat-value,
+.desk-card .desk-metric-value,
+.punch-times .pt-item .pt-value,
+.cal-tooltip-total strong,
+.seed-total-row span[id],
+input.b-amount,
+input.pct-input,
+.amount-field input,
+input[type="number"],
+input[inputmode="numeric"],
+input[inputmode="decimal"],
+.cost-table td.num,
+.hire-posts td.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; margin: -1px;
+}

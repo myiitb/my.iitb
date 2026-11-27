@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>window.MyIITB = window.MyIITB || {}; MyIITB.ROOT = '../../';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document — MyIITB V3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/app.css?v=20261127css2">
+</head>
+<body>
+<!-- Document viewer (UI rule 19, 2026-11-17): a document name anywhere opens here in a new tab; download
+     happens from this page. Opens without a role session (new tabs don't carry it), so no role header.
+     Linked by document id: ?doc=mou.<mouId>.<versionNo>. Placeholder preview — no real files in the prototype. -->
+<script src="../../js/core/iconSprite.js?v=20261127dir"></script>
+<header class="app-header">
+  <div class="header-left">
+    <img class="header-crest" src="../../assets/logos/iit-bombay-logo.svg" alt="IIT Bombay">
+    <div class="portal-title">
+      <strong>DRONA</strong>
+      <span>Indian Institute of Technology Bombay</span>
+    </div>
+  </div>
+</header>
+
+<main class="doc-viewer">
+  <div class="doc-viewer-bar">
+    <div>
+      <h1 class="doc-viewer-name" id="docName">Document</h1>
+      <p class="list-sub" id="docMeta" style="margin:0;"></p>
+    </div>
+    <button type="button" class="btn-accept btn-upload" id="docDownload">Download</button>
+  </div>
+  <div class="doc-viewer-page" id="docPage"></div>
+</main>
+
+<script src="../../js/components/uiComponents.js?v=20261127dir"></script>
+<script src="../../js/core/stateManager.js?v=20261127dir"></script>
+<script src="../../js/data/seedData.js?v=20261127dir"></script>
+<script src="../../js/core/mockData.js?v=20261127dir"></script>
+<script>
+(function () {
+  const esc = MyIITB.UI.escapeHtml;
+  const State = MyIITB.State;
+  const id = new URLSearchParams(location.search).get('doc') || '';
+  const parts = id.split('.');
+  let doc = null;
+  if (parts[0] === 'mou') {
+    const n = Number(parts[parts.length - 1]);
+    const mou = State.findById('mous', parts.slice(1, -1).join('.'));
+    const v = mou && State.mouVersions(mou).find((x) => Number(x.n) === n);
+    if (v) doc = { name: v.file, meta: 'Version ' + v.n + ' · uploaded by ' + (v.by || '—') + (v.at ? ' · ' + v.at : ''),
+      title: mou.title || mou.code || 'MOU', lines: [mou.code, v.comment].filter(Boolean) };
+  }
+  // Faculty portal: a past FSA report, ?doc=fsa.<year> (2026-11-19).
+  if (parts[0] === 'fsa' && /^\d{4}$/.test(parts[1] || '')) {
+    doc = { name: 'FSA report ' + parts[1] + '.pdf', meta: 'Faculty Self Assessment · ' + parts[1] + ' · released',
+      title: 'Faculty Self Assessment ' + parts[1], lines: ['Reviewed by HOD and Dean FA.'] };
+  }
+  // Faculty portal: an intern's card uploaded by the faculty, ?doc=intern.<name> (2026-11-20).
+  if (parts[0] === 'intern' && parts[1]) {
+    const who = decodeURIComponent(parts.slice(1).join('.'));
+    doc = { name: 'Intern card — ' + who + '.jpg', meta: 'Uploaded by the faculty · Faculty Portal › Student guidance',
+      title: 'Intern card', lines: [who] };
+  }
+  // IITB standard terms and conditions (B13, AJ review, 2026-11-24): linked from the T&C ticks — placeholder.
+  if (id === 'iitb.std-terms') {
+    doc = { name: 'IITB standard terms and conditions.pdf', meta: 'IRCC · IIT Bombay · placeholder until IRCC shares the current version',
+      title: 'IIT Bombay — standard terms and conditions', lines: ['Shared with the party on a project or MOU that uses Standard Terms & Conditions.'] };
+  }
+  // Ethics / biosafety clearance uploaded by the PI on New Project (2026-11-24) — placeholder.
+  if (id === 'ethics.clearance') {
+    doc = { name: 'Ethics_clearance.pdf', meta: 'Uploaded by the PI · New Project',
+      title: 'Institute ethics / biosafety clearance', lines: ['Clearance issued by the institute committee.'] };
+  }
+  const page = document.getElementById('docPage');
+  if (!doc) {
+    document.getElementById('docName').textContent = 'Document not found';
+    document.getElementById('docDownload').hidden = true;
+    page.innerHTML = '<p class="list-sub">This document is no longer available.</p>';
+    return;
+  }
+  document.title = doc.name + ' — MyIITB V3';
+  document.getElementById('docName').textContent = doc.name;
+  document.getElementById('docMeta').textContent = doc.meta;
+  page.innerHTML = '<p class="tutorial-note"><span class="ph-tag">Placeholder</span> The prototype stores no real files. The document shows here.</p>' +
+    '<h2>' + esc(doc.title) + '</h2>' + doc.lines.map((l) => '<p>' + esc(l) + '</p>').join('') +
+    Array.from({ length: 14 }, (_, i) => '<span class="doc-viewer-line" style="width:' + (i % 5 === 4 ? 55 : 100 - (i % 3) * 6) + '%"></span>').join('');
+  document.getElementById('docDownload').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['Placeholder for ' + doc.name + '\n' + doc.title + '\n' + doc.meta + '\n'], { type: 'text/plain' }));
+    a.download = doc.name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+})();
+</script>
+</body>
+</html>

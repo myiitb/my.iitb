@@ -2,14 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>window.MyIITB = window.MyIITB || {}; MyIITB.ROOT = '';</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MyIITB — Sign in</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/main.css?v=20261125opsz">
-<link rel="stylesheet" href="css/components.css?v=20261125type">
-<link rel="stylesheet" href="css/dashboard.css?v=20261125type">
+<link rel="stylesheet" href="css/app.css?v=20261127css2">
 <!-- Sign-in page (2026-11-18, user; restyled 2026-11-20 to match the IITB Computer Center LDAP sign-in).
      Left: purple panel with "Computer Center / IIT Bombay" and the logo in a white circle on the divider.
      Right: "Sign in with LDAP", pill fields, Remember me, a picture code and Login. Prototype: the username is a
@@ -63,7 +62,7 @@
 </style>
 </head>
 <body>
-<script src="js/iconSprite.js?v=20261118c1"></script>
+<script src="js/core/iconSprite.js?v=20261127dir"></script>
 
 <div class="sso">
   <aside class="sso-side">
@@ -93,11 +92,11 @@
 
 <p class="sso-foot" id="bootMeta">Loading…</p>
 
-<script src="js/uiComponents.js?v=20261124a10"></script>
-<script src="js/stateManager.js?v=20261127ph"></script>
-<script src="js/seedData.js?v=20261127ph"></script>
-<script src="js/mockData.js?v=20261123aband"></script>
-<script src="js/sessionChrome.js?v=20261124nav"></script>
+<script src="js/components/uiComponents.js?v=20261127dir"></script>
+<script src="js/core/stateManager.js?v=20261127dir"></script>
+<script src="js/data/seedData.js?v=20261127dir"></script>
+<script src="js/core/mockData.js?v=20261127dir"></script>
+<script src="js/core/sessionChrome.js?v=20261127dir"></script>
 <script>
 MyIITB.MockData.boot().then((state) => {
   MyIITB.State.clearSession();

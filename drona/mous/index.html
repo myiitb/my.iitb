@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>window.MyIITB = window.MyIITB || {}; MyIITB.ROOT = '../../';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOU detail — MyIITB V3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/app.css?v=20261127css2">
+</head>
+<body>
+<script src="../../js/core/iconSprite.js?v=20261127dir"></script>
+<header class="app-header">
+  <div class="header-left">
+    <button class="back-btn" type="button" id="detailBackBtn" aria-label="Back">
+      <svg class="icon" aria-hidden="true"><use href="#icon-back"></use></svg>
+    </button>
+    <img class="header-crest" src="../../assets/logos/iit-bombay-logo.svg" alt="IIT Bombay">
+    <div class="portal-title"><strong id="detailPortalStrong">DRONA</strong><span id="detailPortalSpan">Indian Institute of Technology Bombay</span></div>
+  </div>
+  <div class="header-right"><button class="icon-btn" type="button" data-settings aria-label="Settings" title="Settings"><svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg></button><div class="avatar">A</div></div>
+</header>
+
+<div class="app-shell detail-shell" id="detailRoot">
+  <nav class="app-sidebar" aria-label="Directory views" data-hub-nav>
+    <div class="nav-list">
+      <a class="nav-item" data-view="projects" href="../?view=projects"><svg class="icon" aria-hidden="true"><use href="#icon-briefcase"></use></svg>Projects</a>
+      <a class="nav-item" data-view="mous" href="../?view=mous"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>MOUs</a>
+      <a class="nav-item" data-view="team" href="../?view=team"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Human resources</a>
+      <a class="nav-item" data-view="ipr" href="../ipr/"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>IPR</a>
+      <span class="nav-item is-disabled" data-view="ethics" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>Ethics</span>
+      <span class="nav-item is-disabled" data-view="internships" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Internships</span>
+    </div>
+  </nav>
+  <main class="app-main">
+    <div class="page-wrap">
+      <div class="main-heading">
+        <h1 data-bind="title">—</h1>
+        <span class="detail-status-line" data-bind="statusLine"></span>
+      </div>
+      <section class="detail-card mou-draft-hero" id="sec-draft" hidden>
+        <h2>Draft — Track changes</h2>
+        <div data-bind="draft"></div>
+      </section>
+      <section class="detail-card" id="sec-details">
+        <div data-bind="body"></div>
+      </section>
+      <section class="detail-card wizard-cards-wrap" id="sec-log" data-bind="log" hidden></section>
+      <section class="detail-card" id="sec-actions" hidden>
+        <h2>Decision</h2>
+        <div data-bind="actions"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="../../js/components/uiComponents.js?v=20261127dir"></script>
+<script src="../../js/core/stateManager.js?v=20261127dir"></script>
+<script src="../../js/data/seedData.js?v=20261127dir"></script>
+<script src="../../js/core/mockData.js?v=20261127dir"></script>
+<script src="../../js/core/sessionChrome.js?v=20261127dir"></script>
+<script src="../../js/core/storeObserver.js?v=20261127dir"></script>
+<script src="../../js/data/facultyDirectorySeed.js?v=20261127dir"></script>
+<script src="../../js/features/drona/detailRenderer.js?v=20261127dir"></script>
+
+<template id="mouEditTpl">
+<div class="app-shell detail-shell">
+  <nav class="app-sidebar" aria-label="Directory views">
+    <div class="nav-list">
+      <a class="nav-item" data-view="projects" href="../?view=projects"><svg class="icon" aria-hidden="true"><use href="#icon-briefcase"></use></svg>Projects</a>
+      <a class="nav-item active" data-view="mous" href="../?view=mous"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>MOUs</a>
+      <a class="nav-item" data-view="team" href="../?view=team"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Human resources</a>
+      <a class="nav-item" data-view="ipr" href="../ipr/"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>IPR</a>
+      <span class="nav-item is-disabled" data-view="ethics" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>Ethics</span>
+      <span class="nav-item is-disabled" data-view="internships" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Internships</span>
+    </div>
+  </nav>
+<main class="form-page app-main">
+  <!-- "New MOU" is the band's heading now (FormDraft heading, 2026-11-24, user). -->
+
+  <!-- New MOU in three boxes (2026-11-23, user sketch + AJ review 20 Nov + MOU team talk 20 Nov):
+       1 Type of MOU and details · 2 Party (project contact card top right) · 3 Documents. Drona's own lists for
+       Type (Create / Review an agreement), Purpose and Category. -->
+  <form class="form-card mou-form" id="mouForm">
+    <div class="form-section mou-box">
+      <h2 class="section-heading">Type of MOU</h2>
+      <!-- D1 (AJ review, 2026-11-24, user): Link to a project comes first, then Type, then the kind; the draft upload
+           moved to the Documents box at the bottom (no reveal when Review is picked). Section headings are back. -->
+      <div class="form-row">
+        <div class="form-field" id="projectQuestionField">
+          <label for="mouProjectSelect">Link to a project</label>
+          <select class="field-select" id="mouProjectSelect">
+            <option value="">No project</option>
+          </select>
+          <span class="hint" id="noProjectNotice" hidden>You can link your project when you submit the project proposal as well.</span>
+        </div>
+        <div class="form-field" id="mouOpenMoreField">
+          <label>Can more projects link to this MOU?<span class="req-mark" aria-hidden="true">*</span></label>
+          <div class="radio-group yn-group">
+            <label class="radio-option"><input type="radio" name="mouOpenMoreNew" value="yes"> <span>Yes</span></label>
+            <label class="radio-option"><input type="radio" name="mouOpenMoreNew" value="no" checked> <span>No</span></label>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Order (2026-11-23, user): Type (Review → the first draft upload on the right, Figma 1179:1915; its comment a full
+           line under it) · "Is this a standard, master or specific agreement?" (Specific → link to a master agreement on the
+           right) · project link + more projects on one line · Purpose · Category · Scope · Co-PIs · term · outlay. -->
+      <div class="form-row">
+        <div class="form-field">
+          <label>Type<span class="req-mark" aria-hidden="true">*</span></label>
+          <div class="radio-group mou-inline-radios">
+            <label class="radio-option"><input type="radio" name="mouMode" value="create" checked> <span>Create an agreement</span></label>
+            <label class="radio-option"><input type="radio" name="mouMode" value="review"> <span>Review an agreement</span></label>
+          </div>
+        </div>
+        <div></div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label>Is this a standalone, master or specific agreement?<span class="req-mark" aria-hidden="true">*</span></label>
+          <div class="radio-group mou-inline-radios">
+            <label class="radio-option" title="One agreement on its own, linked to no other MOU"><input type="radio" name="mouKind" value="standalone" checked> <span>Standalone</span></label>
+            <label class="radio-option" title="Sets the terms that later specific agreements work under"><input type="radio" name="mouKind" value="master"> <span>Master</span></label>
+            <label class="radio-option" title="Works under a master agreement already in place"><input type="radio" name="mouKind" value="specific"> <span>Specific</span></label>
+          </div>
+        </div>
+        <div class="form-field" id="mouMasterField" hidden>
+          <label for="mouMasterSelect">Link to a master agreement (if any)</label>
+          <select class="field-select" id="mouMasterSelect"></select>
+          <span class="hint" id="mouMasterHint"></span>
+        </div>
+        <!-- Standard T&C tick (2026-11-23, user): only Create + Standard — a client's draft (Review) brings its own terms.
+             Shares the right-hand slot with the master field, so changing Type or kind moves nothing below. -->
+        <div class="form-field" id="mouStdTermsRow" hidden>
+          <label class="radio-option"><input type="checkbox" id="mouStdTerms"> <span>I agree to share the IITB standard terms and conditions with the party.<span class="req-mark" aria-hidden="true">*</span></span></label>
+          <a class="doc-link std-terms-link" href="../document/?doc=iitb.std-terms" target="_blank" rel="noopener">Read IITB's standard terms</a>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="mouPurposeSel">Purpose<span class="req-mark" aria-hidden="true">*</span></label>
+          <select class="field-select" id="mouPurposeSel">
+            <option value="">Select</option>
+            <option>Sponsored Project</option>
+            <option>Consultancy Project</option>
+            <option>Discussions</option>
+            <option>Licensing Technology</option>
+            <option>Donation Related</option>
+            <option>Student Sponsorship</option>
+            <option>Setting up of Lab/Centre</option>
+            <option>Research Collaboration with University</option>
+            <option>Research Collaboration with Company</option>
+            <option>Any Other</option>
+          </select>
+        </div>
+        <div class="form-field" id="mouPurposeOtherField" hidden>
+          <label for="mouPurposeOther">Please specify<span class="req-mark" aria-hidden="true">*</span></label>
+          <input class="field-input" type="text" id="mouPurposeOther">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="mouCategorySel">Category<span class="req-mark" aria-hidden="true">*</span></label>
+          <select class="field-select" id="mouCategorySel">
+            <option value="">Select</option>
+            <option>General MOU</option>
+            <option>General Research Agreement</option>
+            <option>Project Specific Agreement</option>
+            <option>Consultancy Agreement</option>
+            <option>Non Disclosure Agreement</option>
+            <option>License Agreement</option>
+            <option>Material Transfer Agreement</option>
+            <option>Project Agreement</option>
+            <option>Amendment</option>
+            <option>Any Other</option>
+          </select>
+        </div>
+        <div class="form-field" id="mouCategoryOtherField" hidden>
+          <label for="mouCategoryOther">Please specify<span class="req-mark" aria-hidden="true">*</span></label>
+          <input class="field-input" type="text" id="mouCategoryOther">
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="mouPurpose">Scope of the agreement<span class="req-mark" aria-hidden="true">*</span></label>
+        <textarea class="field-textarea" id="mouPurpose" rows="3" placeholder="What this agreement is meant to enable"></textarea>
+      </div>
+
+      <div class="form-field typeahead-wrap" id="mouCoPisField">
+        <label for="mouCoPiSearch">Co-PIs</label>
+        <div class="chip-row" id="mouCoPiChips"></div>
+        <div class="typeahead-anchor mou-copi-anchor">
+          <input class="field-input" type="text" id="mouCoPiSearch" placeholder="Add a co-PI — search by name or department" autocomplete="off">
+          <div class="typeahead-results" id="mouCoPiResults" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="form-row mou-duration-row">
+        <div class="form-field">
+          <label>Duration</label>
+          <div class="duration-picker-row duration-only-row">
+            <div class="duration-picker-field"><select class="field-select" id="fDurationYears" aria-label="Years"></select></div>
+            <div class="duration-picker-field"><select class="field-select" id="fDurationMonths" aria-label="Months"></select></div>
+            <div class="duration-picker-field"><select class="field-select" id="fDurationDays" aria-label="Days"></select></div>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="fMouEndDate">End date (tentative)</label>
+          <input class="field-input" type="date" id="fMouEndDate">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field" id="financialOutlayField">
+          <label for="mouFinancialOutlay">Total financial outlay</label>
+          <input class="field-input amount-input" type="text" id="mouFinancialOutlay" placeholder="e.g. 25,00,000">
+        </div>
+        <div></div>
+      </div>
+      <span class="hint mou-term-hint" id="mouTermHint">You can leave these for later.</span>
+      <span class="hint" id="financialOutlayHint" hidden></span>
+    </div>
+
+    <div class="form-section mou-box">
+      <h2 class="section-heading">Party</h2>
+      <div class="mou-party">
+        <div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="mouPartyName">Party name<span class="req-mark" aria-hidden="true">*</span></label>
+              <input class="field-input" type="text" placeholder="Enter the other party's name" id="mouPartyName">
+            </div>
+            <div class="form-field">
+              <label for="mouPartyTypeSel">Party type<span class="req-mark" aria-hidden="true">*</span></label>
+              <select class="field-select" id="mouPartyTypeSel">
+                <option value="">Select</option>
+                <option>Indian Company</option>
+                <option>Multi National Company</option>
+                <option>Indian Individual</option>
+                <option>Foreign Individual</option>
+                <option>Government</option>
+                <option>Academic</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-field">
+            <label>MOU contact person</label>
+            <label class="radio-option" id="mouContactSameWrap"><input type="checkbox" id="mouContactSame" checked> <span>Same as project contact</span></label>
+            <div class="mou-contact-fields" id="mouContactFields">
+              <div class="form-row">
+                <input class="field-input" type="text" id="mouContactName" placeholder="Name" aria-label="Contact name">
+                <input class="field-input" type="text" id="mouContactDesig" placeholder="Designation" aria-label="Designation">
+              </div>
+              <div class="form-row">
+                <input class="field-input" type="email" id="mouContactEmail" placeholder="Email" aria-label="Contact email">
+                <input class="field-input" type="text" id="mouContactPhone" placeholder="Phone" aria-label="Contact phone">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mou-contact-card" id="mouProjectContactCard" hidden aria-label="Project contact"></div>
+      </div>
+      <div class="form-field" id="otherPartiesField">
+        <label for="mouOtherPartyInput">Other parties</label>
+        <div class="form-row mou-add-party">
+          <input class="field-input" type="text" id="mouOtherPartyInput" placeholder="Add another party by name">
+          <button class="btn-tag" type="button" id="mouAddOtherPartyBtn">Add</button>
+        </div>
+        <div class="chip-row" id="mouOtherPartyChips"></div>
+      </div>
+    </div>
+
+    <div class="form-section mou-box">
+      <h2 class="section-heading">Documents</h2>
+      <!-- D5 (AJ review, 2026-11-24): the first draft is laid out like the first row of the Versions table — file on the
+           left, its comment on the right. Required for Review (the client's draft), optional for Create. -->
+      <div class="mou-firstdraft">
+        <div class="form-field">
+          <label>First draft<span class="req-mark" id="mouDraftReq" aria-hidden="true" hidden>*</span></label>
+          <div class="file-upload-control mou-upload" id="mouFileDrop">
+            <span class="file-name" id="mouFileName">No file chosen</span>
+            <button class="file-upload-btn" type="button" id="uploadMouBtn"><svg aria-hidden="true"><use href="#icon-upload"></use></svg>Upload</button>
+          </div>
+          <span class="hint" id="mouFileHint">(PDF or Word file upload, max 10MB) It becomes Version 1 on the MOU page.</span>
+        </div>
+        <div class="form-field">
+          <label for="mouDraftComment">Comment</label>
+          <textarea class="field-textarea" id="mouDraftComment" rows="3" placeholder="What this draft is"></textarea>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Supporting documents</label>
+        <div class="file-upload-control mou-upload" id="mouSupportDrop">
+          <span class="file-name">No file chosen</span>
+          <button class="file-upload-btn" type="button">Upload</button>
+        </div>
+        <div class="chip-row" id="mouSupportChips"></div>
+      </div>
+    </div>
+
+    <div class="form-actions wizard-footer-centered">
+      <a class="btn-outline" href="../?view=mous">Cancel</a>
+      <button class="btn-primary" type="submit" id="mouSubmitBtn">Submit</button>
+    </div>
+  </form>
+</main>
+</div>
+</template>
+<template id="iprEditTpl">
+<div class="app-shell detail-shell">
+  <nav class="app-sidebar" aria-label="Directory views">
+    <div class="nav-list">
+      <a class="nav-item" data-view="projects" href="../?view=projects"><svg class="icon" aria-hidden="true"><use href="#icon-briefcase"></use></svg>Projects</a>
+      <a class="nav-item" data-view="mous" href="../?view=mous"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>MOUs</a>
+      <a class="nav-item" data-view="team" href="../?view=team"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Human resources</a>
+      <a class="nav-item active" data-view="ipr" href="../ipr/"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>IPR</a>
+      <span class="nav-item is-disabled" data-view="ethics" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>Ethics</span>
+      <span class="nav-item is-disabled" data-view="internships" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Internships</span>
+    </div>
+  </nav>
+<main class="form-page app-main">
+  <div class="form-page-header">
+    <div>
+      <p>Submit notifies the IPR Team. After Dean approval, the filing goes to Lawyers.</p>
+    </div>
+  </div>
+
+  <form class="form-card" id="iprForm">
+    <div class="form-section">
+      <div class="form-field">
+        <label>IP Type*</label>
+        <div class="radio-group" id="iprTypeGroup">
+          <label class="radio-option"><input type="radio" name="iprType" value="Patent" checked> <span>Patent</span></label>
+          <label class="radio-option"><input type="radio" name="iprType" value="Trademark"> <span>Trademark</span></label>
+          <label class="radio-option"><input type="radio" name="iprType" value="Copyright"> <span>Copyright</span></label>
+          <label class="radio-option"><input type="radio" name="iprType" value="Design"> <span>Design</span></label>
+          <label class="radio-option"><input type="radio" name="iprType" value="Know-how"> <span>Know-how</span></label>
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="iprTitle">Title of Invention*</label>
+        <input class="field-input" type="text" placeholder="Enter a descriptive title" id="iprTitle" required>
+      </div>
+      <div class="form-field">
+        <label for="iprDescription">Description*</label>
+        <textarea class="field-textarea" id="iprDescription" rows="4" required placeholder="Describe the invention, its novelty and how it works"></textarea>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-field">
+        <label for="iprFunding">Source of Funding</label>
+        <input class="field-input" type="text" placeholder="e.g. DST Water Mission Grant" id="iprFunding">
+      </div>
+      <!-- TODO (parked, not wired this pass): link to an existing project, mirroring MOU's
+           #mouProjectSelect dropdown (PI's own projects, default "No project") — on selection,
+           auto-fill Source of Funding / Department from the project instead of free text. -->
+      <div id="inventorRows"></div>
+      <button class="btn-tag" type="button" id="addInventorBtn" style="margin-bottom:var(--space-2);">
+
+        Add Inventor
+      </button>
+    </div>
+
+    <div class="form-section">
+      <div class="form-field">
+        <label for="iprPrior">Related IP filed earlier</label>
+        <textarea class="field-textarea" id="iprPrior" rows="2" placeholder="List any related prior filings, or leave blank if none"></textarea>
+      </div>
+      <div class="form-field">
+        <label for="iprPublication">Has this been published or is publication planned?</label>
+        <select class="field-select" id="iprPublication">
+          <option selected>No — filing precedes any publication</option>
+          <option>Yes — already published</option>
+          <option>Publication planned after filing</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="iprLicensing">Industries / companies interested in licensing</label>
+          <input class="field-input" type="text" placeholder="Optional" id="iprLicensing">
+        </div>
+        <div class="form-field">
+          <label for="iprLicensee">Potential licensee(s)</label>
+          <input class="field-input" type="text" placeholder="Optional" id="iprLicensee">
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Supporting Document</label>
+        <div class="file-upload-control">
+          <span class="file-name" id="iprFileName">No file chosen</span>
+          <button class="file-upload-btn" type="button" id="uploadIprBtn">Upload</button>
+        </div>
+        <span class="hint">Stub upload — fills a draft disclosure name (PDF / Word).</span>
+      </div>
+    </div>
+
+    <div class="form-section" id="iprPatentSection">
+      <div class="form-field">
+        <label>Invention Category</label>
+        <div class="radio-group" id="iprCategoryGroup">
+          <label class="radio-option"><input type="radio" name="iprCategory" value="Healthcare"> <span>Healthcare</span></label>
+          <label class="radio-option"><input type="radio" name="iprCategory" value="Energy and environment"> <span>Energy and environment</span></label>
+          <label class="radio-option"><input type="radio" name="iprCategory" value="Manufacturing and chemicals"> <span>Manufacturing and chemicals</span></label>
+          <label class="radio-option"><input type="radio" name="iprCategory" value="Electronics and ICT"> <span>Electronics and ICT</span></label>
+          <label class="radio-option"><input type="radio" name="iprCategory" value="Others"> <span>Others</span></label>
+        </div>
+      </div>
+      <div class="form-field" id="iprTrlField" style="display:none;">
+        <label for="iprTrl">Technology Readiness Level</label>
+        <select class="field-select" id="iprTrl"></select>
+      </div>
+    </div>
+
+    <div class="form-section" id="iprMarkSection">
+      <div class="form-field">
+        <label>Mark Image</label>
+        <div class="file-upload-control">
+          <span class="file-name" id="iprMarkFileName">No file chosen</span>
+          <button class="file-upload-btn" type="button" id="uploadIprMarkBtn">Upload</button>
+        </div>
+        <span class="hint">Stub upload — colour and black &amp; white versions of the mark.</span>
+      </div>
+    </div>
+
+    <div class="form-section" id="iprTrademarkSection">
+      <div class="form-row">
+        <div class="form-field">
+          <label for="iprFirstUseDate">Date of First Use</label>
+          <input class="field-input" type="date" id="iprFirstUseDate">
+        </div>
+        <div class="form-field">
+          <label>Evidence of Use</label>
+          <div class="file-upload-control">
+            <span class="file-name" id="iprEvidenceFileName">No file chosen</span>
+            <button class="file-upload-btn" type="button" id="uploadIprEvidenceBtn">Upload</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section" id="iprCopyrightSection">
+      <div class="form-row">
+        <div class="form-field">
+          <label for="iprOrigTitle">Title of Original Work</label>
+          <input class="field-input" type="text" id="iprOrigTitle">
+        </div>
+        <div class="form-field">
+          <label for="iprOrigLanguage">Language of Original Work</label>
+          <input class="field-input" type="text" id="iprOrigLanguage">
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="iprOrigParticulars">Particulars of Original Work</label>
+        <textarea class="field-textarea" id="iprOrigParticulars" rows="2" placeholder="Nature and particulars of the work"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="iprFirstPubName">Name of First Publisher</label>
+          <input class="field-input" type="text" id="iprFirstPubName">
+        </div>
+        <div class="form-field">
+          <label for="iprFirstPubCountry">Country of First Publication</label>
+          <input class="field-input" type="text" id="iprFirstPubCountry">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="iprFirstPubAddress">Address of First Publisher</label>
+          <input class="field-input" type="text" id="iprFirstPubAddress">
+        </div>
+        <div class="form-field">
+          <label for="iprFirstPubDate">Date of First Publication</label>
+          <input class="field-input" type="date" id="iprFirstPubDate">
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Has this work been registered elsewhere?</label>
+        <div class="toggle-group" id="iprRegisteredToggle">
+          <button class="toggle-btn active" type="button" data-val="no">No</button>
+          <button class="toggle-btn" type="button" data-val="yes">Yes</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="declare-row">
+      <input type="checkbox" id="chkCertifyIpr" required>
+      <label for="chkCertifyIpr">I hereby certify that the information provided in this disclosure, including inventorship, prior art knowledge and licensing details, is true and accurate to the best of my knowledge.</label>
+    </div>
+
+    <div class="wizard-footer-centered">
+      <button class="btn-primary" type="submit">Submit to IPR Team</button>
+    </div>
+  </form>
+</main>
+</div>
+</template>
+<script src="../../js/features/mous/newMouForm.js?v=20261127dir"></script>
+<script src="../../js/features/ipr/newIprForm.js?v=20261127dir"></script>
+
+<script>
+let currentType = 'mou';
+let currentId = null;
+
+function paintCompliance() {
+  if (!currentId) return;
+  const collection = currentType === 'ipr' ? 'ipr' : 'mous';
+  const record = MyIITB.State.findById(collection, currentId);
+  if (!record) {
+    document.querySelector('[data-bind="body"]').innerHTML =
+      MyIITB.UI.emptyState('No ' + currentType.toUpperCase() + ' record found.');
+    return;
+  }
+  MyIITB.Detail.renderGenericDetail(
+    document.getElementById('detailRoot'),
+    record,
+    currentType === 'ipr' ? 'ipr' : 'mou'
+  );
+}
+
+const mode = (MyIITB.UI.qs('mode') || '').toLowerCase();
+const hash = (location.hash || '').replace(/^#/, '').toLowerCase();
+const isEdit = mode === 'edit' || mode === 'create' || mode === 'new'
+  || hash === 'edit' || hash === 'edit-mou' || hash === 'edit-ipr' || hash === 'create' || hash === 'new';
+currentType = (MyIITB.UI.qs('type') || '').toLowerCase();
+if (hash === 'edit-ipr' || hash === 'ipr') currentType = 'ipr';
+if (hash === 'edit-mou' || hash === 'mou') currentType = 'mou';
+if (isEdit && (currentType === 'ipr' || currentType === 'mou' || !currentType || hash.indexOf('edit') === 0)) {
+  if (!currentType) currentType = (hash === 'edit-ipr') ? 'ipr' : 'mou';
+  const strong = document.getElementById('detailPortalStrong');
+  const span = document.getElementById('detailPortalSpan');
+  const back = document.getElementById('detailBackBtn');
+  if (currentType === 'ipr') {
+    // Header always reads Drona (2026-11-24, user).
+    if (back) back.onclick = () => { location.href = '../ipr/'; };
+    const tpl = document.getElementById('iprEditTpl');
+    document.getElementById('detailRoot').replaceWith(tpl.content.cloneNode(true));
+    MyIITB.NewIpr.boot();
+  } else {
+    // Header = the app (2026-11-23, user): the New MOU form lives in MOUs.
+    // Header always reads Drona (2026-11-24, user).
+    if (back) back.onclick = () => { location.href = '../?view=mous'; };
+    const tpl = document.getElementById('mouEditTpl');
+    document.getElementById('detailRoot').replaceWith(tpl.content.cloneNode(true));
+    MyIITB.NewMou.boot();
+  }
+} else {
+MyIITB.MockData.boot().then((state) => {
+  MyIITB.Chrome.applyHeader();
+  currentType = (MyIITB.UI.qs('type') || '').toLowerCase();
+  // `serve` cleanUrls can drop ?type= — sniff handoff keys so IPR/MOU still open correctly.
+  if (currentType !== 'ipr' && currentType !== 'mou') {
+    const keys = (state.storageKeys) || {};
+    if (localStorage.getItem(keys.viewIpr || 'myiitb_viewIpr')) currentType = 'ipr';
+    else if (localStorage.getItem(keys.viewMou || 'myiitb_viewMou')) currentType = 'mou';
+    else currentType = 'mou';
+  }
+  const back = document.getElementById('detailBackBtn');
+  const strong = document.getElementById('detailPortalStrong');
+  const span = document.getElementById('detailPortalSpan');
+  if (currentType === 'ipr') {
+    if (back) back.onclick = () => { location.href = '../ipr/'; };
+    // Header always reads Drona (2026-11-24, user).
+    const draftNav = document.querySelector('[data-nav-draft]');
+    if (draftNav) draftNav.textContent = 'Disclosure';
+    const detailsNav = document.querySelector('[data-nav-details]');
+    if (detailsNav) detailsNav.textContent = 'Filing Info';
+    const detailsH2 = document.querySelector('[data-bind="detailsHeading"]');
+    if (detailsH2) detailsH2.textContent = 'Filing Info';
+  } else {
+    if (back) back.onclick = () => { location.href = '../?view=mous'; };
+    // Header always reads Drona (2026-11-24, user).
+  }
+  MyIITB.Chrome.bindHubNav(currentType === 'ipr' ? 'ipr-only' : 'mous');
+  let record = currentType === 'ipr'
+    ? MyIITB.State.resolveViewRecord('ipr', 'ipr')
+    : MyIITB.State.resolveViewRecord('mou', 'mous');
+  if (!record) {
+    record = currentType === 'ipr' ? (state.ipr || [])[0] : (state.mous || [])[0];
+  }
+  if (!record) {
+    document.querySelector('[data-bind="body"]').innerHTML =
+      MyIITB.UI.emptyState('No ' + currentType.toUpperCase() + ' record. Add seed dummies first.');
+    return;
+  }
+  currentId = record.id || record.code;
+  paintCompliance();
+  if (MyIITB.StoreObserver) {
+    MyIITB.StoreObserver.subscribe(paintCompliance);
+  }
+}).catch((err) => {
+  document.querySelector('[data-bind="body"]').innerHTML = MyIITB.UI.emptyState(err.message);
+});
+}
+</script>
+</body>
+</html>

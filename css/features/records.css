@@ -1,0 +1,1989 @@
+/* Records — project, MOU and IPR pages (Edit / View / Approve surface, budget, versions, discussion, approval chain).
+   Split from main / components / dashboard.css on 2026-11-27 — rules moved, not changed. */
+
+.mou-inline-link {
+  color: var(--teal-600);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mou-inline-link:hover {
+  text-decoration: underline;
+}
+
+.mou-activity {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--gray-100);
+}
+
+.mou-activity ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+}
+
+.mou-activity li {
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-600);
+  margin-bottom: var(--space-1);
+}
+
+.comment-row {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.comment-row:last-child { border-bottom: none; }
+
+.comment-meta {
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
+  color: var(--gray-400);
+  margin: 0 0 var(--space-1);
+}
+
+.comment-meta strong { color: var(--gray-600); }
+
+.comment-text {
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-700);
+  margin: 0;
+}
+
+.mou-draft-hero .word-draft {
+  max-width: none;
+  border-color: var(--gray-300);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+}
+
+.word-draft { line-height: var(--lh-reading-text);
+  font-family: var(--font-sans); /* DM Sans only in V3 (2026-11-24, user) — was a Georgia serif "legal page" */
+  font-size: var(--text-h3); /* deliberate exception: a document page, looser than UI text */
+  color: var(--gray-700);
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  padding: var(--space-5) var(--space-6);
+  max-width: 45rem;
+}
+
+.word-draft .wd-meta {
+  font-family: 'DM Sans', sans-serif;
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
+  color: var(--gray-400);
+  margin: 0 0 var(--space-3);
+}
+
+.word-draft p {
+  margin: 0 0 var(--space-3);
+}
+
+.word-draft .tc-ins {
+  background: #e6ffed;
+  color: #1a7f37;
+  text-decoration: none;
+  border-bottom: 2px solid #1a7f37;
+}
+
+.word-draft .tc-del {
+  background: #ffebe9;
+  color: #cf222e;
+  text-decoration: line-through;
+}
+
+.word-draft .tc-by {
+  font-family: 'DM Sans', sans-serif;
+  font-size: var(--text-body2);
+  font-weight: 400;
+  line-height: var(--lh-supporting-text);
+  margin-left: var(--space-1);
+  color: var(--gray-400);
+}
+
+.tc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-family: 'DM Sans', sans-serif;
+}
+
+.budget-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  margin-top: var(--space-1);
+}
+
+.budget-table td {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.budget-table td.amt {
+  text-align: right;
+}
+
+.budget-table tr.total td {
+  font-weight: 700;
+  border-top: 1px solid var(--gray-300);
+  border-bottom: none;
+  padding-top: var(--space-3);
+}
+
+.budget-table tr:last-child td { border-bottom: none; }
+
+.budget-meta {
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
+  color: var(--gray-400);
+  margin: calc(var(--space-1) * -1) 0 var(--space-1);
+}
+
+.budget-guide {
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin: 0 0 var(--space-3);
+}
+
+.budget-guide-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-body1);
+  font-weight: 600;
+  line-height: var(--lh-compact-heading);
+  color: var(--gray-700);
+}
+
+.budget-guide ul {
+  margin: 0;
+  padding-left: var(--space-4);
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-700);
+}
+
+.budget-guide li { margin: var(--space-1) 0; }
+
+.budget-guide-foot {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+}
+
+.form-prompt-required {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-body1);
+  font-weight: 600;
+  line-height: var(--lh-compact-heading);
+  color: #9b1c1c;
+}
+
+/* * marks always show (2026-11-10) — walkthrough mode only skips the checks, not the marks. */
+
+/* Initiate / Link MOU under MOU status on project View (2026-11-10). */
+.mou-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+.mou-link-row { display: flex; align-items: center; gap: var(--space-2); flex: 1 1 100%; }
+
+.mou-link-row[hidden] { display: none; }
+
+.mou-link-row .field-select { max-width: 24rem; }
+
+.budget-head-row {
+  grid-template-columns: minmax(0, 1fr) 13.75rem;
+  align-items: end;
+  margin-bottom: var(--space-1);
+}
+
+.budget-head-row .form-field { margin-bottom: 0; }
+
+#overallTotalHint {
+  display: block;
+  margin: 0 0 var(--space-3);
+}
+
+/* Yes/No on one row — fixed label column so every Yes/No pair in a form lines up */
+.form-field.coi-question-row {
+  display: grid;
+  grid-template-columns: 18.75rem 1fr;
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: 0;
+}
+
+.form-field.coi-question-row > label {
+  margin-bottom: 0;
+  max-width: 100%;
+}
+
+.form-field.coi-question-row .toggle-group {
+  margin-top: 0;
+  gap: var(--space-2);
+  justify-self: start;
+}
+
+@media (max-width: 800px) {
+  .form-field.coi-question-row {
+    grid-template-columns: 1fr;
+    row-gap: var(--space-2);
+  }
+}
+
+.duration-picker-row {
+  display: flex;
+  gap: var(--space-3); /* same gap as every other row of fields (form-row), AJ 2026-11-23 / user 2026-11-24 */
+  align-items: flex-start;
+  flex-wrap: nowrap;
+}
+
+.duration-only-row .duration-picker-field { flex: 1 1 0; }
+
+.mou-duration-row { align-items: end; }
+
+.mou-duration-row .form-field { margin-bottom: 0; }
+
+.duration-picker-field {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.duration-picker-field > label {
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-heading);
+  font-weight: 600;
+  color: var(--gray-700);
+}
+
+#durationPickerRow {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+
+#durationPickerRow .duration-picker-field { flex: none; }
+
+#durationPickerRow .duration-hours-field {
+  margin-left: var(--space-4);
+}
+
+#durationPickerRow .duration-picker-field .hint {
+  display: block;
+  min-height: 0.875rem;
+}
+
+/* Empty hints take no room, so the gap under Project duration matches every other section (2026-11-24, user — the
+   "required to end by this date" line they made room for is gone). */
+#durationPickerRow .duration-picker-field .hint:empty { display: none; }
+
+@media (max-width: 800px) {
+  .duration-picker-row { flex-wrap: wrap; }
+  #durationPickerRow { grid-template-columns: repeat(2, 1fr); }
+  #durationPickerRow .duration-hours-field { grid-column: span 2; margin-left: 0; }
+}
+
+.inventor-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: flex-end;
+  margin-bottom: var(--space-2);
+}
+
+.inventor-row .form-field { flex: 1; min-width: 7.5rem; margin-bottom: 0; }
+
+.inventor-remove {
+  appearance: none;
+  border: 1px solid var(--gray-200);
+  background: var(--surface);
+  color: var(--gray-400);
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: var(--text-h3);
+  line-height: var(--lh-reading-text);
+}
+
+.inventor-remove:hover { border-color: var(--error, #d65a4a); color: var(--error, #d65a4a); }
+
+.budget-rows { margin-top: var(--space-4); }
+
+.budget-rows .budget-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; }
+
+.budget-row .b-label { line-height: var(--lh-compact-text); color: var(--gray-700); }
+
+/* 16 px label, rows kept tight (as on the trial) */
+.budget-row .b-amount { width: 9.375rem; text-align: right; }
+
+.budget-row .b-amount-readonly,
+.budget-row .b-amount[readonly] {
+  background: var(--gray-50, #f9fafb);
+  color: var(--gray-700);
+  cursor: default;
+  border-color: var(--gray-200, #e5e7eb);
+}
+
+#installmentRows { margin-top: 2px; }
+
+#installmentRows .budget-row { padding: var(--space-2) 0; }
+
+#installmentRows .b-label { color: var(--gray-500); font-size: var(--text-body1); line-height: var(--lh-compact-text); }
+
+.budget-row.computed .b-label { font-weight: 600; }
+
+.budget-row.computed .b-value,
+.budget-row.grand-total .b-value { font-size: var(--text-body1); line-height: var(--lh-compact-heading); font-weight: 600; width: 9.375rem; text-align: right; }
+
+.budget-row.grand-total .b-label,
+.budget-row.grand-total .b-value { font-size: var(--text-body1); font-weight: 600; line-height: var(--lh-compact-heading); }
+
+.budget-row.grand-total .b-amount { font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-value); font-family: var(--font-mono); }
+
+.budget-row .pct-input { width: 3.375rem; text-align: right; padding: var(--space-2) var(--space-2); font-size: var(--text-body1); line-height: var(--lh-compact-text); }
+
+.budget-divider { border: none; border-top: 1px solid var(--gray-200); margin: var(--space-1) 0; }
+
+.budget-row-meta { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); margin: calc(var(--space-1) * -1) 0 var(--space-1); }
+
+/* Banded head sections — Equipment / Non-Equipment / Salary Component (sponsored) and Base /
+   Extended Seed Grant blocks share this visual language: each head is a bordered, table-like
+   card — a header row, then divided/zebra-striped body rows — instead of relying on whitespace
+   and thin dividers to separate them. */
+.budget-band {
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  padding: 2px var(--space-4);
+  margin-bottom: var(--space-3);
+  overflow: hidden;
+}
+
+.budget-band .budget-row { padding: var(--space-3) 0; }
+
+/* Equipment / Non-Equipment / Salary Component (or Fees / Staff / Ops for consultancy) each
+   render as one zebra-striped row-block inside the shared band above — same table-list
+   language as the Seed Grant rows and the sub-head rows below, at the head level too. */
+.budget-head-block + .budget-head-block { border-top: 1px solid var(--gray-100); }
+
+.budget-head-block:nth-child(even) .budget-band-head { background: var(--gray-50); }
+
+.budget-band .budget-row.budget-band-head {
+  align-items: center;
+  margin: 0 calc(var(--space-3) * -1);
+  padding: var(--space-3) var(--space-4);
+}
+
+.budget-head-block.is-expanded .budget-band-head { border-bottom: 1px solid var(--gray-200); }
+
+.budget-band-head .b-label { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; }
+
+.budget-band-toggle {
+  appearance: none;
+  border: 1px solid var(--gray-200);
+  background: var(--surface);
+  color: var(--teal-600);
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  font-size: var(--text-h3);
+  line-height: var(--lh-reading-text);
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.budget-band-toggle:hover { background: var(--teal-100); }
+
+.budget-subheads { margin: 0 calc(var(--space-3) * -1); padding: 2px 0 var(--space-2); }
+
+.budget-subhead-row {
+  display: grid;
+  /* Ledger (2026-11-17): × · sub-head · sub-head amount · empty head column (9.375rem = .b-amount). */
+  grid-template-columns: 1.875rem 1fr 9.375rem 9.375rem;
+  column-gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.budget-subhead-row:last-child { border-bottom: none; }
+
+.budget-subhead-row:nth-child(even) { background: var(--gray-50); }
+
+.budget-subhead-row .b-amount { text-align: right; }
+
+.budget-subhead-row select.field-input { font-size: var(--text-body1); line-height: var(--lh-compact-text); }
+
+.budget-subhead-row .budget-subhead-name { font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-900); }
+
+/* fixed sub-heads (consultancy Fees, 2026-11-19) */
+.budget-subhead-row .inventor-remove {
+  width: 1.875rem;
+  height: 1.875rem;
+  font-size: var(--text-h3);
+  line-height: var(--lh-reading-text);
+}
+
+/* Seed Grant Base / Extended blocks — same table body treatment as budget-subhead-row above. */
+.budget-band .seed-block-header { padding: var(--space-3) var(--space-4) 0; margin: 0 0 var(--space-2); }
+
+.budget-band .seed-block-header:first-child { padding-top: var(--space-3); }
+
+.budget-band #seedBaseRows,
+.budget-band #seedExtRows { margin: 0 calc(var(--space-3) * -1); }
+
+.budget-band .seed-row {
+  display: grid;
+  grid-template-columns: 6.875rem 1fr 8.75rem;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.budget-band .seed-row:last-child { border-bottom: none; }
+
+.budget-band .seed-row:nth-child(even) { background: var(--gray-50); }
+
+.budget-band .btn-tag { margin: var(--space-2) var(--space-3) var(--space-1); }
+
+.budget-band .seed-total-row {
+  margin: var(--space-1) calc(var(--space-3) * -1) -2px;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--gray-200);
+  background: var(--gray-50);
+}
+
+@media (max-width: 800px) {
+  .budget-band .seed-row { grid-template-columns: 1fr; }
+}
+
+.budget-cprn-note {
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
+  color: var(--gray-400);
+  margin: var(--space-2) 0 0;
+}
+
+/* View (2026-11-19, user): "Includes: …" notes are meta under the head, one line with "…" (rule 14). */
+.view-budget-row > .b-label { min-width: 0; }
+
+.view-budget-row > .b-label > .budget-cprn-note {
+  display: block;
+  margin: var(--space-1) 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.project-line-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: -2px 0 var(--space-3);
+}
+
+.project-line-row .readonly-line { margin: 0; }
+
+.seed-block-header { margin: var(--space-5) 0 var(--space-3); }
+
+.seed-block-header h3 { font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); margin: 0; }
+
+.seed-row { display: grid; grid-template-columns: 6.875rem 1fr 8.75rem; gap: var(--space-2); align-items: center; margin-bottom: var(--space-2); }
+
+.seed-row .b-amount { text-align: right; }
+
+.seed-total-row {
+  display: flex; justify-content: space-between;
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text);
+  margin-top: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--gray-200);
+}
+
+.seed-total-row .balance { color: var(--gray-400); font-weight: 600; }
+
+@media (max-width: 800px) {
+  .budget-head-row { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 800px) {
+  .seed-row { grid-template-columns: 1fr; }
+}
+
+.projects-table td.col-primary .mou-inline-link { color: var(--teal-500); font-weight: 400; }
+
+/* Dean's MOU column, same anatomy: code · category above, the MOU name (2 lines, then clip), state, waiting days. */
+.projects-table td.mou-cell { max-width: 14rem; }
+
+.projects-table td.mou-cell .cell-ref,
+.projects-table td.mou-cell .cell-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.projects-table td.mou-cell .cell-ref { margin: 0 0 2px; }
+
+.projects-table td.mou-cell .mou-name-link {
+  color: var(--teal-500); font-weight: 400;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+/* ── New Project budget in three boxes (Phase 2 · 3.8, 2026-11-11) ──────────
+   1 heads (the band) · 2 overheads, share and GST as plain text · 3 Final total + installments.
+   Rows inside boxes 2 and 3 sit at the band rows' inset, and plain amounts carry the input's
+   inner padding, so the right-most amounts line up comma to comma across all three boxes. */
+.budget-box-heads .budget-rows { margin-top: var(--space-4); }
+
+.budget-box-heads .budget-cprn-note { margin: 0 0 var(--space-3); }
+
+.budget-box.budget-rows {
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: 2px var(--space-4);
+  margin: 0 0 var(--space-3);
+}
+
+.budget-box.budget-rows .budget-row,
+.budget-box #installmentRows .budget-row { padding: var(--space-3) var(--space-1); }
+
+.budget-box.budget-rows .budget-cprn-note { margin: 0 var(--space-1) var(--space-3); }
+
+.budget-row .b-plain {
+  width: 9.375rem;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: 0 calc(var(--space-3) + 1px); /* = .field-input side padding + border */
+  text-align: right;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-700);
+}
+
+.oh-shares { border-top: 1px solid var(--gray-100); border-bottom: 1px solid var(--gray-100); padding: var(--space-2) 0; }
+
+.oh-shares-title { margin: var(--space-1) var(--space-1) 0; font-size: var(--text-body1); font-weight: 600; line-height: var(--lh-compact-heading); color: var(--gray-500); }
+
+.oh-shares-title .ph-tag { margin-left: var(--space-1); }
+
+.budget-box.budget-rows .oh-share-row { padding: var(--space-1) var(--space-1); }
+
+.oh-share-row .b-label { color: var(--gray-500); }
+
+.oh-share-row .b-plain { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-500); }
+
+.installment-line .b-label { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+#installmentRows .budget-row + .budget-row { border-top: 1px solid var(--gray-100); }
+
+/* End date flag (3.6) — under the duration row. */
+.declare-row.end-date-flag { margin: var(--space-3) 0 0; }
+
+.declare-row.end-date-flag label { color: var(--gray-700); }
+
+.end-date-flag-hint { margin: var(--space-1) 0 0 calc(0.9375rem + var(--space-2)); }
+
+/* View: each additional client gets a small subhead (Phase 2 · 3.2). */
+.client-details-view .view-subhead { margin: var(--space-4) 0 0; font-weight: 600; color: var(--gray-700); }
+
+/* Head meta ("Includes: …") belongs to its head's stripe (2026-11-11): same side inset and zebra
+   fill as the head row, tucked under it, so it never sits outside the grey band. */
+.budget-band .budget-head-block > .budget-row-meta {
+  margin: 0 calc(var(--space-3) * -1);
+  padding: 0 var(--space-4) var(--space-3);
+}
+
+.budget-band .budget-band-head:has(+ .budget-row-meta) { padding-bottom: var(--space-1); }
+
+.budget-head-block:nth-child(even) > .budget-row-meta { background: var(--gray-50); }
+
+/* Financial step (New Project): every amount at one size so digits and commas line up across
+   heads, sub-heads, overheads, shares, GST, Final total and installments (2026-11-11).
+   Final total keeps its weight and its bigger label; only the figure size is shared. */
+#financialSection .b-amount,
+#financialSection .b-plain,
+#financialSection .b-value,
+#financialSection .oh-share-row .b-plain,
+#financialSection .budget-row.grand-total .b-amount { font-size: var(--text-body1); line-height: var(--lh-compact-text); }
+
+.detail-status-line .status-badge { vertical-align: middle; margin-left: var(--space-1); }
+
+.detail-status-line .status-warn { margin-left: var(--space-2); }
+
+/* Rule 12: Final total stands out by its box tint and label colour, not a bolder / bigger figure. */
+#financialSection .budget-row.grand-total,
+.view-budget-parity .view-budget-row.grand-total { background: var(--teal-50); border-radius: var(--radius-md); }
+
+#financialSection .budget-row.grand-total .b-label,
+.view-budget-parity .view-budget-row.grand-total .b-label { color: var(--teal-700); }
+
+/* Head / Dean View: shares inside the financial box (no closing heading). */
+.view-oh-shares { margin: 0 0 var(--space-2); }
+
+.view-shares-inline { border-top: 1px solid var(--gray-100); margin-top: var(--space-3); padding-top: var(--space-3); }
+
+.view-shares-inline .fund-callout { border: 0; padding: 0; margin: 0; background: none; }
+
+/* Dean service standards line (above the toolbar, like the installments line). */
+/* Two lines (2026-11-18, user sketch): checkbox + MOU standard, invoice standard under it with its text aligned. */
+.standards-line { display: flex; flex-direction: column; align-items: flex-end; /* right-aligned, 2026-11-19 user */ gap: var(--space-2); margin: 0 0 var(--space-3); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
+
+.standards-line input[type="checkbox"] { width: 1rem; height: 1rem; margin: 0; accent-color: var(--teal-500); cursor: pointer; }
+
+.standards-line input[type="checkbox"]:disabled { cursor: default; }
+
+.standards-line label { cursor: pointer; }
+
+.standards-line .standards-gap { display: inline-block; width: 1rem; flex-shrink: 0; }
+
+/* Hidden for everyone but the Dean — the display:flex above would otherwise keep its 12px margin as a gap. */
+.standards-line[hidden] { display: none; }
+
+.standards-line .standards-label { color: var(--gray-500); font-weight: 600; }
+
+.standards-line .standards-item { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+.standards-line .pct-input { width: 3.5rem; }
+
+/* MOU object: linked project, versions table, ask the Dean. */
+.mou-project-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+
+.mou-project-row .detail-grid { flex: 1; }
+
+.versions-table .version-file { font-family: var(--font-mono); font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-value); }
+
+.versions-table tr.is-key td { background: var(--teal-50); }
+
+.version-tag { display: inline-block; margin-left: var(--space-2); padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--warning-bg); color: var(--gray-700); font-size: var(--text-body2); line-height: var(--lh-supporting-text); }
+
+.version-tag.is-signed { background: var(--success-bg); }
+
+.version-add { margin-top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
+
+.version-add .form-row { align-items: end; }
+
+/* Same shape as every other upload field (Figma 1179:1915): the Upload block fills the box's height on the right,
+   no gap (2026-11-23, user — the versions-table button had shrunk and floated). */
+.version-upload { flex-direction: row; align-items: stretch; gap: 0; }
+
+.dean-help-ask { margin: 0 0 var(--space-3); color: var(--gray-700); }
+
+.field-plain { margin: 0; color: var(--gray-700); }
+
+/* layouts.css hides every span in .main-heading (hub subtitles); the status line's badge and warning must show. */
+.main-heading .detail-status-line .status-badge { display: inline-flex; }
+
+.main-heading .detail-status-line .status-badge .dot { display: inline-block; }
+
+.main-heading .detail-status-line .status-warn { display: inline; }
+
+.detail-card .view-budget-parity .view-budget-row.grand-total .b-label { color: var(--teal-700); }
+
+.detail-card .view-budget-parity .view-budget-row.grand-total { padding-left: var(--space-2); padding-right: var(--space-2); }
+
+.version-add .btn-accept:disabled { opacity: .45; cursor: not-allowed; }
+
+.dean-help .btn-accept:disabled { opacity: .45; cursor: not-allowed; }
+
+/* MOU status line (2026-11-16): chip, then the running day count as meta beside it. */
+.main-heading .detail-status-line .wait-meta { display: inline; margin-left: var(--space-2); font-size: var(--text-body2); line-height: var(--lh-supporting-text); white-space: nowrap; }
+
+.main-heading .detail-status-line .status-badge { white-space: nowrap; }
+
+.status-badge + .wait-meta, td .wait-meta { margin-top: var(--space-1); }
+
+.version-add[hidden] { display: none; }
+
+/* Project View ledger (2026-11-17, user): sub-head amounts sit one column in from the head amounts. */
+.view-sub-row .b-label { padding-left: var(--space-6); color: var(--gray-600); }
+
+.view-sub-row .d-value { margin-right: calc(9.375rem + var(--space-3)); }
+
+/* Ledger (2026-11-17, user): the overhead share rows are parts of Overheads — their amounts sit in the
+   inner column, like sub-heads (form #ohShares and project View). */
+.oh-share-row .b-value,
+.oh-share-row .b-plain,
+.view-oh-shares .oh-share-row .d-value { margin-right: calc(9.375rem + var(--space-3)); }
+
+.oh-share-row .b-label { padding-left: var(--space-6); }
+
+.oh-shares-title { padding-left: var(--space-6); }
+
+/* Consultancy (2026-11-19, user): the Overheads row itself reads "Total overheads" and opens to where it goes —
+   DDF, IRCC, Institute main account, Director's fund (CPRN §15). +/− sits right after the label. */
+.oh-breakdown > summary { list-style: none; cursor: pointer; }
+
+.oh-breakdown > summary::-webkit-details-marker { display: none; }
+
+.oh-toggle { display: inline-block; border: 0; background: none; padding: 0 var(--space-1); margin-left: var(--space-1); cursor: pointer;
+  font: inherit;
+  line-height: var(--lh-compact-heading); font-size: var(--text-body1); font-weight: 600; color: var(--teal-500); }
+
+.oh-toggle::before { content: "+"; }
+
+.oh-toggle[aria-expanded="true"]::before,
+.oh-breakdown[open] > .oh-breakdown-head .oh-toggle::before { content: "\2212"; }
+
+.view-oh-breakdown > .view-oh-shares { margin-top: 0; }
+
+/* Funds layout (2026-11-19, user): heads · one line on where the overheads go · charges · a closed
+   "Where the overheads go" box at the foot of the charges (form #ohBreakdown and project View). */
+.oh-basis { margin: var(--space-2) 0; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-600); }
+
+.oh-on-note { display: block; margin-top: var(--space-1); font-size: var(--text-body2); line-height: var(--lh-supporting-text); font-weight: 400; color: var(--gray-500); }
+
+.oh-breakdown { border-top: 1px solid var(--gray-100); }
+
+.oh-breakdown > .oh-breakdown-head { display: flex; align-items: center; padding: var(--space-2) var(--space-1); font-size: var(--text-body1); font-weight: 600; line-height: var(--lh-compact-heading); color: var(--gray-600); }
+
+.oh-breakdown > .oh-shares { border-bottom: 0; padding-top: 0; }
+
+/* View Final total (2026-11-17): the tint's padding pushed the figure 8px in — pull the box out by its own
+   padding so label and amount line up with every other row. */
+.view-budget-row.grand-total { margin-left: calc(var(--space-2) * -1); margin-right: calc(var(--space-2) * -1); }
+
+/* Ledger: installments are parts of the Final total — inner column (form #installmentRows and View). */
+#installmentRows .b-amount { margin-right: calc(9.375rem + var(--space-3)); }
+
+#installmentRows .b-label,
+.view-inst-row .b-label { padding-left: var(--space-6); }
+
+.view-inst-row .d-value { margin-right: calc(9.375rem + var(--space-3)); }
+
+/* New Project (2026-11-17): Budget heading opens the funds part of the one-card form. */
+#financialSection .budget-heading { margin: var(--space-6) 0 var(--space-1); }
+
+#financialSection .installment-hint { margin: 0 0 var(--space-2); }
+
+/* Document viewer page (pages/document.html). */
+.doc-viewer { max-width: 60rem; margin: 0 auto; padding: var(--space-6) var(--space-4); }
+
+.doc-viewer-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-4); }
+
+.doc-viewer-name { margin: 0; font-size: var(--text-h3); line-height: var(--lh-reading-text); word-break: break-all; }
+
+.doc-viewer-page { background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: var(--space-8) var(--space-9); min-height: 40rem; }
+
+.doc-viewer-page h2 { font-size: var(--text-h3); line-height: var(--lh-reading-text); margin: var(--space-4) 0 var(--space-2); }
+
+.doc-viewer-line { display: block; height: var(--space-2); margin-top: var(--space-3); border-radius: var(--radius-pill); background: var(--gray-100, #eef0f3); }
+
+/* ---------- MOU team's MOU list (2026-11-18, user) — research-hub.html, renderMouDeskTable ----------
+   MOU (type chip / code / name) · Client · PI · Assigned to · Last updated · Status. No colour per team member
+   (AJ review 2026-11-20). */
+/* Six columns in --content-width: fixed widths so nothing scrolls sideways; long text clips (full on hover). */
+.mou-desk-table { table-layout: fixed; }
+
+/* widths: 8-block grid via <th data-blk> (2026-11-20) — no horizontal scroll */
+.mou-desk-table th.col-no, .mou-desk-table td.col-no { text-align: center; }
+
+.mou-desk-table td { max-width: none; overflow: hidden; }
+
+.mou-desk-table td.col-primary { width: auto; max-width: none; }
+
+.mou-desk-table td.col-no { font-family: var(--font-mono); font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-value); color: var(--gray-400); }
+
+.mou-desk-table .cell-primary { font-weight: 400; }
+
+.mou-desk-table td.mou-desk-text p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.mou-desk-table .mou-desk-cell .cell-ref { margin: 0 0 2px; }
+
+.mou-desk-table .mou-code-link { font-family: var(--font-mono); color: var(--black, #000); text-decoration: none; }
+
+/* black, 2026-11-23 user */
+.mou-desk-table .mou-code-link:hover { text-decoration: underline; }
+
+.mou-desk-table .cell-wrap2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.mou-desk-table td.col-status .cell-meta.cell-meta-warn { color: var(--warning); }
+
+.mou-desk-table td.col-status .cell-meta.cell-meta-error { color: var(--error); }
+
+/* Status chips can be wider than the 1-block cell less its padding ("Awaiting signatures"): let the chip use the padding so it stays centred, not pushed right and clipped (2026-11-23, user). */
+/* now general — see "Status cells" at the end of the file */
+/* MOU type chip — quiet: grey outline, no dot, no fill, smaller than a status chip (MOU team only for now). */
+.type-chip { display: inline-block; font-size: var(--text-body3); line-height: var(--lh-supporting-text); color: var(--gray-500);
+  border: 1px solid var(--gray-200); border-radius: var(--radius-pill); padding: 0 var(--space-2); white-space: nowrap; }
+
+/* ---------- MOU Versions: inline add row (2026-11-18, user) — detailRenderer mouVersionsHtml ----------
+   First line of the table = the next version (number · who · today · Upload · comment). Picking a file opens the line
+   under it (MOU team's questions + Cancel / Add version). */
+.versions-table tr.version-add-row td { background: var(--teal-50); vertical-align: middle; }
+
+.versions-table tr.version-add-row .version-add-n,
+.versions-table tr.version-add-row td:nth-child(2),
+.versions-table tr.version-add-row td:nth-child(3) { color: var(--gray-500); }
+
+.versions-table tr.version-add-row .field-input { width: 100%; min-width: 12rem; }
+
+.version-add-file { display: flex; align-items: center; gap: var(--space-2); }
+
+.version-add-file .file-name { font-family: var(--font-mono); font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-value); color: var(--gray-700); }
+
+.versions-table tr.version-add-more td { background: var(--teal-50); border-top: none; padding-top: 0; }
+
+.version-add-more-inner { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3) var(--space-6); }
+
+.version-add-more-inner .todo-actions { margin-left: auto; }
+
+.version-add-more-inner .form-field { margin: 0; }
+
+.version-add-file [hidden], .versions-table tr[hidden] { display: none; }
+
+/* Versions add row, reworked (2026-11-18, user): the first line starts as the shared upload box used as a drop zone. */
+.versions-table tr.version-drop-row td { background: var(--teal-50); }
+
+.version-drop { width: 100%; }
+
+.version-drop .file-name { color: var(--gray-400); }
+
+.version-drop.is-over { border-color: var(--teal-500); }
+
+.version-drop.is-over .file-name { background: var(--teal-100); color: var(--teal-700); }
+
+.version-add-filename { font-family: var(--font-mono); font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-value); color: var(--gray-700); }
+
+.version-drop { cursor: pointer; }
+
+/* MOU Versions — the step after a file is dropped (2026-11-18, user): each field sits in its own column
+   (Uploaded by dropdown · Date · File · Comment), Cancel / Done on the line under it. */
+.versions-table tr.version-form-row td,
+.versions-table tr.version-form-actions-row td { background: var(--teal-50, var(--gray-50)); vertical-align: middle; }
+
+.versions-table tr.version-form-row .field-input { width: 100%; min-width: 0; }
+
+.version-add-more-inner .version-final-flag { margin: 0; }
+
+.versions-table tr.version-form-row #versionDate { min-width: 12rem; }
+
+/* MOU Versions add row: "The document is with [MOU team / Client / PI]" beside the Dean checkbox (2026-11-18, user) */
+.version-with { display: flex; align-items: center; gap: var(--space-2); }
+
+.version-with label { white-space: nowrap; font-weight: 600; }
+
+.version-with .field-input { width: auto; min-width: 10rem; }
+
+.version-with[hidden] { display: none; }
+
+/* People tables: names and designations in regular weight like every other table row (rule 8, 2026-11-18, user) */
+.data-table.meta-table .name-cell { font-weight: 400; }
+
+/* Versions action line: one row, everything centred on the same line (2026-11-18, user) */
+.version-add-more-inner { flex-wrap: nowrap; align-items: center; }
+
+.version-add-more-inner .version-final-flag { align-items: center; }
+
+.version-add-more-inner .version-final-flag input[type="checkbox"] { margin-top: 0; }
+
+.version-add-more-inner .todo-actions { margin-top: 0; margin-bottom: 0; flex-shrink: 0; }
+
+.data-table tbody .name-cell,
+.data-table.meta-table .name-cell { font-weight: 500; }
+
+.data-table tbody .mou-code-link,
+.data-table tbody .code-pill { font-weight: 400; }
+
+.standards-line input[type="checkbox"] { width: 0.75rem; height: 0.75rem; }
+
+/* Co-PIs and RDF shares (2026-11-19, user) — New Project: PI row first (share = what is left), a share box per co-PI. */
+.copi-shares { margin-top: var(--space-3); }
+
+.copi-share-table td { vertical-align: middle; }
+
+.copi-share-table .copi-name { font-weight: 500; }
+
+.copi-share-table th.num, .copi-share-table td.num { text-align: right; white-space: nowrap; }
+
+.copi-share-input { display: inline-flex; align-items: center; gap: var(--space-1); font-family: 'DM Mono', monospace; }
+
+.copi-share-input .field-input { width: 4rem; text-align: right; font-family: inherit; padding-top: var(--space-1); padding-bottom: var(--space-1); }
+
+.copi-share-fixed { font-family: 'DM Mono', monospace; padding-right: var(--space-4); }
+
+/* Fixed column widths (2026-11-22, user): adding a co-PI must not move the headings — the remove column is
+   there from the start, empty until a co-PI row needs it. */
+.copi-share-table { table-layout: fixed; width: 100%; }
+
+.copi-share-table col.copi-col-name, .copi-share-table col.copi-col-dept { width: 36%; }
+
+.copi-share-table col.copi-col-remove { width: 3rem; }
+
+/* Delete = the VD draft's Trash icon button (node 966:1704, 24 px, 16 px icon) in the grey secondary look of its
+   Reject button (node 799:4558) — no text. Tokens: gray-50 fill, gray-300 border, gray-500 icon. */
+.copi-remove {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.5rem; height: 1.5rem; padding: 0; cursor: pointer;
+  background: var(--gray-50); border: 1px solid var(--gray-300); border-radius: var(--radius-md); color: var(--gray-500);
+}
+
+.copi-remove .icon { width: 1rem; height: 1rem; }
+
+.copi-remove:hover { border-color: var(--error); color: var(--error); }
+
+.copi-remove:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+
+.copi-share-hint { margin-top: var(--space-2); }
+
+.copi-share-warn { margin-top: var(--space-2); }
+
+.copi-share-warn[hidden] { display: none; }
+
+/* Co-PI search as the table's last row (2026-11-19, user): the dropdown opens under it, so the card can't clip. */
+.copi-shares .table-card { overflow: visible; }
+
+.copi-share-table tr.copi-add-row, .copi-share-table tr.copi-add-row:hover { background: var(--surface); }
+
+.copi-share-table tr.copi-add-row td { padding: var(--space-2) var(--space-3); }
+
+.copi-share-table tr.copi-add-row .field-input { border-style: dashed; }
+
+.copi-share-table tr.copi-add-row .typeahead-anchor { max-width: 50%; }
+
+/* Total-row layout (2026-11-19, user — compare with the note under the table). */
+.copi-share-table tr.copi-total-row, .copi-share-table tr.copi-total-row:hover { background: var(--table-header-bg); }
+
+.copi-share-table tr.copi-total-row td { border-top: 1px solid var(--table-row-line); }
+
+.copi-share-table .copi-total-meta { white-space: normal; }
+
+/* Overhead split rows sit straight under Overheads: no toggle, no heading (2026-11-20, user). */
+.oh-breakdown.is-open { border-top: 0; }
+
+/* MOU Versions inline add (AJ review, 2026-11-20, user): no tint behind the add rows — they are a form in the table. */
+.versions-table tr.version-drop-row td,
+.versions-table tr.version-form-row td,
+.versions-table tr.version-form-actions-row td,
+.versions-table tr.version-add-row td,
+.versions-table tr.version-add-more td { background: transparent; }
+
+/* MOU Versions add row: Drafted by radios stacked in the narrow cell (AJ review 2026-11-20). */
+.versions-table .radio-group.version-by { flex-direction: column; gap: var(--space-1); margin-top: 0; }
+
+.versions-table .radio-group.version-by .radio-option { white-space: nowrap; }
+
+/* Type approver line keeps its space before a Type is picked, so the form below does not jump (user, 2026-11-20). */
+.type-approver.is-empty { visibility: hidden; }
+
+/* MOU page tables (Versions, People): no background colour inside the table — no stripes, no green hover, no tint
+   while a row is edited (AJ review 2026-11-20: "within a table we don't need a background colour"). */
+.data-table.versions-table tbody tr,
+.data-table.versions-table tbody tr:nth-child(even),
+.data-table.versions-table tbody td { background: transparent; }
+
+/* Hover stays (2026-11-23, user): it was only dropped because the upload line looked hovered forever — so the upload
+   and add-version lines never highlight, every other row does. */
+.data-table.versions-table tbody tr:not(.version-upload-row):not(.version-form-row):hover td { background: var(--teal-50); }
+
+.data-table.versions-table tbody tr.version-upload-row:hover, .data-table.versions-table tbody tr.version-form-row:hover { background: transparent; }
+
+/* Co-PI table: IRCC "If no co-PI specified" declaration right under the PI's row (2026-11-22, user).
+   Greyed (is-soon) once a co-PI is added — like the ethics "none of the above" box. */
+/* PI row + declaration read as one row: no divider between them, one background (2026-11-22, user). */
+/* PI row + its declaration are one table line (line 1): same colour, hover lights both,
+   and the banding of the co-PI rows under it starts again from line 2. */
+/* 2026-11-23 (user): the declaration moved out of the table (now .copi-declare under it), so plain banding again. */
+.copi-declare .radio-option { font-size: var(--text-body1); line-height: var(--lh-compact-text); }
+
+.copi-declare input[type="checkbox"] { margin-top: 0.125rem; }
+
+/* Co-PI table title = a form question above the table (2026-11-22, user) — same 4px gap as label → field. */
+#coPiChips .copi-question { margin: 0 0 var(--space-1); }
+
+/* Drona 4.2 (2026-11-22, user): the clarification question / answer under a status chip — one line, "…", full text on hover. */
+.clar-line { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--gray-500); }
+
+.clar-notice p { margin: 0; }
+
+.clar-notice p + p { margin-top: var(--space-1); }
+
+/* Decision box (2026-11-22, user sketch): buttons sit bottom right; Request clarification is its own block under
+   Reject / Accept, with "Ask" checkboxes. One box with three buttons comes later. */
+.todo-actions.decision-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-4); }
+
+.clar-block { border-top: 1px solid var(--gray-100); margin-top: var(--space-5); padding-top: var(--space-5); }
+
+.clar-block-title { font-size: var(--text-h3); line-height: var(--lh-card-heading); font-weight: 600; margin: 0 0 var(--space-3); }
+
+.clar-block-label { font-size: var(--text-body1); line-height: var(--lh-compact-heading); font-weight: 600; color: var(--gray-700); margin: 0 0 var(--space-1); }
+
+.clar-ask { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin-bottom: var(--space-4); }
+
+.clar-warn[hidden] { display: none; }
+
+.clar-ask.clar-ask-stack { flex-direction: column; flex-wrap: nowrap; gap: var(--space-2); }
+
+.decision-actions button:disabled { opacity: .45; cursor: not-allowed; }
+
+.clar-block.is-first { border-top: none; margin-top: 0; padding-top: 0; }
+
+/* team-only filter ("Assigned to me") — shown only to the team that shares the queue */
+
+/* MOU team list, Last updated cell: both dates in mono (2026-11-22, user). */
+.mou-desk-table .mou-date, .mou-desk-table .cell-primary.mou-date { font-family: var(--font-mono); font-weight: 400; }
+
+/* DM Mono stays 400 (ESTEM) */
+
+/* MOU Versions — new version row (2026-11-23, user; AJ review 20 Nov): a normal upload control in the first row,
+   then under it Drafted by / The document is with (one line of radios each, a select when the list is long),
+   Signed by Dean R&D (only with the Dean), Final MOU, date and time, comment. */
+.versions-table .version-upload { width: auto; max-width: 28rem; cursor: pointer; }
+
+.versions-table .version-upload .file-name.has-file { font-family: var(--font-mono); color: var(--gray-700); }
+
+.versions-table tr.version-upload-row td { vertical-align: middle; }
+
+.versions-table tr.version-upload-row .version-add-n,
+.versions-table tr.version-upload-row td:first-child { color: var(--gray-400); }
+
+.versions-table .version-add { margin: 0; gap: var(--space-3); }
+
+.versions-table .version-line { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+
+.versions-table .version-line-label { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-500); min-width: 10rem; }
+
+.versions-table .version-line .radio-group { flex-direction: row; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; }
+
+.versions-table .version-line .radio-option { white-space: nowrap; }
+
+.versions-table .version-line .field-select { width: auto; min-width: 16rem; }
+
+.versions-table .version-check { margin: 0; }
+
+.versions-table .version-check[hidden], .versions-table [data-version-with-wrap][hidden] { display: none; }
+
+.versions-table .version-note { margin: 0; }
+
+.versions-table .version-add-grid { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+
+.versions-table .version-add-grid .form-field { margin: 0; }
+
+.versions-table .version-add .todo-actions { justify-content: flex-end; margin: 0; }
+
+/* Compact MOU View (2026-11-23, user): Details — label over value, four to a line, one line each with "…";
+   People — compact blocks, not a table (AJ review 20 Nov). */
+.mou-block-title { font-size: var(--text-h3); font-weight: 500; margin: 0 0 var(--space-3); }
+
+.mou-dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); margin: 0; }
+
+.mou-dl > div { min-width: 0; }
+
+.mou-dl dt { font-size: var(--text-body3); line-height: var(--lh-supporting-text); color: var(--gray-500); margin: 0 0 2px; }
+
+.mou-dl dd { margin: 0; font-size: var(--text-body1); line-height: var(--lh-compact-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.mou-dl .span2 { grid-column: span 2; }
+
+.mou-dl .full { grid-column: 1 / -1; }
+
+.mou-dl .mono dd { font-family: var(--font-mono); }
+
+.mou-dl .mou-dl-radios { display: inline-flex; flex-direction: row; gap: var(--space-4); margin: 0; }
+
+.mou-more { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--gray-200); }
+
+.mou-more[hidden] { display: none; }
+
+.mou-more-btn { margin-top: var(--space-3); padding: 0; border: 0; background: none; color: var(--teal-600); font: inherit; line-height: var(--lh-supporting-text); font-size: var(--text-body2); cursor: pointer; }
+
+.mou-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--space-3); }
+
+.mou-person { border: 1px solid var(--gray-200); border-radius: var(--radius-sm, 8px); padding: var(--space-2) var(--space-3); min-width: 0; line-height: var(--lh-body); }
+
+.mou-person p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.mou-person-ref { font-size: var(--text-body3); line-height: var(--lh-supporting-text); color: var(--gray-500); }
+
+.mou-person-name { font-size: var(--text-body1); font-weight: 500; }
+
+.mou-person-meta { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-500); }
+
+.mou-person-meta.mono { font-family: var(--font-mono); }
+
+/* Approval chain (A4 + B1, 2026-11-24, user): the card it is waiting with gets a yellow outline — an inset ring on top of
+   the border, so the card keeps its size (rule 12); people who already approved get a small green check. Rows stack. */
+.mou-person.is-current { border-color: var(--warning); box-shadow: inset 0 0 0 1px var(--warning); }
+
+.chain-row + .chain-row { margin-top: var(--space-3); }
+
+.chain-done-icon { display: inline-block; width: 0.625rem; height: 0.625rem; margin-right: 0.125rem; vertical-align: -0.0625rem; color: var(--success); }
+
+@media (max-width: 800px) {
+  .mou-dl { grid-template-columns: 1fr 1fr; }
+}
+
+/* New MOU in three boxes (2026-11-23, user sketch): Type of MOU · Party (project contact card top right) · Documents. */
+.mou-form .mou-box { border: 1px solid var(--grey-300, #d0d5dd); border-radius: var(--radius-md, 12px); padding: var(--space-6); margin-bottom: var(--space-6); }
+
+.mou-form .mou-box > .section-heading { margin-top: 0; }
+
+.mou-form [hidden] { display: none !important; }
+
+.mou-form .mou-inline-radios { display: flex; flex-wrap: wrap; gap: var(--space-6); }
+
+.mou-form .mou-term-hint { display: block; margin-bottom: var(--space-4); }
+
+.mou-form .mou-party { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: var(--space-6); align-items: start; }
+
+.mou-form .mou-contact-card { border: 1px solid var(--grey-300, #d0d5dd); border-radius: var(--radius-sm, 8px); padding: var(--space-4); }
+
+.mou-form .mou-contact-card p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.mou-form .mou-contact-ref, .mou-form .mou-contact-meta { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--grey-600, #475467); }
+
+.mou-form .mou-contact-name { font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-text); }
+
+.mou-form .mou-contact-meta.mono { font-family: 'DM Mono', monospace; font-weight: 400; }
+
+.mou-form .mou-contact-fields { margin-top: var(--space-3); display: grid; gap: var(--space-3); }
+
+.mou-form .mou-contact-fields .form-row { margin: 0; }
+
+.mou-form .mou-upload { cursor: pointer; }
+
+.mou-form .mou-upload.is-over { outline: 2px dashed var(--primary, #4a2b8c); }
+
+.mou-form .mou-copi-anchor { max-width: 28rem; }
+
+.mou-form .mou-add-party { max-width: 34rem; grid-template-columns: 1fr auto; }
+
+.mou-form .file-name.has-file { color: var(--black, #000); }
+
+.data-table.projects-table tbody td .mou-inline-link,
+.data-table.projects-table tbody td .mou-name-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--gray-300);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.data-table.projects-table tbody td .mou-inline-link:hover,
+.data-table.projects-table tbody td .mou-name-link:hover { text-decoration-color: currentColor; }
+
+/* New MOU: the master-agreement field keeps its space while hidden, so picking Specific moves nothing (2026-11-23, user). */
+.mou-form #mouMasterField[hidden] { display: flex !important; visibility: hidden; }
+
+/* The T&C tick shares that slot (Create + Standard only), and the Review draft upload keeps its space too — switching
+   Type or kind never moves the rows below (2026-11-23, user: "a lot of jumping around"). */
+.mou-form #mouMasterField, .mou-form #mouStdTermsRow { grid-column: 2; grid-row: 1; }
+
+.mou-form #mouStdTermsRow { justify-content: flex-start; padding-top: calc(var(--text-body1) * 1.3 + var(--space-1)); }
+
+.mou-form #mouDraftBlock[hidden] { display: flex !important; visibility: hidden; }
+
+/* MOU assignment (2026-11-23, user): Manisha assigns an MOU to herself or a staff member, under People. */
+.mou-assign { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+
+.mou-assign label { font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-field-label); }
+
+.mou-assign .field-select { width: auto; min-width: 16rem; }
+
+.mou-assign .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
+
+#mouStdTermsRow[hidden] { display: none; }
+
+/* New Project: the no-co-PI declaration sits just under the Co-PIs table (2026-11-23, user). */
+.copi-declare { margin-top: var(--space-2); }
+
+.copi-declare .radio-option { align-items: flex-start; }
+
+#projSupportChips:empty { display: none; }
+
+/* New Project: Standard T&C tick under Agreement Type (2026-11-23, user); starts at the question's left edge, like the MOU note (2026-11-24, user). */
+/* Same gap under its radios as "Is there already an MOU…" → its note (2026-11-24, user — AJ review). */
+.proj-std-terms { margin: 0 0 var(--space-3); }
+
+.proj-std-terms[hidden] { display: none !important; }
+
+/* Hire request: the band takes the same width as the form below it (the shared content-width rule), so "Hire new staff"
+   lines up with the form's left edge and the buttons with its right edge (2026-11-24). */
+
+/* ---------- Project discussion (2026-11-24, user — the budget app's discussion, A5 prototype) ----------
+   One short paragraph per post (name · designation · date and time, then the text), 2 lines then "… more";
+   under it one text box whose buttons decide what the text becomes. */
+.disc-posts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+
+.disc-post { position: relative; }
+
+.disc-text { margin: 0; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-500);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+
+.disc-post.is-open .disc-text { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+
+.disc-who { font-weight: 500; color: var(--gray-700); }
+
+.disc-meta { color: var(--gray-400); }
+
+.disc-when { color: var(--gray-400); font-family: var(--font-mono); font-weight: 400; margin-right: var(--space-1); }
+
+.disc-more { position: absolute; right: 0; bottom: 0; appearance: none; border: 0; padding: 0 0 0 var(--space-2);
+  background: var(--surface, #fff); font: inherit; line-height: var(--lh-supporting-text); font-size: var(--text-body2); color: var(--gray-400); cursor: pointer; }
+
+.disc-more:hover { color: var(--gray-700); }
+
+.disc-more[hidden] { display: none; }
+
+.disc-note { margin: var(--space-3) 0 0; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-500); }
+
+.disc-posts + .info-notice, .disc-posts + .notice-line { margin-top: var(--space-3); }
+
+.disc-composer { margin-top: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
+
+.disc-composer:first-child { margin-top: 0; }
+
+.disc-input { width: 100%; box-sizing: border-box; }
+
+.disc-composer .clar-block-label { margin: var(--space-2) 0 0; }
+
+.disc-hint { color: var(--gray-400); font-weight: 400; }
+
+.disc-composer .decision-actions { margin-top: 0; }
+
+.disc-actions .disc-btn { min-width: 6rem; }
+
+/* Ethics clearance (AJ B12, 2026-11-24): the result line, then Apply for clearance — for show only for now. */
+.ethics-apply { margin-top: var(--space-3); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+
+.ethics-apply[hidden] { display: none; }
+
+.ethics-apply .hint { margin: 0; }
+
+.ethics-apply .btn-outline { min-width: 6rem; }
+
+/* MOU Versions in the discussion layout (A5 / E4, AJ review, 2026-11-24): File · Comment. */
+.versions-table td.version-file-cell, .versions-table tr.version-upload-row td:first-child { width: 34%; }
+
+/* Comment gets the most width (AJ E4) */
+.versions-table .cell-ref { margin: 0 0 2px; }
+
+.versions-table .version-comment { margin: 0 0 2px; color: var(--gray-900); white-space: pre-wrap; }
+
+.versions-table .version-file-cell .cell-meta, .versions-table .version-comment-cell .cell-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+.versions-table .version-add-grid { grid-template-columns: 1fr; }
+
+/* One record header (A7, AJ review, 2026-11-24): reference line · title · person on the left, status chip + days right. */
+.record-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding-bottom: var(--space-4); margin-bottom: var(--space-4); border-bottom: 1px solid var(--gray-200); }
+
+.record-head-text { min-width: 0; }
+
+.record-head-ref { margin: 0 0 var(--space-1); font-size: var(--text-body2); color: var(--teal-600, var(--primary)); font-weight: 500; }
+
+.record-head-title { margin: 0; font-size: var(--text-h3); line-height: var(--lh-card-heading); font-weight: 600; color: var(--gray-900); }
+
+.record-head-person { margin: var(--space-1) 0 0; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); }
+
+.record-head-status { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); text-align: right; }
+
+.record-head-status .status-warn { font-size: var(--text-body2); line-height: var(--lh-supporting-text); }
+
+#sec-details > .record-head { margin: 0 0 var(--space-4); }
+
+/* B9 (2026-11-24): the Dean's MOU warning + "Approve without waiting for the MOU" sit just above the buttons. */
+.disc-composer .disc-mou-warn { margin: var(--space-3) 0 var(--space-1); }
+
+.disc-composer .disc-nomou { display: inline-flex; margin: 0 0 var(--space-1); }
+
+/* D5 (2026-11-24): New MOU's first draft = file left, comment right, like the Versions table's first row. */
+.mou-form .mou-firstdraft { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--space-4); align-items: start; }
+
+@media (max-width: 800px) {
+  .mou-form .mou-firstdraft { grid-template-columns: 1fr; }
+}
+
+.disc-composer .disc-mou-warn[hidden] { display: none; }
+
+/* B13 (2026-11-24): "Read IITB's standard terms" sits under the T&C tick, lined up with its text. */
+.std-terms-link { display: inline-block; margin: var(--space-1) 0 0 calc(12px + var(--space-2)); font-size: var(--text-body2); line-height: var(--lh-supporting-text); }
+
+/* Ethics clearance status on New Project (2026-11-24, user — Drona stories 1.8 / 14.2). */
+.ethics-apply [hidden], .ethics-apply[hidden] { display: none !important; }
+
+.ethics-apply .notice-line { margin: 0; }
+
+.ethics-apply .ethics-status-label { margin-top: var(--space-2); }
+
+.ethics-apply .ethics-doc-field { margin: 0; width: 100%; max-width: 30rem; }
+
+/* Signatures line stays hidden until the version is agreed (E8) — .version-line's flex beat [hidden]. */
+.version-add .version-line[hidden] { display: none; }
+
+/* Upload and comment line up (2026-11-24, user): both cells top-aligned, a small label over each, same 36 px height. */
+.data-table tr.version-upload-row > td { vertical-align: top; }
+
+/* Starts at one line and grows as you type (2026-11-24, user). */
+.version-comment-input .field-textarea { width: 100%; min-height: 2.25rem; display: block; }
+
+#projectsGrid {
+  display: contents;
+}
+
+.app-shell.detail-shell .main-heading .detail-status-line {
+  display: block;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+  margin-top: var(--space-1);
+}
+
+.detail-code-pill {
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-value);
+  color: var(--teal-600);
+  background: var(--teal-50);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell.detail-shell .detail-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-5);
+}
+
+/* Chunked cards (project-detail Edit + View) were authored as 2-field pairs per row —
+   the 3-column detail-shell default scrambles that pairing across rows. Selector matches
+   .app-shell.detail-shell .detail-grid's specificity (3 classes) plus one more, so it wins
+   regardless of source order. */
+.app-shell.detail-shell .wizard-cards-wrap .detail-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.fund-callout {
+  background: var(--teal-50);
+  border: 1px solid var(--teal-200);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.fund-callout h3 {
+  font-size: var(--text-body1);
+  font-weight: 600;
+  line-height: var(--lh-compact-heading);
+  margin: 0 0 var(--space-2);
+  color: var(--teal-700);
+}
+
+.fund-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+}
+
+.fund-row .fr-label { color: var(--gray-700); }
+
+.fund-row .fr-value { font-weight: 700; color: var(--gray-700); }
+
+.fund-row.fund-total {
+  font-size: var(--text-h3);
+  line-height: var(--lh-reading-text);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-1);
+  border-bottom: 1px solid var(--teal-200);
+}
+
+.fund-row.fund-total .fr-value { color: var(--teal-700); }
+
+.fr-meta {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
+  color: var(--gray-400);
+}
+
+.facility-review {
+  margin-top: var(--space-4);
+}
+
+.facility-review-hint {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+}
+
+.facility-review-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--gray-100);
+}
+
+.facility-review-row:first-of-type { border-top: none; padding-top: 0; }
+
+.facility-review-label {
+  margin: 0;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-heading);
+  font-weight: 600;
+  color: var(--gray-700);
+}
+
+.facility-review-meta {
+  margin: 2px 0 0;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.top-bar-note {
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+}
+
+.summary-bar {
+  display: flex;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  background: var(--teal-50);
+  border: 1px solid var(--teal-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.summary-item .s-label {
+  font-size: var(--text-body2);
+  font-weight: 400;
+  line-height: var(--lh-supporting-text);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--teal-600);
+  margin: 0 0 var(--space-1);
+}
+
+.summary-item .s-value {
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text);
+  color: var(--gray-700);
+  margin: 0;
+}
+
+/* ---------- Detail cards / field grid ---------- */
+.detail-card {
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5) var(--space-6);
+}
+
+.detail-card + .detail-card { margin-top: var(--space-6); }
+
+.detail-card.wizard-cards-wrap {
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.wizard-cards-wrap .detail-card + .detail-card { margin-top: var(--space-6); }
+
+/* One merged card, several logical groups inside it (Partner Information,
+   Project Info, Client Details, ...) — spacing alone separates them, no
+   divider line and no repeated sub-heading when the group is just Q&A rows
+   (each row's own label already says what it is). */
+.card-section { margin-top: var(--space-6); }
+
+.card-section:first-child { margin-top: 0; }
+
+.card-section h3 { font-size: var(--text-body1); font-weight: 600; line-height: var(--lh-compact-heading); margin: 0 0 var(--space-3); color: var(--gray-700); }
+
+/* Label above a stand-alone table section (e.g. the comment "Log") — same look as a
+   .card-section heading. Was used in markup with no rule (rendered as body text). */
+.card-label { font-size: var(--text-body1); font-weight: 600; line-height: var(--lh-compact-heading); margin: 0 0 var(--space-3); color: var(--gray-700); }
+
+/* MOU/IPR: [data-bind="body"] wraps its own .card-section children in a plain div, so its
+   first child's :first-child margin reset doesn't see the "Where it is" section as a sibling —
+   put the gap on the wrapper itself instead, only when something actually precedes it. */
+.card-section + [data-bind="body"] { margin-top: var(--space-6); display: block; }
+
+/* Partner Information / Inventors / Log — data-table rows built from
+   name + code + designation instead of a single text cell. */
+.data-table .role-cell {
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--teal-600);
+  white-space: nowrap;
+}
+
+.data-table .name-cell { font-weight: 600; color: var(--gray-700); }
+
+.data-table .sub-cell { font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-400); margin-top: 2px; }
+
+.data-table .phone-cell { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.data-table .code-pill {
+  display: inline-block;
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-value);
+  color: var(--teal-600);
+  background: var(--teal-50);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Headingless cards (no <h2>): rely on gap alone to read as a new topic,
+   so give the first field a touch less top breathing room than a heading would. */
+.detail-card:not(:has(> h2)) { padding-top: var(--space-5); }
+
+.detail-card h2 {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-card-heading);
+  margin: 0 0 var(--space-4);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4) var(--space-6);
+}
+
+.detail-field .d-label {
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+  margin: 0 0 var(--space-1);
+}
+
+.detail-field .d-value {
+  font-size: var(--text-h3);
+  line-height: var(--lh-reading-text);
+  color: var(--gray-700);
+  margin: 0;
+}
+
+/* View / Approve Q&A — shared across Project · MOU · IPR · Staff
+   Answers read like filled text fields (not radio/checkbox widgets). */
+.view-qa,
+.project-qa {
+  align-items: start;
+}
+
+.view-qa .detail-field .d-label,
+.project-qa .detail-field .d-label {
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-heading);
+  font-weight: 600;
+  color: var(--gray-400);
+  margin: 0 0 2px;
+}
+
+.view-qa .detail-field .d-value,
+.project-qa .detail-field .d-value {
+  color: var(--gray-700);
+  padding: var(--space-2) 0 var(--space-2);
+  min-height: 1.4em; /* no divider under answers — spacing groups them (2026-11-10) */
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.view-qa .detail-field .d-value.is-empty,
+.project-qa .detail-field .d-value.is-empty {
+  color: var(--gray-300);
+  font-weight: 400;
+}
+
+.detail-field.span-2 { grid-column: 1 / -1; }
+
+.view-section-heading {
+  font-size: var(--text-body1);
+  font-weight: 600;
+  line-height: var(--lh-compact-heading);
+  color: var(--gray-700);
+  margin: var(--space-5) 0 var(--space-3);
+  padding-top: var(--space-2);
+  letter-spacing: 0.01em;
+}
+
+.view-section-heading:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.view-qa + .view-section-heading,
+.project-qa + .view-section-heading {
+  margin-top: var(--space-5);
+}
+
+/* View layout parity with Edit forms — stack + paired rows (not 3-col grid) */
+.view-qa-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.view-qa-stack .view-field-full,
+.view-qa-stack .detail-field.view-field-full {
+  width: 100%;
+}
+
+.view-qa-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4) var(--space-6);
+  align-items: start;
+}
+
+.view-qa-row .detail-field {
+  min-width: 0;
+}
+
+/* Client Details — paired rows fill card width (project-qa align-items:start was shrinking rows) */
+.client-details-view,
+.client-details-form {
+  width: 100%;
+}
+
+.client-details-form {
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.additional-institution {
+  margin-top: var(--space-3);
+}
+
+.additional-institution .institution-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.additional-institution .institution-header span {
+  font-size: var(--text-body1);
+  font-weight: 600;
+  line-height: var(--lh-compact-heading);
+  color: var(--gray-700);
+}
+
+#addInstitutionBtn {
+  margin-top: var(--space-3);
+}
+
+/* "With <Role>" — standalone indicator of who currently holds a record, independent of the
+   colored status badge (which describes what happened, not who's next). */
+.with-badge {
+  display: inline-block;
+  margin-top: var(--space-1);
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-3);
+}
+
+.view-qa-stack.client-details-view {
+  align-items: stretch;
+}
+
+.view-qa-stack.client-details-view .view-qa-row {
+  width: 100%;
+}
+
+.client-details-view .detail-field .d-value {
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.client-details-view .detail-field .d-label {
+  white-space: normal;
+}
+
+@media (min-width: 981px) {
+  .client-details-view .view-qa-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.view-chip-row {
+  margin-top: var(--space-1);
+}
+
+.view-budget-parity {
+  margin-top: var(--space-1);
+}
+
+.view-budget-parity .view-budget-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.view-budget-parity .view-budget-row .b-label {
+  color: var(--gray-700);
+  flex: 1;
+  min-width: 0;
+}
+
+.view-budget-parity .view-budget-row .d-value {
+  flex-shrink: 0;
+  width: 9.375rem;
+  text-align: right;
+  border-bottom: none;
+  padding: 0;
+  min-height: 0;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  font-weight: 400;
+}
+
+.view-budget-parity .view-budget-row.grand-total .b-label,
+.view-budget-parity .view-budget-row.grand-total .d-value {
+  font-size: var(--text-body1);
+  font-weight: 600;
+  line-height: var(--lh-compact-heading);
+}
+
+.view-budget-parity .budget-divider {
+  border: none;
+  border-top: 1px solid var(--gray-200);
+  margin: var(--space-2) 0;
+}
+
+/* ---------- Action card (approvals / decisions) ---------- */
+.action-card .who {
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+  margin-bottom: var(--space-3);
+}
+
+.action-card .who strong { color: var(--gray-700); }
+
+.action-row {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.waiting-msg {
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+  font-style: italic;
+}
+
+.claim-note {
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+  margin: var(--space-2) 0 0;
+}
+
+.decided-msg {
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text);
+  color: var(--success);
+  margin-top: var(--space-2);
+}
+
+/* ---------- Activity timeline ---------- */
+.tl-item {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.tl-item:last-child { border-bottom: none; }
+
+.tl-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  margin-top: var(--space-1);
+  flex-shrink: 0;
+  background: var(--teal-500);
+}
+
+.tl-body { flex: 1; }
+
+.tl-body .actor {
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text);
+  color: var(--gray-700);
+}
+
+.tl-body .desc {
+  color: var(--gray-700);
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+}
+
+.tl-body .note {
+  color: var(--gray-400);
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  margin-top: var(--space-1);
+  font-style: italic;
+}
+
+.tl-date {
+  font-family: inherit;
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
+  color: var(--gray-300);
+  white-space: nowrap;
+}
+
+/* ---------- Detail context sidebar (entity profile block) ---------- */
+.profile-block {
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  text-align: center;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.profile-avatar {
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--radius-lg);
+  background: var(--teal-500);
+  color: #fff;
+  margin: 0 auto var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-avatar svg { width: 1.75rem; height: 1.75rem; }
+
+.profile-name {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-card-heading);
+  color: var(--gray-700);
+  margin: 0 0 var(--space-4);
+}
+
+.profile-nav {
+  padding: var(--space-4);
+  flex: 1;
+}
+
+@media (max-width: 1250px) {
+  .app-shell.detail-shell .detail-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 980px) {
+  .detail-grid,
+  .app-shell.detail-shell .detail-grid { grid-template-columns: 1fr; }
+  .view-qa-row { grid-template-columns: 1fr; }
+}
+
+/* Page title */
+.record-head-title, .detail-card .record-head-title { font: var(--role-section-title); }
+
+/* Section title (beats .detail-card h2) */
+.mou-block-title, .detail-card .mou-block-title { font: var(--role-subsection-title); }
+
+/* Supporting text — Open for 3 days */
+.record-head-person { font: var(--role-field-label); }
+
+/* Field label — PI · Anirudha Joshi · Industrial Design */
+.record-head-ref { font: var(--role-compact-value); }
+
+/* Compact value — DRP/045/2026 · Sponsored */
+.d-label { font: var(--role-compact-heading); }
+
+/* Compact heading — Project scope */
+.d-value { font: var(--role-reading-text); }
+
+/* Reading text — Deploying a distributed sensor network */
+.budget-row.view-budget-row { font: var(--role-compact-text); }
+
+/* Compact text — Equipment ₹2,00,000 */
+.oh-basis { font: var(--role-supporting-text); }
+
+/* Supporting text — Overheads are added on all four heads */
+.budget-cprn-note { font: var(--role-supporting-text); }
+
+/* Supporting text — GST not applicable — Government client. */
+.disc-who { font: var(--role-supporting-text); }
+
+/* Supporting text — Venkatesh Rajamanickam */
+.disc-meta { font: var(--role-supporting-text); }
+
+/* Supporting text — (Head) */
+.disc-text { font: var(--role-supporting-text); }
+
+/* Supporting text — Venkatesh Rajamanickam (Head) Approved */
+textarea.field-textarea.disc-input { font: var(--role-interface-body); }
+
+/* Interface body — Comment box */
+.b-label { font: var(--role-reading-text); }
+
+/* Reading text — IRCC */
+.mou-person-name { font: var(--role-reading-text); }
+
+/* Reading text — Anirudha Joshi */
+.mou-person-ref { font: var(--role-supporting-text); }
+
+/* Supporting text — PI · Industrial Design Centre */
+.mou-person-meta { font: var(--role-supporting-text); }
+
+.disc-btn { font: var(--role-compact-text); }
+
+/* Reading text — A */
+.budget-row .d-value { font: var(--role-compact-value); }
+
+/* Compact value — ₹2,00,000 (budget amounts) */
+.mou-person-meta.mono { font: var(--role-compact-value); }

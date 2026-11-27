@@ -1,0 +1,74 @@
+/* Claim funds — list, filters, notices.
+   Split from main / components / dashboard.css on 2026-11-27 — rules moved, not changed. */
+
+/* Claim funds (2026-11-19, user — specs/claim-funds.md). Drona's filters on one wrapping line under the toolbar;
+   Claim opens a line under the row (project · documents · details · Cancel / Claim). */
+.cf-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); margin: 0 0 var(--space-4); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
+
+.cf-filter { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+.cf-filter label { display: inline-flex; align-items: center; gap: var(--space-1); cursor: pointer; }
+
+.cf-filter input[type="radio"], .cf-filter input[type="checkbox"] { width: 0.75rem; height: 0.75rem; margin: 0; accent-color: var(--teal-500); }
+
+.cf-filter-label { color: var(--gray-500); }
+
+.cf-filters .field-input { padding: var(--space-1) var(--space-2); font-size: var(--text-body1); line-height: var(--lh-compact-text); }
+
+.cf-filters .cf-num { width: 6rem; text-align: right; font-family: 'DM Mono', monospace; }
+
+.cf-filters .cf-small { width: 5.5rem; }
+
+.cf-filters .cf-date { width: 8.5rem; }
+
+/* Dean filter bars (2026-11-23, user): the Claim funds filters on the Dean's Projects and MOU lists (js/listFilters.js). */
+.cf-filters .cf-select { width: auto; max-width: 16rem; padding: var(--space-1) var(--space-2); font-size: var(--text-body1); line-height: var(--lh-compact-text); }
+
+.cf-filter.is-off { opacity: 0.5; cursor: not-allowed; }
+
+.cf-filter.is-off label { cursor: not-allowed; }
+
+.hub-filters.is-stepped-aside { opacity: 0.5; }
+
+.cf-notice { margin: 0 0 var(--space-3); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--teal-700); }
+
+.cf-table .cf-from { max-width: 22rem; }
+
+.cf-table .cf-account { max-width: 14rem; }
+
+.cf-table .cf-last { text-align: right; }
+
+.cf-table .cf-last .cell-meta { text-align: right; }
+
+.cf-table .cf-chip { margin-left: var(--space-1); }
+
+.cf-table tr.is-open > td { background: var(--gray-50); }
+
+.cf-empty { padding: var(--space-6) var(--space-3); color: var(--gray-500); text-align: center; }
+
+tr.cf-claim-row > td { background: var(--gray-50); padding: var(--space-4) var(--space-6) var(--space-6); border-top: 0; }
+
+.cf-claim { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4) var(--space-8); max-width: 60rem; }
+
+.cf-claim-field { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-body1); line-height: var(--lh-compact-text); }
+
+.cf-claim-field > label, .cf-field-label { font-weight: 500; color: var(--gray-900); }
+
+.cf-claim-field .hint { margin: 0; }
+
+.cf-claim-field:nth-child(2) { grid-row: span 2; }
+
+.cf-docs { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.cf-doc { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); border: 1px solid var(--gray-300); border-radius: var(--radius-md); background: var(--white, #fff); }
+
+.cf-drop { cursor: pointer; }
+
+.cf-claim-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: var(--space-3); }
+
+/* Claim button: one verb + icon at the applet width (rule 20). */
+.cf-table .btn-table-review { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); width: 6rem; }
+
+.cf-table .btn-table-review .icon { width: 0.75rem; height: 0.75rem; flex-shrink: 0; }
+
+.cf-claim .cf-doc .icon { width: 0.75rem; height: 0.75rem; }

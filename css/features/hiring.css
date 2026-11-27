@@ -1,0 +1,652 @@
+/* Hiring — hire request / scrutiny / selection / report / advertisement, staff profile.
+   Split from main / components / dashboard.css on 2026-11-27 — rules moved, not changed. */
+
+.budget-line-note {
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
+  font-weight: 400;
+  color: var(--gray-400);
+  margin-top: 2px;
+}
+
+/* Hire wizard (V2 New Staff parity) */
+.hire-wizard {
+  width: 80%;
+  max-width: none;
+  margin: 0 auto;
+}
+
+.position-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 28%);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.position-grid-side { position: sticky; top: 1.5rem; }
+
+@media (max-width: 980px) {
+  .hire-wizard { width: 100%; }
+}
+
+.ad-readonly {
+  font-family: inherit;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-700);
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-4);
+  white-space: pre-wrap;
+  min-height: 11.25rem;
+}
+
+.candidate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-2);
+  background: var(--gray-50);
+}
+
+.candidate-row .c-name { font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-text); color: var(--gray-700); margin: 0; }
+
+.candidate-row .c-meta { font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-400); margin: var(--space-1) 0 0; }
+
+.candidate-pick { cursor: pointer; }
+
+.candidate-pick input[type="radio"] {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--teal-500);
+  flex-shrink: 0;
+}
+
+.time-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text);
+  color: var(--teal-600);
+  background: var(--teal-100);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+}
+
+.approval-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-2);
+  background: var(--gray-50);
+}
+
+.approval-row.approved { background: var(--teal-50, #f3fbf9); border-color: #cdeed6; }
+
+.approval-row .ar-name { font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-text); color: var(--gray-700); margin: 0; }
+
+.approval-row .ar-role { font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-400); margin: 2px 0 0; }
+
+.agree-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-700);
+  padding: var(--space-2) 0;
+}
+
+.agree-item .ai-role { color: var(--gray-400); font-weight: 500; }
+
+.info-panel-heading { font-size: var(--text-body1); font-weight: 600; line-height: var(--lh-compact-heading); color: var(--gray-700); margin: 0 0 var(--space-2); }
+
+.info-panel-line { font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); margin: 0 0 var(--space-3); }
+
+.rules-list { margin: 0; padding-left: var(--space-4); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
+
+.budget-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-700);
+  padding: var(--space-2) 0;
+}
+
+.budget-line.muted { font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-400); }
+
+.budget-line.total { font-weight: 700; border-top: 1px solid var(--gray-200); margin-top: var(--space-1); padding-top: var(--space-3); }
+
+.budget-line.empty { color: var(--gray-400); font-size: var(--text-body1); line-height: var(--lh-compact-text); padding: 2px 0; }
+
+@media (max-width: 980px) {
+  .position-grid { grid-template-columns: 1fr; }
+  .position-grid-side { position: static; }
+}
+
+.committee-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.committee-role {
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+}
+
+.committee-role.fixed {
+  background: var(--teal-50, #f3fbf9);
+  border-color: var(--teal-200, #b8eae2);
+}
+
+.committee-role .cr-label {
+  font-size: var(--text-body2);
+  font-weight: 400;
+  line-height: var(--lh-supporting-text);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--gray-400);
+  margin-bottom: var(--space-1);
+}
+
+.committee-role.fixed .cr-label { color: var(--teal-600); }
+
+.committee-role .cr-value {
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-heading);
+  font-weight: 600;
+  color: var(--gray-700);
+}
+
+@media (max-width: 800px) {
+  .committee-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- Hiring request + advertisement windows (2026-11-10) ----------
+   pages/hire-request.html · pages/hire-advertisement.html (js/hiringEngine.js).
+   Single column, no side panel, invoice-style posts table, totals right-aligned. */
+.hire-crumbs { font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-400); margin: 0 0 var(--space-3); }
+
+.hire-crumbs a { color: inherit; text-decoration: none; }
+
+.hire-crumbs a:hover { color: var(--teal-600); text-decoration: underline; }
+
+.hire-crumbs .sep { margin: 0 var(--space-1); }
+
+.hire-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin: 0 0 var(--space-4); }
+
+.hire-head h1 { margin: 0; font-size: var(--text-h1); font-weight: 600; line-height: var(--lh-page-title); display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; letter-spacing: -0.2px; }
+
+.hire-head .hire-head-actions { display: flex; align-items: center; gap: var(--space-3); }
+
+.hire-saved { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); }
+
+display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3); border: 1px solid var(--gray-200); border-radius: var(--radius-md);
+  background: var(--surface); font-size: var(--text-body1); font-weight: 600; color: var(--gray-700); text-decoration: none;
+}
+  width: 1.25rem; height: 1.25rem; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--gray-100); color: var(--gray-500); font-size: var(--text-body2); font-weight: 700;
+}
+.hire-card-title { font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); margin: 0 0 var(--space-4); }
+
+.hire-card-title:has(+ .hire-card-sub) { margin-bottom: var(--space-1); }
+
+.hire-card-sub { font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-400); margin: 0 0 var(--space-4); }
+
+.hire-inline-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+
+.hire-inline-grid .form-field { margin-bottom: 0; }
+
+.hire-two-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+
+/* Posts table — invoice style */
+.hire-posts { width: 100%; }
+
+.hire-posts td, .hire-posts th { vertical-align: middle; }
+
+.hire-posts td .field-select, .hire-posts td .field-input { width: 100%; }
+
+.hire-posts th.num, .hire-posts td.num { text-align: right; white-space: nowrap; }
+
+.hire-posts td.hire-col-post { min-width: 14rem; }
+
+.hire-posts td.hire-col-remove { width: 1%; }
+
+.hire-posts td.hire-col-duration { min-width: 9rem; }
+
+.hire-posts td.hire-col-count { min-width: 5rem; }
+
+.hire-posts tbody tr.hire-row td { background: var(--surface); }
+
+.hire-posts tbody tr.hire-row:hover td { background: var(--surface); }
+
+.hire-posts tbody tr.hire-row.has-warn td { border-bottom: none; }
+
+.hire-posts tbody tr.hire-row-warn td {
+  background: var(--error-bg); color: var(--error); font-size: var(--text-body1); line-height: var(--lh-compact-heading); font-weight: 600;
+  padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--gray-100);
+}
+
+.hire-posts tbody tr.hire-row-warn:hover td { background: var(--error-bg); }
+
+.hire-posts tfoot td { padding: var(--space-3) var(--space-4); font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-text); border-top: 1px solid var(--gray-200); background: var(--gray-50); }
+
+.hire-posts tfoot td.num { text-align: right; }
+
+.hire-table-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; margin-top: var(--space-3); }
+
+.hire-allowances { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
+
+.hire-allowances label { display: inline-flex; align-items: center; gap: var(--space-1); cursor: pointer; }
+
+.hire-allowances input { accent-color: var(--teal-500); }
+
+.hire-allowances .hire-allow-title { font-weight: 600; }
+
+.hire-placeholder { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); font-style: italic; }
+
+.hire-row-remove {
+  appearance: none; border: 1px solid var(--gray-200); background: var(--surface); color: var(--gray-400);
+  border-radius: var(--radius-md); padding: var(--space-1) var(--space-2); cursor: pointer; font-family: inherit; font-size: var(--text-body1); line-height: var(--lh-compact-text);
+}
+
+.hire-row-remove:hover { border-color: var(--error); color: var(--error); }
+
+/* Per-post details */
+.hire-post-block + .hire-post-block { margin-top: var(--space-6); }
+
+.hire-post-title { font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); margin: 0 0 var(--space-3); }
+
+.hire-sub-title { font-size: var(--text-body1); font-weight: 600; line-height: var(--lh-compact-heading); color: var(--gray-700); margin: var(--space-4) 0 var(--space-2); }
+
+.hire-readback {
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text); color: var(--teal-700); background: var(--teal-50);
+  border: 1px solid var(--teal-200); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); margin: var(--space-3) 0;
+}
+
+.hire-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
+
+.hire-chip {
+  display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill); background: var(--teal-50); border: 1px solid var(--teal-200);
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text); color: var(--teal-700);
+}
+
+.hire-chip button { appearance: none; border: none; background: none; padding: 0; cursor: pointer; color: inherit; font: inherit; }
+
+.hire-candidate-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); margin-bottom: var(--space-2); }
+
+.hire-candidate-row .form-field { margin-bottom: 0; }
+
+.hire-check-list { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
+
+.hire-check-list label { display: inline-flex; align-items: center; gap: var(--space-1); }
+
+.hire-check-list input { accent-color: var(--teal-500); }
+
+/* Budget summary — invoice totals, right-aligned */
+.hire-budget { display: flex; justify-content: flex-end; }
+
+.hire-totals { border-collapse: collapse; font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); min-width: 60%; }
+
+.hire-totals th { font-size: var(--text-body1); font-weight: 600; line-height: var(--lh-compact-heading); color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.4px; text-align: right; padding: 0 0 var(--space-2) var(--space-5); }
+
+.hire-totals th:first-child { text-align: left; padding-left: 0; }
+
+.hire-totals td { padding: var(--space-2) 0 var(--space-2) var(--space-5); text-align: right; white-space: nowrap; border-bottom: 1px solid var(--gray-100); }
+
+.hire-totals td:first-child { text-align: left; padding-left: 0; color: var(--gray-500); white-space: normal; }
+
+.hire-totals tr.is-request td { font-weight: 700; color: var(--gray-700); }
+
+.hire-totals tr:last-child td { border-bottom: none; }
+
+.hire-totals .is-negative { color: var(--error); font-weight: 700; }
+
+.hire-totals .hire-total-note { display: block; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); font-weight: 400; }
+
+/* Every block on the hiring pages sits one --space-4 below the last (cards, notices, action row). */
+.hire-wizard > * + section, .hire-wizard > * + .hire-actions { margin-top: var(--space-4); }
+
+.hire-wizard { padding-bottom: var(--space-8); }
+
+.hire-actions { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+
+.hire-actions .hire-actions-note { margin-right: auto; font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-400); }
+
+.hire-comment-list { list-style: none; margin: 0; padding: 0; }
+
+.hire-comment-list li { font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); padding: var(--space-2) 0; border-bottom: 1px solid var(--gray-100); }
+
+.hire-comment-list li:last-child { border-bottom: none; }
+
+.hire-comment-list .hc-meta { display: block; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); }
+
+/* Advertisement window */
+.hire-ad-meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-500); margin: 0 0 var(--space-4); }
+
+.hire-ad-meta strong { color: var(--gray-700); }
+
+.hire-ad-editor { width: 100%; min-height: 26rem; line-height: var(--lh-body); }
+
+.hire-change-form { margin-top: var(--space-3); }
+
+.hire-change-form[hidden] { display: none; }
+
+.hire-proto-tool { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px dashed var(--gray-200); font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+
+@media (max-width: 980px) {
+  .hire-inline-grid, .hire-two-grid, .hire-candidate-row { grid-template-columns: 1fr; }
+  .hire-totals { min-width: 100%; }
+}
+
+.main-heading .hire-from-project { margin-left: auto; align-self: center; }
+
+/* Hiring phase 2 (2026-11-10): Scrutiny · Selection · Report windows */
+.hire-flag-note { display: block; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); font-weight: 400; }
+
+.hire-flag.bad { color: var(--error); font-weight: 600; }
+
+.hire-flag.bad .hire-flag-note { color: var(--error); }
+
+.hire-muted { color: var(--gray-400); }
+
+.hire-decision { font-weight: 600; color: var(--gray-700); white-space: nowrap; }
+
+.hire-decision.yes { color: var(--success); }
+
+.hire-decision.no { color: var(--error); }
+
+.hire-link-btn { appearance: none; border: none; background: none; padding: 0; font: inherit; line-height: var(--lh-compact-heading); font-size: var(--text-body1); font-weight: 600; color: var(--teal-600); cursor: pointer; text-align: left; }
+
+.hire-link-btn:hover { text-decoration: underline; }
+
+.hire-scrutiny-table td { vertical-align: top; }
+
+.hire-scrutiny-table .hire-col-check { width: 1%; }
+
+.hire-scrutiny-table .hire-col-check input { accent-color: var(--teal-500); }
+
+.hire-decide .field-select, .hire-decide .field-input { width: 100%; min-width: 9rem; }
+
+.hire-decide > * + * { margin-top: var(--space-1); }
+
+.data-table tbody tr.hire-row-open { background: var(--teal-50); }
+
+.data-table tbody tr.hire-cv-row, .data-table tbody tr.hire-cv-row:hover { background: var(--surface); }
+
+.hire-cv-pane { border: 1px solid var(--teal-200); border-radius: var(--radius-md); padding: var(--space-4); }
+
+.hire-cv-head { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-3); }
+
+.hire-cv-head .btn-outline { margin-left: auto; }
+
+.hire-cv-file { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); font-weight: 600; color: var(--gray-700); }
+
+.hire-cv-file .hire-flag-note { display: inline; }
+
+.hire-cv-file .icon { width: 1rem; height: 1rem; flex-shrink: 0; color: var(--teal-600); }
+
+.hire-kv { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-body1); line-height: var(--lh-compact-text); }
+
+.hire-kv span { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); }
+
+.hire-kv strong { font-weight: 500; color: var(--gray-700); }
+
+.hire-scrutiny-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-3); }
+
+.hire-bulk { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-500); }
+
+.hire-offline-actions { justify-content: flex-start; }
+
+/* Committee slots + sign-off rows */
+.hire-slot { border-top: 1px solid var(--gray-100); padding: var(--space-3) 0; }
+
+.hire-slot:first-of-type { border-top: none; padding-top: 0; }
+
+.hire-slot-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
+
+.hire-slot-status { flex-shrink: 0; font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-text); padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); white-space: nowrap; }
+
+.hire-slot-status.filled { background: var(--success-bg); color: var(--success); }
+
+.hire-slot-status.waiting { background: var(--warning-bg); color: var(--warning); }
+
+.hire-slot-status.open { background: var(--gray-100); color: var(--gray-500); }
+
+.hire-slot-people { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-top: var(--space-2); }
+
+.hire-member { font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
+
+.hire-member-proto { display: block; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); margin-top: var(--space-1); }
+
+.hire-slot-act { margin-top: var(--space-2); }
+
+.hire-slot-act .todo-actions { justify-content: flex-start; }
+
+.hire-check-inline { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
+
+.hire-check-inline input { accent-color: var(--teal-500); }
+
+.hire-date-row { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
+
+.hire-date-row .field-input { flex: 1; }
+
+.data-table tbody tr.hire-group-row td { background: var(--table-header-bg); font-weight: 600; color: var(--gray-600); padding-top: var(--space-2); padding-bottom: var(--space-2); }
+
+.hire-comp-list { list-style: none; margin: 0; padding: 0; }
+
+.hire-comp { display: flex; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--gray-100); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
+
+.hire-comp:first-child { border-top: none; padding-top: 0; }
+
+.hire-comp > div { flex: 1; min-width: 0; }
+
+.hire-comp .field-textarea, .hire-comp .hire-check-list, .hire-comp .file-upload-control { margin-top: var(--space-2); }
+
+.hire-comp-mark { width: var(--space-5); height: var(--space-5); flex-shrink: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--warning-bg); color: var(--warning); font-weight: 700; }
+
+.hire-comp.ok .hire-comp-mark { background: var(--success-bg); color: var(--success); }
+
+.hire-objection { margin-top: var(--space-2); padding: var(--space-2) var(--space-3); border-left: 2px solid var(--warning); background: var(--warning-bg); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
+
+.hire-topup { margin-top: var(--space-4); padding: var(--space-4); border: 1px solid var(--gray-200); border-radius: var(--radius-md); background: var(--gray-50); }
+
+.hire-topup .hire-sub-title { margin-top: 0; }
+
+/* ---------- Hiring request: one card, blocks with small headings (2026-11-10, user) ---------- */
+/* Parts of the request are blocks inside a single .wizard-body-card, split by a thin rule.
+   A block gets a heading only when its fields don't speak for themselves (Posts, Budget). */
+/* Grouping is spacing only — no divider lines (2026-11-10, user). */
+.hire-one-card .hire-block + .hire-block { margin-top: var(--space-8); }
+
+.hire-block-title { font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); margin: 0 0 var(--space-3); }
+
+.hire-block-title:has(+ .hire-block-sub) { margin-bottom: var(--space-1); }
+
+.hire-block-sub { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); margin: 0 0 var(--space-3); }
+
+/* ---------- Posts table: qualifications under each row + dashed add row (2026-11-10, user) ---------- */
+/* Each post is one table row; its qualifications (or Adhoc candidates) sit in a full-width line right
+   under it, so a post reads as one unit. The trailing dashed row adds the next post (FSA inline-edit pattern). */
+.hire-posts tbody tr.hire-row.has-details td { border-bottom: none; }
+
+.hire-posts tbody tr.hire-row-details td { background: var(--surface); padding: 0 var(--space-3) var(--space-4); }
+
+.hire-posts tbody tr.hire-row-details:hover td { background: var(--surface); }
+
+.hire-posts tbody tr.hire-row-details .form-field { margin-bottom: var(--space-2); }
+
+.hire-posts tbody tr.hire-row-details .hire-readback { margin: var(--space-2) 0 0; }
+
+.hire-req-box { width: 100%; display: block; }
+
+.hire-req-box + .hire-readback, .hire-readback + .hire-req-box, .hire-req-box + .hire-req-box { margin-top: var(--space-2); }
+
+.hire-req-text { margin: 0; font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); white-space: pre-wrap; }
+
+.hire-req-text.is-role { margin-top: var(--space-2); color: var(--gray-500); }
+
+.hire-posts tbody tr.hire-blank-row td { background: transparent; border-bottom: none; }
+
+.hire-posts tbody tr.hire-blank-row:hover td { background: transparent; }
+
+.hire-posts tr.hire-blank-row .field-select { border-style: dashed; background: transparent; color: var(--gray-500); }
+
+.hire-blank-hint { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); }
+
+/* ---------- Phase 4 (2026-11-12): hiring under the UI rules ----------
+   Status line (rules 11, 13), warn-don't-block rows, structured eligibility, people with contacts,
+   status trail, the ad as candidates see it. Tokens only; highlights by tint / colour, never size (rule 12). */
+.hire-status-line { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); margin: calc(-1 * var(--space-2)) 0 var(--space-4); }
+
+.shortfall-line { padding: var(--space-2) var(--space-3); border-left: 2px solid var(--warning); background: var(--warning-bg); border-radius: 0 var(--radius-sm, 8px) var(--radius-sm, 8px) 0; }
+
+.shortfall-line p { margin: 0; font-size: var(--text-body1); line-height: var(--lh-compact-text); }
+
+.shortfall-hold { color: var(--warning); }
+
+.shortfall-detail { color: var(--gray-600); }
+
+.shortfall-reason { color: var(--gray-600); margin-top: var(--space-1) !important; }
+
+.data-table td .shortfall-line { margin-top: var(--space-1); text-align: left; }
+
+.hire-posts tbody tr.hire-row-warn.is-hold td { background: var(--warning-bg); color: var(--warning); font-weight: 400; }
+
+.hire-posts tbody tr.hire-row-warn.is-hold:hover td { background: var(--warning-bg); }
+
+.hire-proceed .shortfall-line { margin-bottom: var(--space-3); }
+
+.hire-budget-warn { margin: var(--space-3) 0 0; text-align: right; font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--warning); }
+
+.hire-elig-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+
+.hire-elig-grid .form-field:nth-child(2) { grid-column: span 2; }
+
+.hire-elig-view { display: grid; gap: var(--space-2); }
+
+.hire-doc-list { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
+
+.hire-doc-list label { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+.hire-people { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-8); margin: var(--space-3) 0 0; }
+
+.hire-person .d-label { margin: 0 0 var(--space-1); }
+
+.hire-person .cell-primary, .hire-person .cell-meta { margin: 0; }
+
+.ad-sheet { border: 1px solid var(--gray-200); border-radius: var(--radius-md, 12px); background: var(--surface); padding: var(--space-6); }
+
+.ad-sheet-head { display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; padding-bottom: var(--space-3); margin-bottom: var(--space-4); border-bottom: 1px solid var(--gray-100); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-500); }
+
+.ad-sheet-head strong { color: var(--gray-700); font-weight: 500; }
+
+.ad-sheet .ad-readonly { border: 0; padding: 0; background: transparent; }
+
+@media (max-width: 800px) {
+  .hire-elig-grid { grid-template-columns: minmax(0, 1fr); }
+  .hire-elig-grid .form-field:nth-child(2) { grid-column: auto; }
+}
+
+/* Shortfall look, option B (2026-11-12, user — "meta data text in yellow"): ?shortfall=meta.
+   Plain yellow meta text under the status, no tint, border or padding. ?shortfall=box restores the box. */
+.shortfall-meta .shortfall-line { padding: 0; border: 0; background: none; border-radius: 0; }
+
+.shortfall-meta .shortfall-line p { font-size: var(--text-body2); line-height: var(--lh-supporting-text); }
+
+.shortfall-meta .data-table td .shortfall-line { text-align: center; }
+
+.staff-table td { vertical-align: top; }
+
+.staff-table td.col-fit { width: 1%; white-space: nowrap; }
+
+.staff-table td.num { text-align: right; }
+
+.staff-table th.col-person, .staff-table td.col-person { width: 15rem; max-width: 15rem; }
+
+.staff-table th.col-project, .staff-table td.col-project { width: 12rem; max-width: 12rem; }
+
+.staff-table th.col-status { width: 14rem; }
+
+.staff-table .cell-name, .staff-table .cell-text { margin: 0; font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); font-weight: 400; }
+
+.staff-table .cell-name .project-name-link { font-weight: 400; }
+
+.staff-table .cell-meta-top { margin: 0 0 2px; }
+
+.staff-table .cell-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.staff-table .cell-mail { color: inherit; text-decoration: none; }
+
+.staff-table .cell-mail:hover { text-decoration: underline; }
+
+/* Rule 14 in the HR sections (2026-11-12): reference line above, one line, clipped; the object and the project are
+   brighter-teal links; the project name wraps to 2 lines then clips; dates and pay in mono. */
+.staff-table .cell-ref { margin: 0 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.staff-table .cell-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.staff-table .cell-primary { margin: 0; font-weight: 400; }
+
+.staff-table .cell-primary .project-name-link { color: var(--teal-500); font-weight: 400; }
+
+.staff-table td.col-project .project-name-link { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.staff-table .cell-mono { margin: 0; font-family: var(--font-mono); font-size: var(--text-body1); line-height: var(--lh-compact-value); color: var(--gray-700); }
+
+.staff-table td.col-status .cell-meta { margin-top: 2px; }
+
+.candidate-row .c-name,
+.approval-row .ar-name { font-weight: 400; }
+
+.hire-flag.bad,
+.hire-totals .is-negative { font-weight: inherit; }
+
+.field-textarea.hire-ad-editor { min-height: 26rem; }
+
+/* Staff profile card — candidate-portal style (photo + summary rows), not a table:
+   this record's identity is a person, matching how the Candidate profile card reads. */
+.cand-profile-row { display: flex; gap: var(--space-4); align-items: flex-start; }
+
+.cand-photo {
+  width: 5.5rem; height: 5.5rem; border-radius: var(--radius-lg); background: var(--teal-100);
+  color: var(--teal-700); display: flex; align-items: center; justify-content: center;
+  font-size: var(--text-h2); font-weight: 700; flex-shrink: 0; border: 1px solid var(--teal-200);
+}
+
+.cand-fields { flex: 1; min-width: 0; }
+
+.sig-strip {
+  margin-top: var(--space-3); padding-top: var(--space-4); border-top: 1px dashed var(--gray-200);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+}
+
+.sig-box {
+  width: 8.75rem; height: 2.75rem; border: 1px dashed var(--gray-300); border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-300);
+}
+
+@media (max-width: 800px) {
+  .cand-profile-row { flex-direction: column; }
+}

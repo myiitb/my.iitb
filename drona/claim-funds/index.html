@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>window.MyIITB = window.MyIITB || {}; MyIITB.ROOT = '../../';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claim funds — MyIITB V3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/app.css?v=20261127css2">
+</head>
+<body>
+<script src="../../js/core/iconSprite.js?v=20261127dir"></script>
+<header class="app-header">
+  <div class="header-left">
+    <button class="back-btn" type="button" id="cfBackBtn" aria-label="Back">
+      <svg class="icon" aria-hidden="true"><use href="#icon-back"></use></svg>
+    </button>
+    <img class="header-crest" src="../../assets/logos/iit-bombay-logo.svg" alt="IIT Bombay">
+    <div class="portal-title"><strong>DRONA</strong><span>Indian Institute of Technology Bombay</span></div>
+  </div>
+  <div class="header-right"><div class="avatar" id="cfAvatar">A</div></div>
+</header>
+
+<!-- Claim funds (2026-11-19, user — spec specs/claim-funds.md): replaces Drona's "List of Unidentified amounts".
+     A section of Projects, like Staff / Hiring under Human resources. -->
+<div class="app-shell">
+  <nav class="app-sidebar" aria-label="Directory views">
+    <div class="nav-list">
+      <a class="nav-item" href="../?view=projects"><svg class="icon" aria-hidden="true"><use href="#icon-briefcase"></use></svg>Projects</a>
+      <div class="nav-sub nav-tree">
+        <a class="nav-item nav-sub-item active" href="./" aria-current="page">Claim funds</a>
+      </div>
+      <a class="nav-item" href="../?view=mous"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>MOUs</a>
+      <a class="nav-item" href="../?view=team"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Human resources</a>
+      <a class="nav-item" href="../ipr/"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>IPR</a>
+      <span class="nav-item is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>Ethics</span>
+      <span class="nav-item is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Internships</span>
+    </div>
+  </nav>
+  <main class="app-main">
+    <section class="hub-panel">
+      <div class="main-heading sr-only"><h1>Claim funds</h1></div>
+      <div class="toolbar list-toolbar">
+        <div class="toolbar-find">
+          <div class="table-search">
+            <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+            <input id="cfSearch" type="text" placeholder="Search sender, reference, PFMS ID or UTR">
+          </div>
+        </div>
+        <div class="toolbar-extra">
+          <div class="hub-filters" id="cfModes">
+            <button type="button" class="hub-filter active" data-mode="open">Unclaimed</button>
+            <button type="button" class="hub-filter" data-mode="mine">Claimed by me</button>
+          </div>
+        </div>
+        <div class="toolbar-create"></div>
+      </div>
+      <!-- Filters from the Drona screen (currency · PFMS · amount · fund date), one line under the toolbar. -->
+      <div class="cf-filters" id="cfFilters">
+        <div class="cf-filter" role="radiogroup" aria-label="Currency">
+          <span class="cf-filter-label">Currency</span>
+          <label><input type="radio" name="cfCurrency" value="all" checked> All</label>
+          <label><input type="radio" name="cfCurrency" value="inr"> Rupees</label>
+          <label><input type="radio" name="cfCurrency" value="foreign"> Foreign currency</label>
+        </div>
+        <div class="cf-filter">
+          <label><input type="checkbox" id="cfPfms"> Only PFMS schemes</label>
+          <input class="field-input cf-small" id="cfScheme" type="text" inputmode="numeric" placeholder="Scheme no." aria-label="PFMS scheme number" disabled>
+        </div>
+        <div class="cf-filter">
+          <span class="cf-filter-label">Amount</span>
+          <input class="field-input cf-num" id="cfAmtFrom" type="text" inputmode="numeric" placeholder="From" aria-label="Amount from">
+          <span>–</span>
+          <input class="field-input cf-num" id="cfAmtTo" type="text" inputmode="numeric" placeholder="To" aria-label="Amount to">
+        </div>
+        <div class="cf-filter">
+          <span class="cf-filter-label">Fund date</span>
+          <input class="field-input cf-date" id="cfDateFrom" type="date" aria-label="Fund date from">
+          <span>–</span>
+          <input class="field-input cf-date" id="cfDateTo" type="date" aria-label="Fund date to">
+        </div>
+        <button type="button" class="link-btn" id="cfClear" hidden>Clear filters</button>
+      </div>
+      <div class="table-card">
+        <table class="data-table cf-table" data-sortable>
+          <thead>
+            <tr>
+              <th class="col-fit" data-blk="1">No.</th>
+              <th class="col-fit" data-blk="1">Received</th>
+              <th data-blk="2">From</th>
+              <th data-blk="2">Into account</th>
+              <th class="num col-fit" data-blk="1">Amount</th>
+              <th class="col-fit" id="cfLastHead" data-nosort data-blk="1"></th>
+            </tr>
+          </thead>
+          <tbody id="cfTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="../../js/components/uiComponents.js?v=20261127dir"></script>
+<script src="../../js/core/stateManager.js?v=20261127dir"></script>
+<script src="../../js/data/seedData.js?v=20261127dir"></script>
+<script src="../../js/core/mockData.js?v=20261127dir"></script>
+<script src="../../js/core/sessionChrome.js?v=20261127dir"></script>
+<script src="../../js/core/storeObserver.js?v=20261127dir"></script>
+<script src="../../js/components/tableSort.js?v=20261127dir"></script>
+<script src="../../js/features/claim-funds/claimFunds.js?v=20261127dir"></script>
+</body>
+</html>

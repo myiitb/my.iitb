@@ -1,0 +1,382 @@
+/* Careers — candidate portal, advertisement and apply.
+   Split from main / components / dashboard.css on 2026-11-27 — rules moved, not changed. */
+
+/* Candidate portal — faculty-recruitment-style ad / apply (project staff) */
+.cand-portal {
+  flex: 1;
+  min-width: 0;
+  background: var(--page-bg, #f5f9f8);
+}
+
+.cand-portal-inner {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-5) var(--space-8);
+}
+
+.cand-subnav {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.cand-subnav-link {
+  appearance: none;
+  text-decoration: none;
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text);
+  color: var(--gray-700);
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-4);
+}
+
+.cand-subnav-link.active {
+  background: var(--teal-500);
+  border-color: var(--teal-500);
+  color: #fff;
+}
+
+.cand-hero-card {
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: var(--space-5);
+}
+
+.cand-hero-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-5);
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.cand-hero-emblem {
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.cand-hero-eyebrow {
+  display: block;
+  font-size: var(--text-body2);
+  font-weight: 400;
+  line-height: var(--lh-supporting-text);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  margin-bottom: var(--space-1);
+}
+
+.cand-hero-title {
+  font-size: var(--text-h2);
+  font-weight: 600;
+  line-height: var(--lh-section-title);
+  margin: 0 0 var(--space-1);
+  letter-spacing: -0.2px;
+  color: var(--gray-700);
+}
+
+.cand-hero-sub {
+  margin: 0;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+}
+
+.cand-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+}
+
+.cand-hero-meta strong { color: var(--gray-700); font-weight: 600; }
+
+.cand-hero-meta-div {
+  width: 1px;
+  height: 0.875rem;
+  background: var(--gray-200);
+}
+
+.cand-section { margin-bottom: var(--space-5); }
+
+.cand-section-title {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-card-heading);
+  margin: 0 0 var(--space-1);
+  color: var(--gray-700);
+}
+
+.cand-section-desc {
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+  margin: 0 0 var(--space-3);
+}
+
+.cand-position-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+}
+
+.cand-position-card.is-applied {
+  border-left: 4px solid var(--teal-500);
+  background: var(--teal-50);
+}
+
+.cand-position-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  background: var(--gray-100);
+  color: var(--teal-600);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cand-position-copy { flex: 1; min-width: 0; }
+
+.cand-position-title {
+  margin: 0;
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-card-heading);
+  color: var(--gray-700);
+}
+
+.cand-position-meta {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+}
+
+.cand-doc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.cand-doc-card {
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-4);
+}
+
+.cand-doc-card--soft { background: var(--gray-50); }
+
+.cand-doc-heading {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-card-heading);
+  color: var(--gray-700);
+}
+
+.cand-doc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.cand-doc-list li {
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+  padding-left: var(--space-4);
+  position: relative;
+}
+
+.cand-doc-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.4375rem;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--teal-500);
+}
+
+.cand-guidelines-card {
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-4);
+}
+
+.cand-guidelines-window {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text);
+  color: var(--teal-600);
+}
+
+.cand-guidelines-body {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.cand-guidelines-body p {
+  margin: 0;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+}
+
+.cand-portal-footer {
+  text-align: center;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+  padding: var(--space-4) 0 var(--space-2);
+  border-top: 1px solid var(--gray-100);
+  margin-top: var(--space-2);
+}
+
+.cand-app-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-2);
+}
+
+.cand-app-card.is-submitted {
+  border-left: 4px solid var(--teal-500);
+}
+
+.cand-app-title {
+  margin: 0;
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-card-heading);
+  color: var(--gray-700);
+}
+
+.cand-app-meta {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+}
+
+.cand-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--teal-100);
+  color: var(--teal-700);
+  margin-left: var(--space-2);
+  vertical-align: middle;
+}
+
+.cand-profile-reveal {
+  margin-top: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--gray-100);
+}
+
+body.role-candidate .tab.active {
+  background: var(--cand-blue);
+  border-color: var(--cand-blue);
+}
+
+body.role-candidate .portal-title strong {
+  color: var(--cand-blue);
+}
+
+.cand-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-left: var(--space-1);
+}
+
+.cand-timeline-item {
+  display: flex;
+  gap: var(--space-3);
+  position: relative;
+  padding-bottom: var(--space-4);
+}
+
+.cand-timeline-item:last-child { padding-bottom: 0; }
+
+.cand-timeline-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 0.3125rem;
+  top: 0.875rem;
+  bottom: 0;
+  width: 2px;
+  background: var(--gray-100);
+}
+
+.cand-timeline-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--teal-500);
+  border: 2px solid var(--teal-100);
+  flex-shrink: 0;
+  margin-top: var(--space-1);
+  position: relative;
+  z-index: 1;
+}
+
+.cand-timeline-body { min-width: 0; flex: 1; }
+
+.cand-timeline-title {
+  margin: 0;
+  font-size: var(--text-body1);
+  font-weight: 600;
+  line-height: var(--lh-compact-heading);
+  color: var(--gray-700);
+}
+
+.cand-timeline-meta {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  color: var(--gray-400);
+}
+
+@media (max-width: 800px) {
+  .cand-doc-grid { grid-template-columns: 1fr; }
+  .cand-position-card,
+  .cand-app-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cand-hero-meta-div { display: none; }
+}

@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "seedRevision": "2026-11-27.1",
+  "seedRevision": "2026-11-27.2",
   "updated": "2026-11-16",
   "description": "MyIITB Prototype V3 — single runtime seed. Boot into one shared store; roles are views of the same data. No Excel.",
   "storageKeys": {
@@ -45,7 +45,7 @@
         "name": "Anirudha Joshi",
         "code": "A4J7O2",
         "dept": "Industrial Design Centre",
-        "home": "landing-pi.html",
+        "home": "home/pi/",
         "blurb": "Submit projects, track Head/Dean decisions, manage staff.",
         "landingTabs": [
           "Today",
@@ -72,7 +72,7 @@
         "name": "Wricha Mishra",
         "code": "P41039",
         "dept": "Industrial Design Centre",
-        "home": "landing-copi.html",
+        "home": "home/copi/",
         "blurb": "New faculty — no projects yet; seed grant, first project, Co-PI invites.",
         "landingTabs": [
           "Today",
@@ -98,7 +98,7 @@
         "label": "Head of Department",
         "name": "Venkatesh Rajamanickam",
         "dept": "Industrial Design Centre",
-        "home": "landing-hod.html",
+        "home": "home/hod/",
         "blurb": "Departmental To Do — approve / clarify / reject proposals.",
         "landingTabs": [
           "Today",
@@ -119,7 +119,7 @@
         "label": "Dean (RnD)",
         "name": "Shrikrishna V. Kulkarni",
         "dept": "IRCC",
-        "home": "landing-dean.html",
+        "home": "home/dean/",
         "blurb": "Institutional approvals for projects, MOUs, and IPR.",
         "landingTabs": [
           "Today",
@@ -141,7 +141,7 @@
         "label": "Associate Dean (RnD)",
         "name": "Leena Vachhani",
         "dept": "IRCC",
-        "home": "landing-adean.html",
+        "home": "home/adean/",
         "blurb": "Shares the Dean R&D queue: projects, MOUs and IPR — whoever acts first decides.",
         "landingTabs": [
           "Today",
@@ -162,7 +162,7 @@
         "label": "MOU Team",
         "name": "Manisha Pulate",
         "dept": "IRCC",
-        "home": "landing-mou.html",
+        "home": "home/mou/",
         "blurb": "MOU queue and agreement processing.",
         "landingTabs": [
           "Today",
@@ -187,7 +187,7 @@
         "label": "IPR Team",
         "name": "Pallavi Agarwal",
         "dept": "IRCC",
-        "home": "landing-ipr.html",
+        "home": "home/ipr/",
         "blurb": "IPR filings — disclosure through Dean approval.",
         "landingTabs": [
           "Today",
@@ -206,7 +206,7 @@
         "label": "Lawyers",
         "name": "Neha Desai",
         "dept": "Empanelled Counsel",
-        "home": "landing-legal.html",
+        "home": "home/legal/",
         "blurb": "Legal review for IPR filings and MOUs — stays in-system end to end.",
         "landingTabs": [
           "Today",
@@ -226,7 +226,7 @@
         "label": "Accounts (IRCC)",
         "name": "Prakash Paradkar",
         "dept": "IRCC",
-        "home": "landing-accounts-ircc.html",
+        "home": "home/accounts-ircc/",
         "blurb": "Institutional project accounts.",
         "landingTabs": [
           "Today",
@@ -245,7 +245,7 @@
         "label": "Accounts (Dealing)",
         "name": "Rekha Nair",
         "dept": "Accounts",
-        "home": "landing-accounts-dealing.html",
+        "home": "home/accounts-dealing/",
         "blurb": "Project-level dealing staff ledger.",
         "landingTabs": [
           "Today",
@@ -264,7 +264,7 @@
         "label": "Admin Team",
         "name": "Jyoti Kale",
         "dept": "IRCC",
-        "home": "landing-admin.html",
+        "home": "home/admin/",
         "blurb": "Staff records and admin workflows.",
         "landingTabs": [
           "Today",
@@ -284,7 +284,7 @@
         "name": "Jake V Abraham",
         "code": "30006290",
         "dept": "Industrial Design Centre",
-        "home": "landing-staff.html",
+        "home": "home/staff/",
         "blurb": "Attendance, profile, and personal requests.",
         "landingTabs": [
           "Today",
@@ -305,7 +305,7 @@
         "label": "Candidate",
         "name": "Priya Sharma",
         "dept": "External",
-        "home": "landing-candidate.html",
+        "home": "home/candidate/",
         "blurb": "Job application form and status.",
         "landingTabs": [
           "Today",

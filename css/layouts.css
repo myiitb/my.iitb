@@ -1,0 +1,306 @@
+/* Layouts — header, left nav, page shell, content width, detail-page frame.
+   Split from main / components / dashboard.css on 2026-11-27 — rules moved, not changed. */
+
+/* ---------- Shell layout: header ---------- */
+.app-header {
+  height: var(--header-height);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-5);
+  background: var(--surface);
+  border-bottom: 1px solid var(--gray-200);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.header-crest {
+  width: var(--brand-logo-size);
+  height: var(--brand-logo-size);
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.portal-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.portal-title strong {
+  font: var(--role-subsection-title); /* DRONA / MY IITB */
+  color: var(--teal-600);
+  letter-spacing: -0.2px;
+}
+
+.portal-title span {
+  font: var(--role-interface-body);
+  color: var(--gray-400);
+}
+
+/* Header = logo · app name · "Indian Institute of Technology Bombay" under it, same place on every page
+   (2026-11-24, user — after the MyIITB Abhikalpa site header). Every Drona page reads "Drona". */
+
+/* ---------- Shell layout: sidebar + main ----------
+   The shell is locked to exactly the viewport height left below the header
+   (not just "as tall as its content") — sidebar and main each scroll
+   independently inside that fixed box, so the sidebar never travels with
+   page scroll. Reverts to normal stacked document flow on mobile below. */
+.app-shell {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  /* dvh accounts for mobile browser chrome show/hide; vh doesn't */
+  height: calc(100dvh - var(--header-height));
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--gray-200);
+  padding: var(--space-7) var(--space-5) var(--space-5); /* sides 24 → 200 px items, like ESTEM (2026-11-18) */
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  z-index: 30;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-6) var(--space-6) var(--space-8);
+  overflow-y: auto;
+  /* Scrollbar space is always kept (2026-11-12, user) so content doesn't jump sideways between pages,
+     tabs or states with and without a scrollbar. */
+  scrollbar-gutter: stable;
+}
+
+/* Pages that scroll as a whole (landings, launcher) keep the same space at the window edge. App pages
+   scroll inside .app-main instead, so they don't get a second gutter. */
+html:not(:has(.app-shell)) { overflow-y: auto; scrollbar-gutter: stable; }
+
+/* App pages keep the same strip at the window edge too, empty and invisible (2026-11-24, user): the header's
+   avatar and the rem size then match the landings exactly. The strip shows the page's own background — white
+   beside the header (with its bottom line), page colour below — so it never reads as a scrollbar. */
+html:has(.app-shell) {
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
+  background: linear-gradient(to bottom,
+    var(--surface) calc(var(--header-height) - 1px),
+    var(--gray-200) calc(var(--header-height) - 1px) var(--header-height),
+    var(--page-bg) var(--header-height));
+}
+
+/* One rule for every hub, detail page and form after the left nav: content is centred at
+   --content-width; .app-main's --space-6 side padding is the minimum gutter. */
+.app-shell > .app-main > * {
+  width: 100%;
+  max-width: var(--content-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.main-heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.main-heading h1 {
+  font-size: var(--text-h2);
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.2px;
+}
+
+.main-heading span {
+  display: none;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+
+.toolbar-left,
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* ---------- Responsive shell ---------- */
+@media (max-width: 980px) {
+  .app-shell {
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+  }
+  .app-sidebar {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    align-self: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: visible;
+    padding: var(--space-3) var(--space-4);
+    border-right: none;
+    border-bottom: 1px solid var(--gray-200);
+    position: static;
+  }
+  .nav-list {
+    flex-direction: row;
+  }
+  .app-main {
+    padding: var(--space-5);
+    overflow-y: visible;
+  }
+}
+
+/* ---------- Nav items (sidebar links) ---------- */
+.nav-item {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  height: 2.5rem;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--text-body1);
+  font-weight: 600;
+  line-height: var(--lh-compact-heading);
+  color: var(--gray-400);
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+  box-sizing: border-box;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-item[hidden] { display: none !important; }
+
+/* Apps without pages yet (Ethics, Internships — UI rule 6): listed, greyed, not clickable. */
+.nav-item.is-disabled { cursor: default; color: var(--gray-300); }
+
+.nav-item.is-disabled:hover { background: transparent; }
+
+.nav-item.is-disabled small { margin-left: auto; font-size: var(--text-body2); font-weight: 400; line-height: var(--lh-supporting-text); }
+
+.nav-item svg { width: 1rem; height: 1rem; flex-shrink: 0; }
+
+.nav-item:hover { background: var(--gray-50); }
+
+.nav-item.active {
+  background: var(--page-bg); /* ESTEM: active item on the page tint, grey border, medium (2026-11-18, user) */
+  border-color: var(--gray-300);
+  color: var(--gray-700);
+}
+
+/* ESTEM left nav (2026-11-18, user): top-level items 16 px medium; items 200 px wide (sidebar side padding 24). */
+.app-sidebar > .nav-list > .nav-item { white-space: nowrap; }
+
+/* Left-nav sections under an app (Human resources → Staff · Hiring · Attendance, 2026-11-12) — like the FSA
+   portal's sections: indented one step, same item style, shown while the app is open. */
+.nav-sub { display: flex; flex-direction: column; gap: var(--space-1); padding-left: var(--space-4); }
+
+.nav-sub[hidden] { display: none; }
+
+.nav-sub .nav-sub-item { height: 2rem; font-size: var(--text-body1); line-height: var(--lh-compact-text); }
+
+/* 12 under the 16 px items (ESTEM nav, 2026-11-18) */
+/* Tree sub-menu (FSA Services, 2026-11-13, user): always shown so nothing below moves; a guide line drops
+   from the parent's icon with a rounded elbow into each item and stops at the last one. Active = colour only. */
+.nav-sub.nav-tree { gap: 0; padding-left: 0; margin-left: calc(var(--space-3) + var(--space-2)); }
+
+/* ---------- Entity detail: page wrap + bars ---------- */
+.page-wrap {
+  max-width: 56.25rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-9);
+}
+
+/* Project / entity detail: centred at --content-width like every left-nav page (rule above);
+   .app-main supplies the side gutter, so the wrap only pads top and bottom. */
+.app-shell.detail-shell .page-wrap {
+  padding: var(--space-5) 0 var(--space-9);
+}
+
+/* Detail page heading: title + code pill inline, status/type as a real
+   subtitle line (unlike the hub's .main-heading span, which stays hidden). */
+.app-shell.detail-shell .main-heading h1 { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+
+/* Detail sidebar is slightly wider than list hubs */
+.app-sidebar.context-sidebar {
+  width: 16.25rem;
+  padding: 0;
+}
+
+.app-shell.detail-shell .app-main {
+  padding: 0 var(--space-6);
+}
+
+/* Create/Edit wizards (.form-page) keep their own padding — the rule above is only
+   for View/Approve's .page-wrap, which supplies its own padding instead. */
+.app-shell.detail-shell .app-main.form-page {
+  padding: var(--space-5) var(--space-6) var(--space-9);
+}
+
+@media (max-width: 800px) {
+  .app-shell.detail-shell .app-main.form-page {
+    padding: var(--space-5) var(--space-4) var(--space-8);
+  }
+}
+
+@media (max-width: 980px) {
+  .app-shell.detail-shell .app-sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+  }
+  .app-shell.detail-shell .app-main { padding: 0 var(--space-4); }
+  .app-shell.detail-shell .page-wrap {
+    padding: var(--space-5) 0 var(--space-8);
+  }
+}
+
+/* ---------- Type scale: per-element choices (user, 25 Nov 2026) ----------
+   Set on the Typography trial pages; they win over the general rules above. Styles: tokens.css --role-* (UI-3). */
+.app-sidebar .nav-item { font: var(--role-compact-heading); }
+
+/* Compact heading */
+.main-heading h1 { font: var(--role-page-title); }

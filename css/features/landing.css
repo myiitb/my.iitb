@@ -1,0 +1,650 @@
+/* Landings — topbar, role tabs, applets, To Do / reminder rows, Today, schedule.
+   Split from main / components / dashboard.css on 2026-11-27 — rules moved, not changed. */
+
+.projects-empty .list-row { background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: var(--space-4); }
+
+.projects-empty .list-text p { margin: 0; }
+
+.projects-empty .list-title { font-size: var(--text-body1); line-height: var(--lh-compact-heading); font-weight: 600; color: var(--gray-700); }
+
+.projects-empty .list-sub { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); }
+
+.data-table td .btn-pill.is-quiet.btn-table-review { display: flex; width: fit-content; margin: var(--space-2) auto 0; padding: var(--space-1) var(--space-3); font-size: var(--text-body2); line-height: var(--lh-supporting-text); }
+
+/* ---------- Landing / hub card grid ---------- */
+.dashboard {
+  max-width: 82.5rem;
+  margin: 0 auto;
+  padding: 0 var(--space-6) var(--space-7);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+#todayGrid {
+  display: contents;
+}
+
+.std-card {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.std-card .card-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+/* Applets scroll (2026-11-10): the card keeps its size, the rows scroll inside it. */
+.std-card .card-body,
+.card-tall .card-body {
+  overflow-y: auto;
+  scrollbar-width: none; /* scrolls, but no visible bar */
+}
+
+.std-card .card-body::-webkit-scrollbar,
+.card-tall .card-body::-webkit-scrollbar {
+  display: none;
+}
+
+.card-tall {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 1 / 2; /* two squares tall */
+}
+
+.card-tall .card-body {
+  flex: 1;
+  min-height: 0;
+  contain: size; /* rows never grow the grid — they scroll */
+}
+
+.std-card.empty {
+  align-items: center;
+  justify-content: center;
+}
+
+.std-card.empty span {
+  color: var(--gray-400);
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+}
+
+.card-tall {
+  grid-row: span 2;
+}
+
+/* ---------- List rows (landing cards) ---------- */
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.list-row:last-child { border-bottom: none; }
+
+.std-card .list-row {
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.std-card .list-row .btn-pill,
+.std-card .todo-actions .btn-accept,
+.std-card .todo-actions .btn-pill {
+  align-self: flex-start;
+}
+
+/* Applet buttons share one width (2026-11-18, user) and say one verb with an icon (VERB_ICON in landingPage.js).
+   Widest today: "Schedule" with its icon, 94 px at 1440 → 6rem. min-width, so a longer future verb still fits. */
+.card .list-row .btn-pill,
+.card .list-row .btn-accept,
+.card .list-row .btn-reject,
+.card .todo-actions .btn-accept,
+.card .todo-actions .btn-reject,
+.card .todo-actions .btn-pill {
+  min-width: 6rem;
+  box-sizing: border-box;
+  text-align: center;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.card .list-row .btn-pill .icon,
+.card .list-row .btn-accept .icon,
+.card .todo-actions .btn-accept .icon,
+.card .todo-actions .btn-pill .icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+}
+
+.std-card .list-row:last-child {
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.list-text p { margin: 0; }
+
+/* Card rows (2026-11-12, user — Figma "Desktop 16"): title regular weight; the line under it one step down in size
+   and colour. The applet heading stays the only bold text in a card. */
+.list-title {
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  font-weight: 400;
+  color: var(--gray-700);
+}
+
+.list-sub {
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
+  color: var(--gray-400);
+  margin-top: 2px !important;
+}
+
+/* 2026-11-20 (user — Drona template frame 798:3369): every applet's To Do item (filled button) is a small card —
+   what it is (16) · a bit more detail (12, grey) · the date (10) · buttons under the text, left. Our font and
+   weights. Reminders (quiet View) stay one line. listRow opts.todoCard; dates split out of the sub automatically. */
+/* Tightened 2026-11-20 (user: too much space, cards too tall): same padding as the one-line rows, 4 px between
+   the text lines, 12 px to the buttons. */
+/* Self-contained so it looks the same in every card (std-card applets, the Today To Do card, desks). */
+.card .list-row.todo-card {
+  flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-4);
+  background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-md);
+  margin-bottom: var(--space-2);
+}
+
+.card .list-row.todo-card:last-child { margin-bottom: 0; border-bottom: 1px solid var(--gray-200); }
+
+.list-row.todo-card .list-title { font-size: var(--text-body1); line-height: var(--lh-compact-text); }
+
+.list-row.todo-card .list-sub { font-size: var(--text-body2); line-height: var(--lh-supporting-text); margin-top: var(--space-1) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.list-row.todo-card .list-date { font-size: var(--text-body3); line-height: var(--lh-supporting-text); color: var(--gray-700); margin-top: var(--space-1); }
+
+/* Reminders and updates (2026-11-20, user — Drona Desktop 16): a short white row, no button, a status pill on the
+   right; the whole row opens the record. */
+.card .list-row.reminder-row {
+  text-decoration: none; color: inherit; cursor: pointer;
+  align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4);
+  background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-md);
+  margin-bottom: var(--space-2);
+}
+
+.card .list-row.reminder-row:last-child { margin-bottom: 0; border-bottom: 1px solid var(--gray-200); }
+
+.card .list-row.reminder-row:hover { border-color: var(--gray-300); background: var(--gray-50); }
+
+.list-row.reminder-row .list-text { min-width: 0; }
+
+.list-row.reminder-row .reminder-pill { flex-shrink: 0; white-space: nowrap; }
+
+/* Action buttons bottom left, under the text; reminder pills sit on the right (2026-11-20, user). */
+.list-row.todo-card .card-decide,
+.list-row.todo-card > .btn-pill { align-self: flex-start; }
+
+.list-row.todo-card .list-text { align-self: stretch; min-width: 0; }
+
+.desk-card .desk-metric {
+  margin: 0 0 var(--space-3);
+}
+
+.desk-card .desk-metric-value {
+  margin: 0;
+  font-size: var(--text-h1);
+  font-weight: 700;
+  color: var(--gray-700);
+  line-height: var(--lh-h1);
+}
+
+.desk-card .desk-metric-sub {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-body2);
+  color: var(--gray-400);
+  line-height: var(--lh-body);
+}
+
+.list-row.hidden,
+.todo-item.hidden,
+.event.hidden {
+  display: none;
+}
+
+/* ---------- To Do panel ---------- */
+.todo-item {
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.todo-item:last-child { margin-bottom: 0; }
+
+/* Same row type as .list-title (Desktop 16). */
+.todo-title {
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  font-weight: 400;
+  color: var(--gray-700);
+  margin: 0 0 var(--space-1);
+}
+
+.todo-desc {
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
+  color: var(--gray-400);
+  margin: 0 0 var(--space-2);
+}
+
+.todo-date {
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
+  color: var(--gray-400);
+  margin: 0 0 var(--space-2);
+}
+
+.todo-item .auto-approve-notice {
+  margin: var(--space-2) 0 var(--space-2);
+}
+
+.todo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Approve + Reject on one card row (single leave request, 2026-11-18). */
+.card-decide { display: flex; flex-wrap: wrap; gap: var(--space-2); flex-shrink: 0; align-self: flex-start; }
+
+/* Figma Desktop 16 secondary button: Secondary CTA bg #f9f9fb, border #b9bbc6, text #80828d. */
+.card-decide .btn-reject { text-decoration: none; background: var(--gray-50); border: 1px solid var(--gray-300); color: var(--gray-400); }
+
+.card-decide .icon { width: 0.75rem; height: 0.75rem; flex-shrink: 0; }
+
+.todo-actions .btn-reject,
+.todo-actions .btn-clarify,
+.todo-actions .btn-accept {
+  flex: 0 0 auto;
+  width: fit-content;
+  min-width: 0;
+}
+
+.todo-item.resolved { opacity: 0.45; }
+
+.todo-item.resolved .btn-reject,
+.todo-item.resolved .btn-accept { pointer-events: none; }
+
+.todo-item.resolved .status-pill { display: inline-block; }
+
+.todo-item.accepted .status-pill {
+  background: var(--teal-100);
+  color: var(--teal-600);
+}
+
+.todo-item.rejected .status-pill {
+  background: var(--error-bg);
+  color: var(--error);
+}
+
+.status-pill {
+  display: none;
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  margin-top: var(--space-2);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1250px) {
+  .dashboard {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 0 var(--space-5) var(--space-6);
+  }
+}
+
+@media (max-width: 800px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+  .card-tall {
+    grid-row: auto;
+    aspect-ratio: 1 / 1;
+  }
+}
+
+/* ---------- Landing shell (V2 PI Dashboard topbar + tab halo) ---------- */
+body.landing-shell {
+  background: var(--surface);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  /* Header = 80 (UI-3): padding centres the 40px tabs, then they drop 10 so
+     the tab bottom sits 10 above the edge (draft Desktop - 16). Halo reads both. */
+  --topbar-pad-y: calc((var(--header-height) - var(--tab-height)) / 2);
+  --tabs-drop: 0.625rem;
+  padding: var(--topbar-pad-y) var(--space-5);
+  background: var(--page-bg);
+  overflow: visible;
+}
+
+.brand {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+  position: absolute;
+  /* Logo and title sit exactly where they sit on Drona pages (2026-11-24, user): the header's side padding, then the
+     space the Drona back arrow takes (2.25rem + the --space-4 gap) is left empty, so switching pages moves nothing. */
+  --brand-inset: calc(var(--space-5) + 2.25rem + var(--space-4));
+  left: var(--brand-inset);
+  top: 0;
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4); /* same as the Drona header (.header-left) */
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Landing header = the Drona header (2026-11-24, user): logo · MY IITB (h2, bold, teal) · "Indian Institute of
+   Technology Bombay" under it — .portal-title styles come from layouts.css. */
+.brand-logo { width: var(--brand-logo-size); height: var(--brand-logo-size); flex-shrink: 0; object-fit: contain; }
+
+.brand-name {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-card-heading);
+  letter-spacing: 0.3px;
+  color: var(--gray-700);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-5);
+  position: relative;
+  top: var(--tabs-drop);
+  overflow: visible;
+}
+
+/* White "physical tab" halo behind the active tab */
+.tab-halo {
+  --notch: 0.875rem;
+  position: absolute;
+  top: calc(var(--space-2) * -1);
+  /* Reach exactly to the topbar's bottom edge (+1px overlap so sub-pixel
+     rounding never shows a page-bg strip under the halo). */
+  bottom: calc(var(--tabs-drop) - var(--topbar-pad-y) - 1px);
+  background: var(--surface);
+  border-radius: 1.375rem 1.375rem 0 0;
+  transition: left 0.2s ease, width 0.2s ease, opacity 0.15s ease;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.tab-halo::before,
+.tab-halo::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: var(--notch);
+  height: var(--notch);
+}
+
+.tab-halo::before {
+  left: calc(-1 * var(--notch));
+  background: radial-gradient(circle at top left, var(--page-bg) var(--notch), var(--surface) var(--notch));
+}
+
+.tab-halo::after {
+  right: calc(-1 * var(--notch));
+  background: radial-gradient(circle at top right, var(--page-bg) var(--notch), var(--surface) var(--notch));
+}
+
+.tab {
+  appearance: none;
+  border: 1px solid var(--gray-200);
+  background: var(--surface);
+  color: var(--gray-700);
+  font-family: inherit;
+  font-size: var(--text-body1);
+  font-weight: 500;
+  min-width: var(--tab-width);
+  width: auto;
+  height: var(--tab-height);
+  padding: 0 var(--space-4);
+  text-align: center;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.tab:hover { border-color: var(--gray-300); }
+
+.tab.active {
+  background: var(--teal-500);
+  border-color: var(--teal-500);
+  color: #ffffff;
+  z-index: 2;
+}
+
+.topbar-actions {
+  position: absolute;
+  right: 1.5rem;
+  top: 0;
+  height: var(--header-height); /* avatar centred on the header line, like Drona pages */
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.topbar-actions .icon-btn {
+  background: transparent;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+}
+
+.topbar-actions .icon-btn svg { width: var(--icon-size); height: var(--icon-size); }
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  max-width: 82.5rem;
+  margin: 0 auto;
+}
+
+.page-header h1 {
+  font-size: var(--text-h2);
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+
+.page-header .search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-pill);
+  padding: var(--space-2) var(--space-4);
+  width: 16.25rem;
+  color: var(--gray-400);
+}
+
+.page-header .search svg { width: 0.9375rem; height: 0.9375rem; flex-shrink: 0; }
+
+.page-header .search input {
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  width: 100%;
+  background: transparent;
+  color: var(--gray-700);
+}
+
+.page-header .search input::placeholder { color: var(--gray-400); }
+
+.landing-grid[hidden] { display: none !important; }
+
+.landing-grid { display: contents; }
+
+.schedule-box {
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  max-height: 13.125rem;
+  overflow-y: auto;
+}
+
+.schedule-row {
+  display: flex;
+  border-bottom: 1px solid var(--gray-100);
+  min-height: 4.25rem;
+}
+
+.schedule-row:last-child { border-bottom: none; }
+
+.schedule-time {
+  flex: 0 0 3.625rem;
+  padding: var(--space-3) var(--space-2);
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
+  color: var(--gray-400);
+  border-right: 1px solid var(--gray-100);
+}
+
+.schedule-content { flex: 1; padding: var(--space-2); display: flex; align-items: center; }
+
+.event {
+  width: 100%;
+  border-left: 3px solid var(--teal-500);
+  background: var(--teal-50);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: var(--space-2) var(--space-3);
+}
+
+.event-title { font-size: var(--text-body1); line-height: var(--lh-compact-heading); font-weight: 600; color: var(--gray-700); margin: 0; }
+
+.event-meta { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); margin: 2px 0 0; }
+
+/* With "Indian Institute of Technology Bombay" under MY IITB (2026-11-24) the brand is wider, so below ~1180 px the
+   centred tabs would cover it: the brand takes its own place on the line and the tabs follow. */
+@media (max-width: 1250px) {
+  /* Same spot as on Drona pages: the empty back-arrow space on the left, centred on the header line. */
+  .brand { position: static; margin-left: calc(2.25rem + var(--space-4)); margin-top: calc(-1 * var(--topbar-pad-y)); align-self: flex-start; }
+  .topbar { flex-wrap: wrap; gap: var(--space-4); justify-content: flex-start; }
+  .tabs { flex-wrap: wrap; }
+  .topbar-actions { position: static; margin-left: auto; margin-top: calc(-1 * var(--topbar-pad-y)); align-self: flex-start; }
+}
+
+@media (max-width: 980px) {
+  .page-header { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+  .page-header .search { width: 100%; }
+  .tabs { flex-wrap: wrap; justify-content: center; top: 0; }
+  .brand { position: static; }
+  .topbar { flex-wrap: wrap; gap: var(--space-4); justify-content: flex-start; }
+  .topbar-actions { position: static; margin-left: auto; }
+}
+
+/* ---------- Side drawer (reserved — not extracted from V2 yet) ----------
+.side-drawer { }
+.side-drawer.open { }
+.side-drawer-backdrop { }
+*/
+
+/* Faculty tab (2026-11-10): reminder rows get a quiet button so action rows (filled) stand out;
+   card titles link into their hub — the one default way in. */
+.btn-pill.is-quiet { background: transparent; color: var(--teal-600); box-shadow: inset 0 0 0 1px var(--teal-200); }
+
+.btn-pill.is-quiet:hover { background: var(--teal-50); }
+
+/* Blocker rows (e.g. MOU not signed holding up a project) — yellow button, no icon (2026-11-10). */
+.btn-pill.is-warn,
+.btn-accept.is-warn { background: var(--warning-bg); border-color: var(--warning-bg); color: var(--gray-700); box-shadow: inset 0 0 0 1px #f3d58a; }
+
+.btn-pill.is-warn:hover,
+.btn-accept.is-warn:hover { background: var(--warning-bg); filter: brightness(0.97); }
+
+/* Projects and MOUs applet header (Phase 2, 2026-11-11 — "header B"): icon · title · Open › on one centred
+   line; active counts tight underneath, starting under the title (past the 1.625rem icon + gap). */
+.applet-head { flex-direction: column; align-items: stretch; gap: 0; }
+
+.applet-head-line { display: flex; align-items: center; gap: var(--space-2); }
+
+.applet-open-link { margin-left: auto; font-size: var(--text-body1); line-height: var(--lh-compact-heading); font-weight: 600; color: var(--teal-600); text-decoration: none; white-space: nowrap; }
+
+.applet-open-link:hover { text-decoration: underline; }
+
+.applet-head-meta { margin: 0; padding-left: calc(1.625rem + var(--space-2)); font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-500); }
+
+.applet-empty { margin: 0; padding: var(--space-4) 0; text-align: center; font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-500); }
+
+.card-title-link { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: var(--space-1); }
+
+.card-title-link:hover { color: var(--teal-600); }
+
+.card-title-chev { color: var(--gray-400); font-weight: 400; }
+
+.card-title-link:hover .card-title-chev { color: var(--teal-600); }
+
+/* Project tutorial placeholder page (Phase 2, 2026-11-11). */
+.project-tutorial p { margin: 0; font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-500); }
+
+.project-tutorial .tutorial-note { margin-bottom: 0; }
+
+/* the next .card-section brings its own top gap */
+.project-tutorial .tutorial-note .ph-tag { margin-left: 0; margin-right: var(--space-1); }
+
+/* Apps with no pages yet (Ethics, Internships — UI rule 6): the applet header greyed, "Coming soon" in place of Open. */
+.applet-soon .card-title, .applet-soon .card-icon { color: var(--gray-300); }
+
+.applet-soon .applet-open-link.is-soon { color: var(--gray-300); font-weight: 400; cursor: default; }
+
+.applet-soon .applet-open-link.is-soon:hover { text-decoration: none; }
+
+/* Subsection title — People (beats .detail-card h2) */
+.tab { font: var(--role-compact-heading); }
+
+/* Card heading — Calendar */
+.list-title { font: var(--role-compact-text); }
+
+/* Compact text — Accessible Wayfinding for Metro Stations */
+.list-sub { font: var(--role-supporting-text); }
+
+/* Supporting text — 9 Dec 2026 · ₹45,000 left */
+.list-date { font: var(--role-supporting-text); }
+
+/* Compact value — 0431 · +91 97313 X0431 */
+.page-header h1 { font: var(--role-display-title); } /* Display title — Welcome Anirudha! */

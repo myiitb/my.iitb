@@ -1,0 +1,132 @@
+/* Tokens — every :root value (colours, spacing, type roles, radii) and the candidate role's blue accent. No new hex values anywhere else.
+   Split from main / components / dashboard.css on 2026-11-27 — rules moved, not changed. */
+
+/* ---------- Design tokens ---------- */
+:root {
+  --teal-50: #f3fbf9;
+  --teal-100: #e0f8f4;
+  --teal-200: #b8eae2;
+  --teal-500: #019487;
+  --teal-600: #007f73;
+  --teal-700: #103d37;
+
+  --gray-50: #f9f9fb;
+  --gray-100: #eff0f3;
+  --gray-200: #e0e1e6;
+  --gray-300: #b9bbc6;
+  --gray-400: #80828d;
+  --gray-500: #4a4b54; /* VD draft Staff greys/500 */
+  --gray-600: #36363c; /* VD draft Staff greys/600 (was referenced but undefined) */
+  --gray-700: #1e1f24;
+
+  --page-bg: #f5f9f8;
+  --surface: #ffffff;
+
+  --success: #43a35e;
+  --error: #d65a4a;
+  --warning: #e8a100;
+  --info: #2f80ed;
+  --info-bg: #eef6ff;
+  /* Status tints = VD draft error/success/warning 50 */
+  --error-bg: #fff1ef;
+  --success-bg: #eef7f0;
+  --warning-bg: #fff7e6;
+
+  --radius-sm: 0.5rem;  /* draft has no 6 — smallest draft radius is 8 (= md) */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-pill: 999px;
+
+  /* Candidate portal accent (overrides teal tokens on body.role-candidate) */
+  --cand-blue: #1D4ED8;
+  --cand-blue-600: #1e40af;
+  --cand-blue-700: #1e3a8a;
+  --cand-blue-100: #dbeafe;
+  --cand-blue-50: #eff6ff;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 2.5rem;
+  --space-8: 3rem;
+  --space-9: 4rem;
+  --space-10: 5rem;
+  --space-11: 6rem;
+  --space-12: 8rem;
+
+  /* Type = Pradumna Sorte's scale, plain px — text does not grow with the window; spacing still does (UI-2, UI-3; 2026-11-25). */
+  --text-display: 40px;
+  --text-h1: 32px;
+  --text-h2: 24px;
+  --text-subsection: 20px;
+  --text-h3: 16px;
+  --text-body1: 14px;
+  --text-body2: 12px;
+  --text-body3: 12px;
+  /* Styles — use as  font: var(--role-…)  (weight size/line-height family); --lh-<style> alone where a rule keeps its own size and weight */
+  --lh-display-title: 50px;
+  --lh-page-title: 40px;
+  --lh-section-title: 32px;
+  --lh-subsection-title: 28px;
+  --lh-card-heading: 24px;
+  --lh-compact-heading: 18px;
+  --lh-reading-text: 24px;
+  --lh-interface-body: 20px;
+  --lh-compact-text: 18px;
+  --lh-field-label: 18px;
+  --lh-supporting-text: 16px;
+  --lh-value: 20px;
+  --lh-compact-value: 18px;
+  --role-display-title: 600 40px/var(--lh-display-title) var(--font-sans);
+  --role-page-title: 600 32px/var(--lh-page-title) var(--font-sans);
+  --role-section-title: 600 24px/var(--lh-section-title) var(--font-sans);
+  --role-subsection-title: 600 20px/var(--lh-subsection-title) var(--font-sans);
+  --role-card-heading: 600 16px/var(--lh-card-heading) var(--font-sans);
+  --role-compact-heading: 600 14px/var(--lh-compact-heading) var(--font-sans);
+  --role-reading-text: 400 16px/var(--lh-reading-text) var(--font-sans);
+  --role-interface-body: 400 14px/var(--lh-interface-body) var(--font-sans);
+  --role-compact-text: 400 14px/var(--lh-compact-text) var(--font-sans);
+  --role-field-label: 400 14px/var(--lh-field-label) var(--font-sans);
+  --role-supporting-text: 400 12px/var(--lh-supporting-text) var(--font-sans);
+  --role-value: 400 14px/var(--lh-value) var(--font-mono);
+  --role-compact-value: 400 14px/var(--lh-compact-value) var(--font-mono);
+
+  /* Line heights = VD draft text styles */
+  --lh-h1: 1.1;      /* H1, Badges */
+  --lh-heading: 1.2; /* H2, H3 */
+  --lh-body: 1.3;    /* Body1-3 (also the inherited default) */
+
+  /* Fixed chrome sizes = VD draft Desktop - 16 (draft px / 16) */
+  --header-height: 5rem;     /* 80, Abhikalpa --site-header-height (UI-3) */
+  --tab-height: 2.5rem;      /* 40, landing section tabs (112 wide) */
+  --tab-width: 7rem;         /* 112 */
+  --avatar-size: 2.25rem;    /* 36 */
+  --brand-logo-size: 2.8125rem; /* 45 */
+  --icon-size: 1.5rem;       /* 24 */
+  --sidebar-width: 16rem;    /* 256, Abhikalpa --site-sidebar-width (UI-3) */
+  /* Content width after the left nav (2026-11-12, user: 90%, was 80% / 970): 1092 px, ≈91% of the space at 1440.
+     A max width: wider screens keep 1092 and gain margin; the --space-6 gutter takes over on narrow screens. */
+  --content-width: 68.25rem;
+  --font-sans: "DM Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "DM Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+
+  /* Data-table stripe / chrome */
+  --table-header-bg: #eff0f3;
+  --table-row-odd: #ffffff;
+  --table-row-even: #f9f9fb;
+  --table-row-line: #e0e1e6;
+}
+
+/* Candidate role — blue accent (#1D4ED8) instead of teal */
+body.role-candidate {
+  --teal-50: var(--cand-blue-50);
+  --teal-100: var(--cand-blue-100);
+  --teal-200: #bfdbfe;
+  --teal-500: var(--cand-blue);
+  --teal-600: var(--cand-blue-600);
+  --teal-700: var(--cand-blue-700);
+  --page-bg: #f5f7fb;
+}
