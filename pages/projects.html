@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project — MyIITB V3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/main.css?v=20261125opsz">
+<link rel="stylesheet" href="../css/components.css?v=20261125type">
+<link rel="stylesheet" href="../css/dashboard.css?v=20261125type">
+</head>
+<body>
+<script src="../js/iconSprite.js?v=20261118c1"></script>
+<header class="app-header">
+  <div class="header-left">
+    <button class="back-btn" type="button" onclick="location.href='drona.html?view=projects'" aria-label="Back">
+      <svg class="icon" aria-hidden="true"><use href="#icon-back"></use></svg>
+    </button>
+    <img class="header-crest" src="../assets/logos/iit-bombay-logo.svg" alt="IIT Bombay">
+    <div class="portal-title"><strong>DRONA</strong><span>Indian Institute of Technology Bombay</span></div>
+  </div>
+  <div class="header-right"><button class="icon-btn" type="button" data-settings aria-label="Settings" title="Settings"><svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg></button><div class="avatar">A</div></div>
+</header>
+
+<div class="app-shell detail-shell" id="detailRoot">
+  <nav class="app-sidebar" aria-label="Directory views">
+    <div class="nav-list">
+      <a class="nav-item" data-view="projects" href="drona.html?view=projects"><svg class="icon" aria-hidden="true"><use href="#icon-briefcase"></use></svg>Projects</a>
+      <a class="nav-item" data-view="mous" href="drona.html?view=mous"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>MOUs</a>
+      <a class="nav-item" data-view="team" href="drona.html?view=team"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Human resources</a>
+      <a class="nav-item" data-view="ipr" href="ipr.html"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>IPR</a>
+      <span class="nav-item is-disabled" data-view="ethics" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>Ethics</span>
+      <span class="nav-item is-disabled" data-view="internships" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Internships</span>
+    </div>
+  </nav>
+
+  <main class="app-main">
+    <div class="page-wrap wizard-wrap">
+      <!-- View / Approve: one merged card (Partner Information + Project Info + Client Details +
+           Team + Agreement + COI + Duration + Facilities + Ethics); Financial stays separate below. -->
+      <div class="main-heading">
+        <h1 data-bind="title">—</h1>
+        <span class="detail-status-line" data-bind="statusLine"></span>
+      </div>
+      <section class="detail-card" id="sec-overview" data-bind="overview"></section>
+      <section class="detail-card" id="sec-financial">
+        <div data-bind="financial"></div>
+      </section>
+      <section class="detail-card wizard-cards-wrap" id="sec-log" data-bind="log" hidden></section>
+      <section class="detail-card action-card" id="sec-actions" hidden>
+        <h2>Decision</h2>
+        <div data-bind="actions"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="../js/uiComponents.js?v=20261124a10"></script>
+<script src="../js/stateManager.js?v=20261127ph"></script>
+<script src="../js/seedData.js?v=20261127ph"></script>
+<script src="../js/facultyDirectorySeed.js"></script>
+<script src="../js/clientDirectorySeed.js?v=20261127ph"></script>
+<script src="../js/mockData.js?v=20261123aband"></script>
+<script src="../js/sessionChrome.js?v=20261124nav"></script>
+<script src="../js/storeObserver.js"></script>
+<script src="../js/detailRenderer.js?v=20261124mouq"></script>
+
+<template id="projectEditTpl">
+<div class="app-shell detail-shell" id="newProjectRoot">
+  <nav class="app-sidebar" aria-label="Directory views">
+    <div class="nav-list">
+      <a class="nav-item" data-view="projects" href="drona.html?view=projects"><svg class="icon" aria-hidden="true"><use href="#icon-briefcase"></use></svg>Projects</a>
+      <a class="nav-item" data-view="mous" href="drona.html?view=mous"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>MOUs</a>
+      <a class="nav-item" data-view="team" href="drona.html?view=team"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Human resources</a>
+      <a class="nav-item" data-view="ipr" href="ipr.html"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>IPR</a>
+      <span class="nav-item is-disabled" data-view="ethics" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>Ethics</span>
+      <span class="nav-item is-disabled" data-view="internships" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Internships</span>
+    </div>
+  </nav>
+
+  <main class="app-main">
+    <div class="page-wrap wizard-wrap">
+      <!-- Draft band (2026-11-23, user): the strip between the header and the form (where "New Project" used to be).
+           Delete draft + Save draft show there once a field is filled; no floating, no sticky. -->
+      <div class="form-draftband" id="projectSaveBar">
+        <h1 class="form-band-title">New project</h1>
+        <div class="form-draftband-inner" id="draftBarIdle" hidden>
+          <button class="btn-outline" type="button" id="deleteDraftBtn">Delete draft</button>
+          <button class="btn-primary" type="button" id="saveDraftBtn">Save draft</button>
+        </div>
+      </div>
+      <!-- ========== Project Info (same field order as project-detail View) ========== -->
+      <section class="detail-card" id="sec-overview">
+        <div id="step1Card">
+
+        <div class="card-section">
+        <div class="form-field">
+          <label for="fTitle">Title*</label>
+          <input class="field-input" type="text" id="fTitle" placeholder="Enter project title">
+        </div>
+
+        <div class="form-field inline-question">
+          <label>Type*</label>
+          <div class="radio-group">
+            <label class="radio-option"><input type="radio" name="fType" value="sponsored"> <span>Sponsored</span></label>
+            <label class="radio-option"><input type="radio" name="fType" value="consultancy"> <span>Consultancy</span></label>
+            <label class="radio-option"><input type="radio" name="fType" value="internal"> <span>Internal</span></label>
+            <!-- AJ review (2026-11-20, user): types not built yet stay visible, greyed out — it's a vision deck. -->
+            <label class="radio-option is-soon" title="Coming soon"><input type="radio" name="fType" value="dean-acr" disabled> <span>Dean ACR</span></label>
+            <label class="radio-option is-soon" title="Coming soon"><input type="radio" name="fType" value="head-csif" disabled> <span>Head CSIF</span></label>
+            <label class="radio-option is-soon" title="Coming soon"><input type="radio" name="fType" value="dean-aa" disabled> <span>Dean AA</span></label>
+          </div>
+          <select class="field-select" id="fInternalType" style="visibility:hidden; max-width:13.75rem;">
+            <option value="seed_grant">Seed Grant</option>
+            <option value="other_grants">Other Grants</option>
+            <option value="internship">Internship</option>
+            <option value="rnd_grant">R&amp;D Grant</option>
+            <option value="healthcare">Health Care Initiative</option>
+            <option value="student_project">Student Project</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <!-- Shown once a type is picked (2026-11-19, user). Same for every type until Dean lines per type are known. -->
+        <p class="hint type-approver is-empty" id="typeApprover">The Dean R&amp;D is the final approver of this project.</p>
+
+        <div class="form-field">
+          <label for="fBrief">Project scope*</label>
+          <textarea class="field-textarea" id="fBrief" placeholder="What the project will do, what it covers and what it delivers"></textarea>
+        </div>
+
+        </div>
+
+        <div class="card-section">
+        <div class="form-field">
+          <label for="fDepartment">In which department will this project run?*</label>
+          <select class="field-select" id="fDepartment"></select>
+          <p class="hint approval-chain" id="approvalChain"></p>
+        </div>
+        <!-- Co-PIs (2026-11-22, user): no Yes/No question — the share table is always there. Under the PI's row sits
+             IRCC's "If no co-PI specified" declaration (SP/CP lifecycle deck slide 6); a project needs it ticked or at
+             least one co-PI. Adding a co-PI unticks and greys it, like the ethics boxes. -->
+        <div id="coPiSection">
+          <div class="form-field typeahead-wrap half" id="coPiSearchField" hidden>
+            <label for="coPiSearch">Co-PI<span class="req-mark" aria-hidden="true">*</span></label>
+            <div class="typeahead-anchor">
+              <input class="field-input" type="text" id="coPiSearch" placeholder="Add a co-PI: search name, code or research topic" autocomplete="off">
+              <div class="typeahead-results" id="coPiResults" style="display:none;"></div>
+            </div>
+          </div>
+          <!-- RDF shares (2026-11-19, user): the PI picks each co-PI and sets their share; the PI's row keeps the rest. -->
+          <div class="copi-shares" id="coPiChips"></div>
+        </div>
+        </div>
+
+        <div class="card-section">
+        <div id="clientSection" class="client-details-form">
+          <div class="form-field typeahead-wrap">
+            <label for="fClientName">Client name*</label>
+            <div class="typeahead-anchor">
+              <input class="field-input" type="text" id="fClientName" placeholder="Search clients on file, or type a new name" autocomplete="off">
+              <div class="typeahead-results" id="clientResults" style="display:none;"></div>
+            </div>
+            <span class="hint">Picking a client on file fills in its type, tax numbers and contact</span>
+          </div>
+          <div class="form-field">
+            <label>Client type*</label>
+            <div class="radio-group" id="clientTypeGroup">
+              <label class="radio-option"><input type="radio" name="fClientKind" value="Indian Company"> <span>Indian Company</span></label>
+              <label class="radio-option"><input type="radio" name="fClientKind" value="Multi National Company"> <span>Multi National Company</span></label>
+              <label class="radio-option"><input type="radio" name="fClientKind" value="Indian Individual"> <span>Indian Individual</span></label>
+              <label class="radio-option"><input type="radio" name="fClientKind" value="Foreign Individual"> <span>Foreign Individual</span></label>
+              <label class="radio-option"><input type="radio" name="fClientKind" value="Government"> <span>Government</span></label>
+            </div>
+            <!-- With the choice that causes it (2026-11-17, user) — was a footnote in the funds box. -->
+            <p class="hint" id="govtGstNote" hidden>No GST is added for a Government client.</p>
+          </div>
+          <div class="form-row" id="clientTaxRow">
+            <div class="form-field">
+              <label for="fClientGstin">Client GSTIN <span class="opt-mark">(optional)</span></label>
+              <input class="field-input" id="fClientGstin" placeholder="Enter GSTIN">
+            </div>
+            <div class="form-field">
+              <label for="fClientTan">Client TAN No <span class="opt-mark">(optional)</span></label>
+              <input class="field-input" id="fClientTan" placeholder="Enter TAN">
+            </div>
+          </div>
+          <div id="clientContactBlock">
+          <div class="form-row">
+            <div class="form-field">
+              <label for="fContactName">Contact person Name <span class="opt-mark">(optional)</span></label>
+              <input class="field-input" id="fContactName" placeholder="Enter contact name">
+            </div>
+            <div class="form-field">
+              <label for="fContactDesignation">Contact person Designation <span class="opt-mark">(optional)</span></label>
+              <input class="field-input" id="fContactDesignation" placeholder="Enter designation">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="fContactPhone">Contact No <span class="opt-mark">(optional)</span></label>
+              <input class="field-input" id="fContactPhone" placeholder="Enter contact number">
+            </div>
+            <div class="form-field">
+              <label for="fContactEmail">Email Id <span class="opt-mark">(optional)</span></label>
+              <input class="field-input" id="fContactEmail" type="email" placeholder="Enter email">
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <div id="additionalInstitutions"></div>
+
+        <button class="btn-tag" type="button" id="addInstitutionBtn">+ Add client</button>
+        </div>
+
+        <div class="card-section">
+        <div id="agreementSection">
+          <div class="form-field coi-question-row">
+            <label>Agreement Type*</label>
+            <div class="radio-group" id="agreementRadioGroup">
+              <label class="radio-option"><input type="radio" name="fAgreementType" value="standard" checked> <span>Standard Terms &amp; Conditions</span></label>
+              <label class="radio-option"><input type="radio" name="fAgreementType" value="master"> <span>Master Agreement</span></label>
+              <label class="radio-option"><input type="radio" name="fAgreementType" value="specific"> <span>Specific Agreement</span></label>
+            </div>
+          </div>
+          <!-- Standard T&C tick (2026-11-23, user — IRCC demo): shown only with Standard Terms & Conditions; not mandatory. -->
+          <div class="form-field proj-std-terms" id="projStdTermsRow">
+            <label class="radio-option"><input type="checkbox" id="fStdTerms"> <span>I agree to share the IITB standard terms and conditions with the party.</span></label>
+            <!-- B13 (AJ review, 2026-11-24): the terms are linked wherever they come up (placeholder document). -->
+            <a class="doc-link std-terms-link" href="document.html?doc=iitb.std-terms" target="_blank" rel="noopener">Read IITB's standard terms</a>
+          </div>
+          <div class="form-field coi-question-row" id="mouQuestionField" style="display:none;">
+            <label>Is there already an MOU for this project?*</label>
+            <div class="radio-group yn-group" id="mouToggle">
+              <label class="radio-option"><input type="radio" name="fMouActive" value="yes"> <span>Yes</span></label>
+              <label class="radio-option"><input type="radio" name="fMouActive" value="no" checked> <span>No</span></label>
+            </div>
+          </div>
+          <div class="form-field" id="mouBlock" style="display:none; margin-bottom:0;">
+            <div id="mouContext"></div>
+          </div>
+        </div>
+        </div>
+
+        <div class="card-section">
+        <div class="form-field coi-question-row">
+          <label>Will there be a conflict of interest?*</label>
+          <div class="radio-group yn-group" id="coiToggle">
+              <label class="radio-option"><input type="radio" name="fCoi" value="yes"> <span>Yes</span></label>
+              <label class="radio-option"><input type="radio" name="fCoi" value="no" checked> <span>No</span></label>
+            </div>
+        </div>
+        <div class="form-field" id="coiReasonField" hidden>
+          <label for="fCoiReason">Conflict of interest — remark<span class="req-mark" aria-hidden="true">*</span></label>
+          <textarea class="field-textarea" id="fCoiReason" placeholder="Describe the conflict of interest"></textarea>
+        </div>
+        </div>
+
+        <div class="card-section">
+        <div class="form-field">
+          <label>Project duration*</label>
+          <div class="duration-picker-row" id="durationPickerRow">
+            <div class="duration-picker-field">
+              <label for="fDurationYears">Years</label>
+              <select class="field-select" id="fDurationYears"></select>
+              <span class="hint"></span>
+            </div>
+            <div class="duration-picker-field">
+              <label for="fDurationMonths">Months</label>
+              <select class="field-select" id="fDurationMonths"></select>
+              <span class="hint"></span>
+            </div>
+            <div class="duration-picker-field">
+              <label for="fDurationDays">Days</label>
+              <select class="field-select" id="fDurationDays"></select>
+              <span class="hint"></span>
+            </div>
+            <div class="duration-picker-field duration-end-field">
+              <label for="fProjectEndDate">End date (tentative)</label>
+              <input class="field-input" type="date" id="fProjectEndDate">
+              <span class="hint"></span>
+            </div>
+            <div class="duration-picker-field duration-hours-field" id="hoursField" style="display:none;">
+              <label for="fDurationHours">Hours</label>
+              <select class="field-select" id="fDurationHours"></select>
+              <span class="hint" id="durationHint"></span>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <div class="card-section">
+        <div class="form-field">
+          <label for="fFacilities">Specific IITB facilities needed</label>
+          <textarea class="field-textarea" id="fFacilities" placeholder="For example: extra lab space, computing resources, equipment or instrumentation, technical staff"></textarea>
+        </div>
+        </div>
+
+        <div class="card-section">
+        <!-- Ethics (AJ review 2026-11-20; wording from IRCC's online proposal form, SP/CP lifecycle deck slide 7):
+             three checkboxes, "none of the above" ticked by default; ticking A or B unticks and greys it out. -->
+        <div class="form-field" style="margin-bottom:0;">
+          <label>Institute ethics / biosafety clearance*</label>
+          <div class="radio-stack" id="ethicsChecks">
+            <label class="radio-option radio-stack-item"><input type="checkbox" name="fEthics" value="A"> <span>Involves human participation and/or clinical, biological samples and/or radio-chemicals, radiation</span></label>
+            <label class="radio-option radio-stack-item"><input type="checkbox" name="fEthics" value="B"> <span>Involves solvents, chemicals, drug intermediates and/or drugs</span></label>
+            <label class="radio-option radio-stack-item"><input type="checkbox" name="fEthics" value="C"> <span>I declare that the project does not involve any of the above</span></label>
+          </div>
+          <!-- AJ B12 (2026-11-24, user): no default tick; A or B shows Apply for clearance — for show only, no action yet. -->
+          <!-- Clearance status (2026-11-24, user — Drona user stories 1.1 / 1.8 / 14.2): received = upload the clearance
+               (required); applied or not yet = the declaration is required. The warning states the result. -->
+          <div class="ethics-apply" id="ethicsMeta" hidden>
+            <p class="notice-line warn" id="ethicsWarn">This project needs ethics / biosafety clearance. Apply for it, and upload it here once you receive it.</p>
+            <label class="ethics-status-label">Clearance status*</label>
+            <div class="radio-group" id="ethicsStatusGroup">
+              <label class="radio-option"><input type="radio" name="fEthicsStatus" value="none" checked> <span>Not applied yet</span></label>
+              <label class="radio-option"><input type="radio" name="fEthicsStatus" value="review"> <span>Applied, under review</span></label>
+              <label class="radio-option"><input type="radio" name="fEthicsStatus" value="received"> <span>Received</span></label>
+            </div>
+            <div class="form-field ethics-doc-field" id="ethicsDocField" hidden>
+              <div class="file-upload-control mou-upload" id="ethicsDocDrop">
+                <span class="file-name" id="ethicsDocName">Upload the clearance</span>
+                <button class="file-upload-btn" type="button"><svg aria-hidden="true"><use href="#icon-upload"></use></svg>Upload</button>
+              </div>
+              <span class="hint">(PDF or Word file upload, max 10MB)</span>
+            </div>
+            <label class="radio-option" id="ethicsDeclRow"><input type="checkbox" id="fEthicsDecl"> <span>I declare that I will obtain the ethics / biosafety clearance and upload it before the project starts.</span></label>
+            <button type="button" class="btn-outline" id="ethicsApplyBtn" title="Coming soon">Apply for clearance</button>
+          </div>
+        </div>
+        </div>
+
+        <div class="form-errors" id="step1Errors" hidden></div>
+        <!-- No Save and next (2026-11-17, user): the funds open below once a type is picked. -->
+        <div class="wizard-footer" hidden>
+          <button class="btn-primary" type="button" id="toStep2Btn" hidden>Save and next</button>
+        </div>
+        </div>
+
+      <!-- ========== Financial — same card, opens once a type is picked (2026-11-17) ========== -->
+      <div class="card-section" id="sec-financial" style="display:none;">
+        <div id="financialSection">
+        <h2 class="budget-heading">Budget</h2>
+
+      <div id="financialStandard">
+        <p class="hint" id="financialHeadsHint"></p>
+        <div class="budget-box budget-box-heads">
+          <div class="budget-rows" id="budgetRows"></div>
+        </div>
+        <!-- Funds layout (2026-11-19, user): heads · one line on where the overheads go · charges · breakdown on demand. -->
+        <p class="oh-basis" id="ohBasisLine"></p>
+        <div class="budget-box budget-rows" id="budgetSummary">
+          <div class="budget-row">
+            <span class="b-label"><span id="ohLabelText">Overheads</span><span id="ohRateWrap"><span id="ohAtText"> @ </span><input id="ohPctInput" class="field-input pct-input" type="number" min="0" max="100" value="20">%</span><span class="oh-on-note" id="ohOnNote" hidden></span></span>
+            <span class="b-value b-plain" id="fOhAmount">0</span>
+          </div>
+          <!-- Overhead rate changed from 20% (2026-11-18, user — AJ item 26): a short reason, shown only then. -->
+          <div class="form-field oh-reason" id="ohReasonField" hidden>
+            <label for="fOhReason">Reason for changing the overheads from 20%*</label>
+            <input class="field-input" id="fOhReason" type="text" maxlength="160" autocomplete="off" placeholder="For example, the agency caps overheads at 10%">
+          </div>
+          <!-- AJ review (2026-11-20, user): always open, no +/− toggle, and above GST — the split is part of the overheads. -->
+          <div class="oh-breakdown is-open" id="ohBreakdown" hidden>
+            <div class="oh-shares" id="ohShares"></div>
+          </div>
+          <div class="budget-row" id="gstRow">
+            <span class="b-label" id="gstLabelText">GST 18%</span>
+            <span class="b-value b-plain" id="fGstAmount">0</span>
+          </div>
+        </div>
+        <div class="budget-box budget-rows">
+          <div class="budget-row grand-total">
+            <span class="b-label">Final total<span class="req-mark" aria-hidden="true">*</span></span>
+            <input class="field-input b-amount" id="fFinalTotal" type="text" inputmode="numeric" autocomplete="off" placeholder="Client quote" value="">
+          </div>
+          <div class="budget-row installment-line">
+            <span class="b-label">To be paid in <input id="fInstallmentCount" class="field-input pct-input" type="number" min="1" step="1" value="1" aria-label="Number of installments"> <span id="installmentWord">installment</span></span>
+          </div>
+          <p class="hint installment-hint" hidden>Installments always add up to the Final total.</p>
+          <div id="installmentRows"></div>
+        </div>
+      </div>
+
+      <div id="financialSeed" style="display:none;">
+        <p class="info-notice" style="margin-top:0;">Seed Grant / Internal — no overheads and no GST. Enter item amounts under Base and Extended only.</p>
+        <div class="budget-band">
+          <div class="seed-block-header"><h3>Base Seed Grant Setup Budget</h3></div>
+          <div id="seedBaseRows"></div>
+          <button class="btn-tag" type="button" id="addBaseItemBtn">+ Add Another Item</button>
+          <div class="seed-total-row">
+            <span>Total <span id="seedBaseTotal">₹0</span></span>
+            <span class="balance">Balance <span id="seedBaseBalance">₹0</span></span>
+          </div>
+        </div>
+        <div class="budget-band">
+          <div class="seed-block-header"><h3>Extended Seed Grant Setup Budget</h3></div>
+          <div id="seedExtRows"></div>
+          <button class="btn-tag" type="button" id="addExtItemBtn">+ Add Another Item</button>
+          <div class="seed-total-row">
+            <span>Total <span id="seedExtTotal">₹0</span></span>
+            <span class="balance">Balance <span id="seedExtBalance">₹0</span></span>
+          </div>
+        </div>
+        <div class="budget-row grand-total" style="margin-top:var(--space-5);">
+          <span class="b-label">Total</span>
+          <span class="b-value" id="seedGrandTotal">₹0</span>
+        </div>
+      </div>
+
+      <!-- Additional documents (renamed 2026-11-23, user — several files, one chip each; was Supporting documents) (2026-11-23, user — IRCC demo): one upload box at the end of the form, e.g. the consultancy
+           client's communication letter, the proposal document, a clearance already in hand. -->
+      <div class="form-field" id="projSupportField" style="margin-top:var(--space-6);">
+        <label>Additional documents</label>
+        <div class="file-upload-control mou-upload" id="projSupportDrop">
+          <span class="file-name">Add additional documents</span>
+          <button class="file-upload-btn" type="button"><svg aria-hidden="true"><use href="#icon-upload"></use></svg>Upload</button>
+        </div>
+        <span class="hint">(PDF or Word file upload, max 10MB)</span>
+        <div class="chip-row" id="projSupportChips"></div>
+      </div>
+
+      <div class="form-errors" id="step2Errors" hidden></div>
+      <div class="wizard-footer">
+        <button class="btn-primary" type="button" id="submitProjectBtn">Submit</button>
+      </div>
+        </div>
+      </div>
+      </section>
+    </div>
+  </main>
+</div>
+</template>
+<script src="../js/newProjectForm.js?v=20261124eth3"></script>
+
+<script>
+let currentId = null;
+function paintProject() {
+  if (!currentId) return;
+  const project = MyIITB.State.findById('projects', currentId);
+  if (!project) {
+    document.getElementById('detailRoot').innerHTML = MyIITB.UI.emptyState('Project not found.');
+    return;
+  }
+  MyIITB.Detail.renderProjectDetail(document.getElementById('detailRoot'), project);
+}
+const mode = (MyIITB.UI.qs('mode') || '').toLowerCase();
+const hash = (location.hash || '').replace(/^#/, '').toLowerCase();
+const isEdit = mode === 'edit' || mode === 'create' || mode === 'new' || hash === 'edit' || hash === 'create' || hash === 'new';
+if (isEdit) {
+  // The header names the app, not the page (2026-11-23, user): the new-project form lives in Projects.
+  const tpl = document.getElementById('projectEditTpl');
+  const detail = document.getElementById('detailRoot');
+  detail.replaceWith(tpl.content.cloneNode(true));
+  MyIITB.NewProject.boot().then(() => {
+    MyIITB.Chrome.applyHeader();
+    MyIITB.Chrome.bindHubNav('projects');
+  }).catch((err) => {
+    document.body.insertAdjacentHTML('beforeend', '<p style="padding:var(--space-5);">Failed: ' + MyIITB.UI.escapeHtml(err.message || String(err)) + '</p>');
+  });
+} else {
+  MyIITB.MockData.boot().then(() => {
+    MyIITB.Chrome.applyHeader();
+    MyIITB.Chrome.bindHubNav('projects');
+    const project = MyIITB.State.resolveViewRecord('project', 'projects') || MyIITB.State.list('projects')[0];
+    if (!project) {
+      document.getElementById('detailRoot').innerHTML = MyIITB.UI.emptyState('No projects in store.');
+      return;
+    }
+    currentId = project.id || project.code;
+    paintProject();
+    if (MyIITB.StoreObserver) {
+      MyIITB.StoreObserver.subscribe(paintProject);
+    }
+  }).catch((err) => {
+    document.body.innerHTML = '<p style="padding:var(--space-5);">Failed: ' + (MyIITB.UI ? MyIITB.UI.escapeHtml(err.message) : err.message) + '</p>';
+  });
+}
+</script>
+</body>
+</html>

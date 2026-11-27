@@ -20,6 +20,8 @@
   --gray-200: #e0e1e6;
   --gray-300: #b9bbc6;
   --gray-400: #80828d;
+  --gray-500: #4a4b54; /* VD draft Staff greys/500 */
+  --gray-600: #36363c; /* VD draft Staff greys/600 (was referenced but undefined) */
   --gray-700: #1e1f24;
 
   --page-bg: #f5f9f8;
@@ -30,8 +32,12 @@
   --warning: #e8a100;
   --info: #2f80ed;
   --info-bg: #eef6ff;
+  /* Status tints = VD draft error/success/warning 50 */
+  --error-bg: #fff1ef;
+  --success-bg: #eef7f0;
+  --warning-bg: #fff7e6;
 
-  --radius-sm: 0.375rem;
+  --radius-sm: 0.5rem;  /* draft has no 6 — smallest draft radius is 8 (= md) */
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-pill: 999px;
@@ -51,9 +57,64 @@
   --space-6: 2rem;
   --space-7: 2.5rem;
   --space-8: 3rem;
+  --space-9: 4rem;
+  --space-10: 5rem;
+  --space-11: 6rem;
+  --space-12: 8rem;
 
-  --header-height: 4.9375rem;
-  --sidebar-width: 15.4375rem;
+  /* Type = Pradumna Sorte's scale, plain px — text does not grow with the window; spacing still does (UI-2, UI-3; 2026-11-25). */
+  --text-display: 40px;
+  --text-h1: 32px;
+  --text-h2: 24px;
+  --text-subsection: 20px;
+  --text-h3: 16px;
+  --text-body1: 14px;
+  --text-body2: 12px;
+  --text-body3: 12px;
+  /* Styles — use as  font: var(--role-…)  (weight size/line-height family); --lh-<style> alone where a rule keeps its own size and weight */
+  --lh-display-title: 50px;
+  --lh-page-title: 40px;
+  --lh-section-title: 32px;
+  --lh-subsection-title: 28px;
+  --lh-card-heading: 24px;
+  --lh-compact-heading: 18px;
+  --lh-reading-text: 24px;
+  --lh-interface-body: 20px;
+  --lh-compact-text: 18px;
+  --lh-field-label: 18px;
+  --lh-supporting-text: 16px;
+  --lh-value: 20px;
+  --lh-compact-value: 18px;
+  --role-display-title: 600 40px/var(--lh-display-title) var(--font-sans);
+  --role-page-title: 600 32px/var(--lh-page-title) var(--font-sans);
+  --role-section-title: 600 24px/var(--lh-section-title) var(--font-sans);
+  --role-subsection-title: 600 20px/var(--lh-subsection-title) var(--font-sans);
+  --role-card-heading: 600 16px/var(--lh-card-heading) var(--font-sans);
+  --role-compact-heading: 600 14px/var(--lh-compact-heading) var(--font-sans);
+  --role-reading-text: 400 16px/var(--lh-reading-text) var(--font-sans);
+  --role-interface-body: 400 14px/var(--lh-interface-body) var(--font-sans);
+  --role-compact-text: 400 14px/var(--lh-compact-text) var(--font-sans);
+  --role-field-label: 400 14px/var(--lh-field-label) var(--font-sans);
+  --role-supporting-text: 400 12px/var(--lh-supporting-text) var(--font-sans);
+  --role-value: 400 14px/var(--lh-value) var(--font-mono);
+  --role-compact-value: 400 14px/var(--lh-compact-value) var(--font-mono);
+
+  /* Line heights = VD draft text styles */
+  --lh-h1: 1.1;      /* H1, Badges */
+  --lh-heading: 1.2; /* H2, H3 */
+  --lh-body: 1.3;    /* Body1-3 (also the inherited default) */
+
+  /* Fixed chrome sizes = VD draft Desktop - 16 (draft px / 16) */
+  --header-height: 5rem;     /* 80, Abhikalpa --site-header-height (UI-3) */
+  --tab-height: 2.5rem;      /* 40, landing section tabs (112 wide) */
+  --tab-width: 7rem;         /* 112 */
+  --avatar-size: 2.25rem;    /* 36 */
+  --brand-logo-size: 2.8125rem; /* 45 */
+  --icon-size: 1.5rem;       /* 24 */
+  --sidebar-width: 16rem;    /* 256, Abhikalpa --site-sidebar-width (UI-3) */
+  /* Content width after the left nav (2026-11-12, user: 90%, was 80% / 970): 1092 px, ≈91% of the space at 1440.
+     A max width: wider screens keep 1092 and gain margin; the --space-6 gutter takes over on narrow screens. */
+  --content-width: 68.25rem;
   --font-sans: "DM Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: "DM Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 
@@ -70,13 +131,18 @@
 *::after {
   box-sizing: border-box;
 }
+/* DM Sans is drawn at one optical size, 14, at every text size — as Abhikalpa does (UI-1). Without it a 20 / 40 px
+   heading picks DM Sans's display cut and looks like another font. The font shorthand resets this, hence !important. */
+*,
+*::before,
+*::after { font-variation-settings: "opsz" 14 !important; }
 
 html {
   -webkit-text-size-adjust: 100%;
-  /* rem base: 16px up to laptop widths, scaling to 18px by 1920px so text
-     doesn't read tiny on large desktop monitors. Layout widths/spacing stay
-     in px — only rem-based type scales. */
-  font-size: clamp(16px, 11.07px + 0.361vw, 18px);
+  /* rem base = the browser's 1rem (16px by default) at every screen width (UI-2, 2026-11-26): the sizes seen at
+     1440 are the sizes everywhere; wider screens get more room, not bigger chrome. Ctrl + / − and the browser's
+     font-size setting scale everything together. rem = draft px / 16. Spacing uses --space-* only. */
+  font-size: 100%;
 }
 
 body {
@@ -84,10 +150,47 @@ body {
   background: var(--page-bg);
   color: var(--gray-700);
   font-family: var(--font-sans);
+  line-height: var(--lh-body);
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+/* Only DM Sans and DM Mono anywhere in V3 (2026-11-24, user): code-like tags would otherwise use the browser's
+   own monospace. */
+code, kbd, samp, pre { font-family: var(--font-mono); }
+
+/* ── Numeric values: DM Mono + tabular figures ────────────────────────────
+   Single source for every monetary / comparative number in tables and forms,
+   so columns of figures line up digit-for-digit. Add new numeric classes here
+   (or just use `.num`) — don't re-declare font-family in components/dashboard.
+   `input.` / attribute selectors outrank `.field-input { font-family: inherit }`
+   in components.css, which loads after this sheet. */
+.num,
+.data-table td.num,
+.budget-table td.amt,
+.budget-line .amt,
+.b-value,
+.budget-row .d-value,
+.fund-row .fr-value,
+.summary-item .s-value,
+.stat-tile .st-num,
+.balance-chip .bc-num,
+.hub-stat-value,
+.desk-card .desk-metric-value,
+.punch-times .pt-item .pt-value,
+.cal-tooltip-total strong,
+.seed-total-row span[id],
+input.b-amount,
+input.pct-input,
+.amount-field input,
+input[type="number"],
+input[inputmode="numeric"],
+input[inputmode="decimal"],
+.cost-table td.num,
+.hire-posts td.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 img,
@@ -114,7 +217,7 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 1.5rem;
+  padding: 0 var(--space-5);
   background: var(--surface);
   border-bottom: 1px solid var(--gray-200);
   position: sticky;
@@ -125,18 +228,18 @@ textarea {
 .header-left {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: var(--space-4);
 }
 
 .header-right {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: var(--space-2);
 }
 
 .header-crest {
-  width: 2.125rem;
-  height: 2.125rem;
+  width: var(--brand-logo-size);
+  height: var(--brand-logo-size);
   flex-shrink: 0;
   object-fit: contain;
 }
@@ -148,21 +251,18 @@ textarea {
 }
 
 .portal-title strong {
-  font-size: 1.3125rem;
-  font-weight: 700;
+  font: var(--role-subsection-title); /* DRONA / MY IITB */
   color: var(--teal-600);
   letter-spacing: -0.2px;
 }
 
 .portal-title span {
-  font-size: 0.8125rem;
+  font: var(--role-interface-body);
   color: var(--gray-400);
 }
 
-/* Header subtitle hidden — title only (index keeps data-fixed-subtitle). */
-.app-header .portal-title span:not([data-fixed-subtitle]) {
-  display: none;
-}
+/* Header = logo · app name · "Indian Institute of Technology Bombay" under it, same place on every page
+   (2026-11-24, user — after the MyIITB Abhikalpa site header). Every Drona page reads "Drona". */
 
 /* ---------- Shell layout: sidebar + main ----------
    The shell is locked to exactly the viewport height left below the header
@@ -185,7 +285,7 @@ textarea {
   flex-shrink: 0;
   background: var(--surface);
   border-right: 1px solid var(--gray-200);
-  padding: 40px 16px 24px;
+  padding: var(--space-7) var(--space-5) var(--space-5); /* sides 24 → 200 px items, like ESTEM (2026-11-18) */
   display: flex;
   flex-direction: column;
   overflow-y: auto;
@@ -195,33 +295,52 @@ textarea {
 .nav-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
-.sidebar-spacer {
-  flex: 1;
-}
-
-.sidebar-footer {
-  margin-top: 12px;
-}
 
 .app-main {
   flex: 1;
   min-width: 0;
-  padding: 28px 32px 48px;
+  padding: var(--space-6) var(--space-6) var(--space-8);
   overflow-y: auto;
+  /* Scrollbar space is always kept (2026-11-12, user) so content doesn't jump sideways between pages,
+     tabs or states with and without a scrollbar. */
+  scrollbar-gutter: stable;
+}
+/* Pages that scroll as a whole (landings, launcher) keep the same space at the window edge. App pages
+   scroll inside .app-main instead, so they don't get a second gutter. */
+html:not(:has(.app-shell)) { overflow-y: auto; scrollbar-gutter: stable; }
+/* App pages keep the same strip at the window edge too, empty and invisible (2026-11-24, user): the header's
+   avatar and the rem size then match the landings exactly. The strip shows the page's own background — white
+   beside the header (with its bottom line), page colour below — so it never reads as a scrollbar. */
+html:has(.app-shell) {
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
+  background: linear-gradient(to bottom,
+    var(--surface) calc(var(--header-height) - 1px),
+    var(--gray-200) calc(var(--header-height) - 1px) var(--header-height),
+    var(--page-bg) var(--header-height));
+}
+
+/* One rule for every hub, detail page and form after the left nav: content is centred at
+   --content-width; .app-main's --space-6 side padding is the minimum gutter. */
+.app-shell > .app-main > * {
+  width: 100%;
+  max-width: var(--content-width);
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .main-heading {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin-bottom: 18px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 .main-heading h1 {
-  font-size: 1.375rem;
+  font-size: var(--text-h2);
   font-weight: 700;
   margin: 0;
   letter-spacing: -0.2px;
@@ -235,16 +354,16 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  margin-bottom: var(--space-4);
 }
 
 .toolbar-left,
 .toolbar-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
@@ -264,7 +383,7 @@ textarea {
     flex-direction: row;
     overflow-x: auto;
     overflow-y: visible;
-    padding: 12px 16px;
+    padding: var(--space-3) var(--space-4);
     border-right: none;
     border-bottom: 1px solid var(--gray-200);
     position: static;
@@ -274,16 +393,9 @@ textarea {
     flex-direction: row;
   }
 
-  .sidebar-spacer {
-    display: none;
-  }
-
-  .sidebar-footer {
-    margin: 0;
-  }
 
   .app-main {
-    padding: 20px;
+    padding: var(--space-5);
     overflow-y: visible;
   }
 }

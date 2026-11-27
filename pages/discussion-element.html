@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discussion element — review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/main.css?v=20261125opsz">
+<link rel="stylesheet" href="../css/components.css?v=20261125type">
+<link rel="stylesheet" href="../css/dashboard.css?v=20261125type">
+<style>
+  /* STANDALONE REVIEW PROTOTYPE (2026-11-24) — the budget app's Discussion element. Page-only styles; nothing here
+     is shared yet. Tokens only, no new hex values. */
+
+  /* Review bar: prototype tools, not part of the design */
+  .dp-review { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4);
+    padding: var(--space-3) var(--space-4); margin: 0 0 var(--space-5); border: 1px dashed var(--gray-300);
+    border-radius: var(--radius-md); background: var(--gray-50); font-size: var(--text-body1); }
+  .dp-review p { margin: 0; flex: 1 1 100%; color: var(--gray-500); font-size: var(--text-body2); }
+  .dp-review fieldset { border: 0; margin: 0; padding: 0; display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+  .dp-review legend { float: left; margin-right: var(--space-1); color: var(--gray-500); }
+  .dp-review label { display: inline-flex; align-items: center; gap: var(--space-1); cursor: pointer; }
+  .dp-review .dp-tools { margin-left: auto; display: flex; gap: var(--space-2); }
+  .dp-review .dp-next { flex: 1 1 100%; margin: 0; color: var(--gray-700); font-size: var(--text-body2); }
+
+  .dp-band { display: flex; align-items: center; margin: 0 0 var(--space-4); }
+
+  /* Project details (sample) */
+  .dp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); margin: 0 0 var(--space-4); }
+  .dp-ref { margin: 0 0 var(--space-1); font-size: var(--text-body2); color: var(--gray-400); }
+  .dp-ref .mono { font-family: var(--font-mono); }
+  .dp-title { margin: 0; font-size: var(--text-h3); font-weight: 500; line-height: var(--lh-heading); }
+  .dp-dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); margin: 0; }
+  .dp-dl div { min-width: 0; }
+  .dp-dl dt { font-size: var(--text-body2); color: var(--gray-400); margin: 0 0 var(--space-1); }
+  .dp-dl dd { margin: 0; font-size: var(--text-body1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dp-dl .mono { font-family: var(--font-mono); }
+  .dp-dl .full { grid-column: 1 / -1; }
+  .dp-dl .full dd { white-space: normal; }
+
+  /* ---------- Discussion element (budget app format) ---------- */
+  .disc-card h2 { font-size: var(--text-body1); font-weight: 500; color: var(--gray-700); margin: 0 0 var(--space-2); }
+  .disc-posts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+  .disc-post { position: relative; }
+  .disc-text { margin: 0; font-size: var(--text-body2); line-height: var(--lh-body); color: var(--gray-500);
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+  .disc-post.is-open .disc-text { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+  .disc-who { font-weight: 500; color: var(--gray-700); }
+  .disc-meta { color: var(--gray-400); }
+  .disc-text a { color: var(--teal-500); }
+  /* "… more" sits at the end of the second line, over the clipped text (Instagram style) */
+  .disc-more { position: absolute; right: 0; bottom: 0; appearance: none; border: 0; padding: 0 0 0 var(--space-2);
+    background: var(--surface); font: inherit; font-size: var(--text-body2); line-height: var(--lh-body); color: var(--gray-400); cursor: pointer; }
+  .disc-more:hover { color: var(--gray-700); }
+  .disc-more[hidden] { display: none; }
+  .disc-composer { margin-top: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
+  .disc-posts:empty + .disc-composer, .disc-composer:first-child { margin-top: 0; }
+  .disc-input { width: 100%; box-sizing: border-box; min-height: 0; resize: none; field-sizing: content; }
+  .disc-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .disc-actions .disc-btn { min-width: 6rem; }
+  .disc-actions .disc-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  @media (max-width: 800px) {
+    .dp-dl { grid-template-columns: 1fr 1fr; }
+    .dp-head { flex-direction: column; }
+    .dp-review .dp-tools { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<script src="../js/iconSprite.js?v=20261118c1"></script>
+<header class="app-header">
+  <div class="header-left">
+    <button class="back-btn" type="button" aria-label="Back" disabled>
+      <svg class="icon" aria-hidden="true"><use href="#icon-back"></use></svg>
+    </button>
+    <img class="header-crest" src="../assets/logos/iit-bombay-logo.svg" alt="IIT Bombay">
+    <div class="portal-title"><strong>DRONA</strong><span>Indian Institute of Technology Bombay</span></div>
+  </div>
+  <div class="header-right"><div class="avatar" id="dpAvatar">H</div></div>
+</header>
+
+<div class="app-shell detail-shell">
+  <nav class="app-sidebar" aria-label="Directory views">
+    <div class="nav-list">
+      <span class="nav-item active"><svg class="icon" aria-hidden="true"><use href="#icon-briefcase"></use></svg>Projects</span>
+      <span class="nav-item is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>MOUs</span>
+      <span class="nav-item is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Human resources</span>
+      <span class="nav-item is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>IPR</span>
+      <span class="nav-item is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>Ethics</span>
+      <span class="nav-item is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Internships</span>
+    </div>
+  </nav>
+
+  <main class="app-main">
+    <div class="page-wrap">
+      <div class="dp-review" role="region" aria-label="Review tools">
+        <p>Standalone review prototype of the budget app's Discussion element, on a sample Drona project — not wired into Drona.</p>
+        <fieldset>
+          <legend>View as</legend>
+          <label><input type="radio" name="dpRole" value="pi"> PI</label>
+          <label><input type="radio" name="dpRole" value="hod" checked> Head</label>
+          <label><input type="radio" name="dpRole" value="dean"> Dean R&amp;D</label>
+        </fieldset>
+        <div class="dp-tools">
+          <button type="button" class="btn-clarify" id="dpSample">Fill sample text</button>
+          <button type="button" class="btn-clarify" id="dpReset">Start again</button>
+        </div>
+        <p class="dp-next" id="dpNext"></p>
+      </div>
+
+      <div class="dp-band"><h1 class="form-band-title" id="dpBand">Project details</h1></div>
+
+      <section class="detail-card" aria-label="Project">
+        <div class="dp-head">
+          <div>
+            <p class="dp-ref"><span class="mono">DRP/402/2026</span> · Sponsored · CSE</p>
+            <h2 class="dp-title">Graph Learning for Fair Credit Scoring</h2>
+          </div>
+          <span id="dpChip"></span>
+        </div>
+        <dl class="dp-dl">
+          <div><dt>PI</dt><dd>Abir De</dd></div>
+          <div><dt>Department</dt><dd>Computer Science and Engineering</dd></div>
+          <div><dt>Funding agency</dt><dd>ANRF</dd></div>
+          <div><dt>Final total</dt><dd class="mono">₹48,00,000</dd></div>
+          <div><dt>Duration</dt><dd>3 years</dd></div>
+          <div><dt>Tentative end date</dt><dd>31 Dec 2029</dd></div>
+          <div><dt>Submitted</dt><dd>2 Nov 2026</dd></div>
+          <div><dt>MOU</dt><dd>Not required</dd></div>
+          <div class="full"><dt>Project scope</dt><dd>Building graph-learning models that score credit fairly across groups, with audit tools for lenders.</dd></div>
+        </dl>
+      </section>
+
+      <!-- The Discussion element sits at the bottom of the record (AJ, 23 Nov) -->
+      <section class="detail-card disc-card" aria-label="Discussion">
+        <h2>Discussion</h2>
+        <div data-discussion id="dpDiscussion"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="../js/discussionElement.js?v=20261124a"></script>
+<script>
+(function () {
+  'use strict';
+  const D = MyIITB.Discussion;
+  const OBJ = 'project:DRP/402/2026';
+  // Head CSE is a placeholder name (no CSE Head in the directory seed).
+  const PEOPLE = {
+    pi:   { name: 'Abir De', designation: 'Professor, CSE', initial: 'A' },
+    hod:  { name: 'Bhaskaran Raman', designation: 'Professor, Head CSE', initial: 'B' },
+    dean: { name: 'Shrikrishna V. Kulkarni', designation: 'Professor, Dean R&D', initial: 'S' }
+  };
+  // Long enough to show the 2-line clamp — one per move, in the spirit of the slides' sample text.
+  const SAMPLES = {
+    'hod:with-hod': 'The project fits the department\'s plan for responsible AI and needs no new space. Abir\'s group already runs the compute it needs on the CSE cluster, so there is no ask on institute resources. The ANRF call closes on 15 Dec, so an early decision helps the PI meet it. Two of the three project staff posts will be filled from the department\'s current M.Tech students, and the third is a research associate the PI has already identified. The overhead share follows the usual 70 : 15 : 15 split, and the department\'s 15% will go towards the new GPU nodes the faculty meeting agreed on in October.',
+    'dean:with-dean': 'Please confirm whether the audit tools will be shared with the lenders under a licence, and who owns the data sets used for training.',
+    'hod:clarify': 'The audit tools will be released under an open licence agreed with ANRF; the training data stays with the lenders and is used under their data-sharing terms, so IITB holds no customer data. Details are in the proposal, section 4: https://example.org/drp-402-proposal',
+    'dean:with-dean:2': 'Thank you. Accepted.'
+  };
+
+  function flow() { return D.getExtra('flow') || { stage: 'with-hod' }; }
+  function setFlow(f) { D.setExtra('flow', f); }
+  function role() { return (document.querySelector('input[name="dpRole"]:checked') || {}).value || 'hod'; }
+
+  function chip(cls, text) {
+    const icon = cls === 'active' ? '<svg class="chip-icon" aria-hidden="true"><use href="#icon-status-check"></use></svg>'
+      : cls === 'pending' ? '<svg class="chip-icon chip-icon-warn" aria-hidden="true"><use href="#icon-alert-circle"></use></svg>'
+      : cls === 'info' ? '<span class="dot"></span>' : '';
+    return '<span class="status-badge ' + cls + '">' + icon + text + '</span>';
+  }
+  function chipFor(stage, r) {
+    switch (stage) {
+      case 'with-hod':  return r === 'hod'  ? chip('pending', 'Waiting with you') : chip('info', 'Waiting with Head');
+      case 'with-dean': return r === 'dean' ? chip('pending', 'Waiting with you') : chip('info', 'Waiting with Dean');
+      case 'clarify':   return r === 'hod'  ? chip('pending', 'Dean asked for clarification') : chip('info', 'With Head for clarification');
+      case 'accepted':  return chip('active', 'Accepted');
+      case 'rejected':  return chip('rejected', 'Rejected');
+    }
+    return '';
+  }
+  const NEXT = {
+    'with-hod': 'Next: the Head starts the discussion by accepting (or rejecting) with a comment. View as Head.',
+    'with-dean': 'Next: Dean R&D responds — accept, reject, or ask the Head for clarification. View as Dean R&D.',
+    'clarify': 'Next: the Head answers the clarification. View as Head.',
+    'accepted': 'Done: Dean R&D accepted. Start again to walk it once more.',
+    'rejected': 'Done: rejected. Start again to walk it once more.'
+  };
+
+  // The host app (Drona) decides who has the move and which buttons they get; the element only posts and shows.
+  function composerFor(stage, r) {
+    if (stage === 'with-hod' && r === 'hod') return { actions: [
+      { id: 'accept', label: 'Accept', style: 'primary', defaultText: 'Accepted.' },
+      { id: 'reject', label: 'Reject', style: 'secondary', needsText: true }
+    ] };
+    if (stage === 'with-dean' && r === 'dean') return { actions: [
+      { id: 'accept', label: 'Accept', style: 'primary', defaultText: 'Accepted.' },
+      { id: 'clarify', label: 'Request clarification', style: 'secondary', needsText: true },
+      { id: 'reject', label: 'Reject', style: 'secondary', needsText: true }
+    ] };
+    if (stage === 'clarify' && r === 'hod') return { actions: [
+      { id: 'reply', label: 'Reply', style: 'secondary', needsText: true }
+    ] };
+    return null;
+  }
+
+  function onAction(act, text) {
+    const r = role(); const me = PEOPLE[r]; const f = flow();
+    D.post(OBJ, { name: me.name, designation: me.designation, role: r, text: text, kind: act });
+    if (act === 'reject') f.stage = 'rejected';
+    else if (act === 'clarify') f.stage = 'clarify';
+    else if (act === 'reply') { f.stage = 'with-dean'; f.round = (f.round || 1) + 1; }
+    else if (act === 'accept') f.stage = r === 'hod' ? 'with-dean' : 'accepted';
+    setFlow(f); draw();
+  }
+
+  function draw() {
+    const r = role(); const f = flow();
+    const c = composerFor(f.stage, r);
+    document.getElementById('dpChip').innerHTML = chipFor(f.stage, r);
+    document.getElementById('dpNext').textContent = NEXT[f.stage] || '';
+    document.getElementById('dpAvatar').textContent = PEOPLE[r].initial;
+    // The line under the header names the action (CLAUDE.md): Head / Dean deciding → "Accept project proposal".
+    document.getElementById('dpBand').textContent = c && r !== 'pi' && f.stage !== 'clarify' ? 'Accept project proposal' : 'Project details';
+    D.render(document.getElementById('dpDiscussion'), OBJ, { composer: c, onAction: onAction });
+    document.querySelector('.disc-card').hidden = !D.list(OBJ).length && !c;
+    document.getElementById('dpSample').disabled = !c;
+  }
+
+  document.querySelectorAll('input[name="dpRole"]').forEach((i) => i.addEventListener('change', draw));
+  document.getElementById('dpReset').addEventListener('click', () => { D.reset(); draw(); });
+  document.getElementById('dpSample').addEventListener('click', () => {
+    const f = flow(); const r = role();
+    const key = r + ':' + f.stage + (f.stage === 'with-dean' && (f.round || 1) > 1 ? ':2' : '');
+    const box = document.querySelector('#dpDiscussion .disc-input');
+    if (!box) return;
+    box.value = SAMPLES[key] || '';
+    box.dispatchEvent(new Event('input'));
+    box.focus();
+  });
+  draw();
+})();
+</script>
+</body>
+</html>

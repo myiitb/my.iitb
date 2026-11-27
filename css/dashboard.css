@@ -15,12 +15,12 @@
 
 /* ---------- Landing / hub card grid ---------- */
 .dashboard {
-  max-width: 1320px;
+  max-width: 82.5rem;
   margin: 0 auto;
-  padding: 0 32px 40px;
+  padding: 0 var(--space-6) var(--space-7);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  gap: var(--space-4);
   align-items: start;
 }
 
@@ -44,8 +44,25 @@
   flex-direction: column;
   justify-content: flex-start;
 }
-.card-reminder .card-body {
+/* Applets scroll (2026-11-10): the card keeps its size, the rows scroll inside it. */
+.std-card .card-body,
+.card-tall .card-body {
   overflow-y: auto;
+  scrollbar-width: none; /* scrolls, but no visible bar */
+}
+.std-card .card-body::-webkit-scrollbar,
+.card-tall .card-body::-webkit-scrollbar {
+  display: none;
+}
+.card-tall {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 1 / 2; /* two squares tall */
+}
+.card-tall .card-body {
+  flex: 1;
+  min-height: 0;
+  contain: size; /* rows never grow the grid — they scroll */
 }
 .std-card.empty {
   align-items: center;
@@ -53,7 +70,8 @@
 }
 .std-card.empty span {
   color: var(--gray-400);
-  font-size: 0.78125rem;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
 }
 
 .card-tall {
@@ -63,20 +81,20 @@
 .card {
   background: var(--page-bg);
   border: 2px solid var(--gray-200);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
 .card-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 16px 18px 12px;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-3);
 }
 
 .card-icon {
-  width: 26px;
-  height: 26px;
+  width: 1.625rem;
+  height: 1.625rem;
   border-radius: 50%;
   background: var(--teal-500);
   color: #ffffff;
@@ -85,15 +103,17 @@
   justify-content: center;
   flex-shrink: 0;
 }
-.card-icon svg { width: 14px; height: 14px; }
+.card-icon svg { width: 0.875rem; height: 0.875rem; }
+.card-icon .icon-missing { width: 0.75rem; height: 0.75rem; border-color: currentColor; } /* no-icon square, white on teal */
 
 .card-title {
-  font-size: 0.90625rem;
-  font-weight: 700;
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-card-heading);
 }
 
 .card-body {
-  padding: 0 18px 16px;
+  padding: 0 var(--space-4) var(--space-4);
 }
 
 /* ---------- List rows (landing cards) ---------- */
@@ -101,8 +121,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 0;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
   border-bottom: 1px solid var(--gray-100);
 }
 .list-row:last-child { border-bottom: none; }
@@ -111,14 +131,38 @@
   background: var(--surface);
   border: 1px solid var(--gray-200);
   border-radius: var(--radius-md);
-  padding: 14px;
-  gap: 10px;
-  margin-bottom: 10px;
+  padding: var(--space-4);
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 .std-card .list-row .btn-pill,
 .std-card .todo-actions .btn-accept,
 .std-card .todo-actions .btn-pill {
   align-self: flex-start;
+}
+/* Applet buttons share one width (2026-11-18, user) and say one verb with an icon (VERB_ICON in landingPage.js).
+   Widest today: "Schedule" with its icon, 94 px at 1440 → 6rem. min-width, so a longer future verb still fits. */
+.card .list-row .btn-pill,
+.card .list-row .btn-accept,
+.card .list-row .btn-reject,
+.card .todo-actions .btn-accept,
+.card .todo-actions .btn-reject,
+.card .todo-actions .btn-pill {
+  min-width: 6rem;
+  box-sizing: border-box;
+  text-align: center;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.card .list-row .btn-pill .icon,
+.card .list-row .btn-accept .icon,
+.card .todo-actions .btn-accept .icon,
+.card .todo-actions .btn-pill .icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
 }
 .std-card .list-row:last-child {
   margin-bottom: 0;
@@ -126,34 +170,70 @@
 }
 
 .list-text p { margin: 0; }
+/* Card rows (2026-11-12, user — Figma "Desktop 16"): title regular weight; the line under it one step down in size
+   and colour. The applet heading stays the only bold text in a card. */
 .list-title {
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  font-weight: 400;
   color: var(--gray-700);
 }
 .list-sub {
-  font-size: 0.71875rem;
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
   color: var(--gray-400);
   margin-top: 2px !important;
 }
 
+/* 2026-11-20 (user — Drona template frame 798:3369): every applet's To Do item (filled button) is a small card —
+   what it is (16) · a bit more detail (12, grey) · the date (10) · buttons under the text, left. Our font and
+   weights. Reminders (quiet View) stay one line. listRow opts.todoCard; dates split out of the sub automatically. */
+/* Tightened 2026-11-20 (user: too much space, cards too tall): same padding as the one-line rows, 4 px between
+   the text lines, 12 px to the buttons. */
+/* Self-contained so it looks the same in every card (std-card applets, the Today To Do card, desks). */
+.card .list-row.todo-card {
+  flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-4);
+  background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-md);
+  margin-bottom: var(--space-2);
+}
+.card .list-row.todo-card:last-child { margin-bottom: 0; border-bottom: 1px solid var(--gray-200); }
+.list-row.todo-card .list-title { font-size: var(--text-body1); line-height: var(--lh-compact-text); }
+.list-row.todo-card .list-sub { font-size: var(--text-body2); line-height: var(--lh-supporting-text); margin-top: var(--space-1) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-row.todo-card .list-date { font-size: var(--text-body3); line-height: var(--lh-supporting-text); color: var(--gray-700); margin-top: var(--space-1); }
+
+/* Reminders and updates (2026-11-20, user — Drona Desktop 16): a short white row, no button, a status pill on the
+   right; the whole row opens the record. */
+.card .list-row.reminder-row {
+  text-decoration: none; color: inherit; cursor: pointer;
+  align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4);
+  background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-md);
+  margin-bottom: var(--space-2);
+}
+.card .list-row.reminder-row:last-child { margin-bottom: 0; border-bottom: 1px solid var(--gray-200); }
+.card .list-row.reminder-row:hover { border-color: var(--gray-300); background: var(--gray-50); }
+.list-row.reminder-row .list-text { min-width: 0; }
+.list-row.reminder-row .reminder-pill { flex-shrink: 0; white-space: nowrap; }
+
+/* Action buttons bottom left, under the text; reminder pills sit on the right (2026-11-20, user). */
+.list-row.todo-card .card-decide,
+.list-row.todo-card > .btn-pill { align-self: flex-start; }
+.list-row.todo-card .list-text { align-self: stretch; min-width: 0; }
+
 .desk-card .desk-metric {
-  margin: 0 0 14px;
+  margin: 0 0 var(--space-3);
 }
 .desk-card .desk-metric-value {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: var(--text-h1);
   font-weight: 700;
   color: var(--gray-700);
-  line-height: 1.1;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-h1);
 }
 .desk-card .desk-metric-sub {
-  margin: 6px 0 0;
-  font-size: 0.71875rem;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-body2);
   color: var(--gray-400);
-  line-height: 1.35;
+  line-height: var(--lh-body);
 }
 
 .list-row.hidden,
@@ -167,35 +247,44 @@
   background: var(--surface);
   border: 1px solid var(--gray-200);
   border-radius: var(--radius-md);
-  padding: 13px 14px;
-  margin-bottom: 12px;
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 .todo-item:last-child { margin-bottom: 0; }
+/* Same row type as .list-title (Desktop 16). */
 .todo-title {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  margin: 0 0 4px;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  font-weight: 400;
+  color: var(--gray-700);
+  margin: 0 0 var(--space-1);
 }
 .todo-desc {
-  font-size: 0.75rem;
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
   color: var(--gray-400);
-  margin: 0 0 8px;
-  line-height: 1.4;
+  margin: 0 0 var(--space-2);
 }
 .todo-date {
-  font-size: 0.6875rem;
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
   color: var(--gray-400);
-  margin: 0 0 10px;
+  margin: 0 0 var(--space-2);
 }
 .todo-item .auto-approve-notice {
-  margin: 8px 0 10px;
+  margin: var(--space-2) 0 var(--space-2);
 }
 .todo-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
+/* Approve + Reject on one card row (single leave request, 2026-11-18). */
+.card-decide { display: flex; flex-wrap: wrap; gap: var(--space-2); flex-shrink: 0; align-self: flex-start; }
+/* Figma Desktop 16 secondary button: Secondary CTA bg #f9f9fb, border #b9bbc6, text #80828d. */
+.card-decide .btn-reject { text-decoration: none; background: var(--gray-50); border: 1px solid var(--gray-300); color: var(--gray-400); }
+.card-decide .icon { width: 0.75rem; height: 0.75rem; flex-shrink: 0; }
 .todo-actions .btn-reject,
 .todo-actions .btn-clarify,
 .todo-actions .btn-accept {
@@ -212,36 +301,37 @@
   color: var(--teal-600);
 }
 .todo-item.rejected .status-pill {
-  background: #fdecea;
+  background: var(--error-bg);
   color: var(--error);
 }
 
 .status-pill {
   display: none;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  padding: 3px 10px;
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 
 /* ---------- Info / note strips ---------- */
 .note-banner {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--space-2);
   background: var(--info-bg);
   border: 1px solid #cfe4fb;
   border-radius: var(--radius-md);
-  padding: 12px 14px;
-  margin-bottom: 16px;
-  font-size: 0.8125rem;
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
   color: var(--gray-700);
-  line-height: 1.45;
 }
 .note-banner svg {
-  width: 16px;
-  height: 16px;
+  width: 1rem;
+  height: 1rem;
   flex-shrink: 0;
   color: var(--info);
   margin-top: 2px;
@@ -251,44 +341,45 @@
   background: var(--gray-50);
   border: 1px dashed var(--gray-200);
   border-radius: var(--radius-md);
-  padding: 16px;
-  font-size: 0.78125rem;
+  padding: var(--space-4);
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
   color: var(--gray-400);
   text-align: center;
 }
 
 /* ---------- Entity detail: page wrap + bars ---------- */
 .page-wrap {
-  max-width: 900px;
+  max-width: 56.25rem;
   margin: 0 auto;
-  padding: 28px 24px 60px;
+  padding: var(--space-6) var(--space-5) var(--space-9);
 }
 
-/* Project / entity detail: use full main column width */
+/* Project / entity detail: centred at --content-width like every left-nav page (rule in main.css);
+   .app-main supplies the side gutter, so the wrap only pads top and bottom. */
 .app-shell.detail-shell .page-wrap {
-  max-width: none;
-  width: 100%;
-  margin: 0;
-  padding: 24px 28px 56px;
+  padding: var(--space-5) 0 var(--space-9);
 }
 
 /* Detail page heading: title + code pill inline, status/type as a real
    subtitle line (unlike the hub's .main-heading span, which stays hidden). */
-.app-shell.detail-shell .main-heading h1 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.app-shell.detail-shell .main-heading h1 { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 .app-shell.detail-shell .main-heading .detail-status-line {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
   color: var(--gray-400);
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }
 .detail-code-pill {
-  font-size: 0.8125rem;
-  font-weight: 700;
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-value);
   color: var(--teal-600);
   background: var(--teal-50);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  padding: 2px 10px;
+  padding: 2px var(--space-3);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -296,7 +387,7 @@
 
 .app-shell.detail-shell .detail-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px 28px;
+  gap: var(--space-4) var(--space-5);
 }
 /* Chunked cards (project-detail Edit + View) were authored as 2-field pairs per row —
    the 3-column detail-shell default scrambles that pairing across rows. Selector matches
@@ -310,65 +401,70 @@
   background: var(--teal-50);
   border: 1px solid var(--teal-200);
   border-radius: var(--radius-md);
-  padding: 16px 18px;
-  margin-top: 16px;
+  padding: var(--space-4) var(--space-4);
+  margin-top: var(--space-4);
 }
 .fund-callout h3 {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  margin: 0 0 10px;
+  font-size: var(--text-body1);
+  font-weight: 600;
+  line-height: var(--lh-compact-heading);
+  margin: 0 0 var(--space-2);
   color: var(--teal-700);
 }
 .fund-row {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
-  padding: 5px 0;
-  font-size: 0.8125rem;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
 }
 .fund-row .fr-label { color: var(--gray-700); }
-.fund-row .fr-value { font-weight: 700; color: var(--gray-700); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.fund-row .fr-value { font-weight: 700; color: var(--gray-700); }
 .fund-row.fund-total {
-  font-size: 0.9375rem;
-  padding-bottom: 10px;
-  margin-bottom: 6px;
+  font-size: var(--text-h3);
+  line-height: var(--lh-reading-text);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-1);
   border-bottom: 1px solid var(--teal-200);
 }
 .fund-row.fund-total .fr-value { color: var(--teal-700); }
 .fr-meta {
-  margin: 0 0 10px;
-  font-size: 0.71875rem;
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
   color: var(--gray-400);
-  line-height: 1.35;
 }
 .facility-review {
-  margin-top: 18px;
+  margin-top: var(--space-4);
 }
 .facility-review-hint {
-  margin: 0 0 12px;
-  font-size: 0.75rem;
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
   color: var(--gray-400);
-  line-height: 1.4;
 }
 .facility-review-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
   border-top: 1px solid var(--gray-100);
 }
 .facility-review-row:first-of-type { border-top: none; padding-top: 0; }
 .facility-review-label {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-heading);
   font-weight: 600;
   color: var(--gray-700);
 }
 .facility-review-meta {
   margin: 2px 0 0;
-  font-size: 0.75rem;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
   color: var(--gray-400);
 }
 .chip-muted {
@@ -380,44 +476,45 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-4);
   flex-wrap: wrap;
   background: var(--surface);
   border: 1px solid var(--gray-200);
   border-radius: var(--radius-lg);
-  padding: 14px 18px;
-  margin-bottom: 20px;
+  padding: var(--space-4) var(--space-4);
+  margin-bottom: var(--space-4);
 }
 .top-bar-note {
-  font-size: 0.75rem;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
   color: var(--gray-400);
 }
 
 .summary-bar {
   display: flex;
-  gap: 24px;
+  gap: var(--space-5);
   flex-wrap: wrap;
   background: var(--teal-50);
   border: 1px solid var(--teal-200);
   border-radius: var(--radius-lg);
-  padding: 16px 18px;
-  margin-bottom: 20px;
+  padding: var(--space-4) var(--space-4);
+  margin-bottom: var(--space-4);
 }
 .summary-item .s-label {
-  font-size: 0.65625rem;
-  font-weight: 700;
+  font-size: var(--text-body2);
+  font-weight: 400;
+  line-height: var(--lh-supporting-text);
   text-transform: uppercase;
   letter-spacing: 0.3px;
   color: var(--teal-600);
-  margin: 0 0 3px;
+  margin: 0 0 var(--space-1);
 }
 .summary-item .s-value {
-  font-size: 0.84375rem;
-  font-weight: 700;
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text);
   color: var(--gray-700);
   margin: 0;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Detail cards / field grid ---------- */
@@ -425,48 +522,53 @@
   background: var(--surface);
   border: 1px solid var(--gray-200);
   border-radius: var(--radius-lg);
-  padding: 24px 28px;
+  padding: var(--space-5) var(--space-6);
 }
-.detail-card + .detail-card { margin-top: 32px; }
+.detail-card + .detail-card { margin-top: var(--space-6); }
 .detail-card.wizard-cards-wrap {
   background: none;
   border: none;
   padding: 0;
 }
-.wizard-cards-wrap .detail-card + .detail-card { margin-top: 32px; }
+.wizard-cards-wrap .detail-card + .detail-card { margin-top: var(--space-6); }
 
 /* One merged card, several logical groups inside it (Partner Information,
    Project Info, Client Details, ...) — spacing alone separates them, no
    divider line and no repeated sub-heading when the group is just Q&A rows
    (each row's own label already says what it is). */
-.card-section { margin-top: 34px; }
+.card-section { margin-top: var(--space-6); }
 .card-section:first-child { margin-top: 0; }
-.card-section h3 { font-size: 0.84375rem; font-weight: 700; margin: 0 0 14px; color: var(--gray-700); }
+.card-section h3 { font-size: var(--text-body1); font-weight: 600; line-height: var(--lh-compact-heading); margin: 0 0 var(--space-3); color: var(--gray-700); }
+/* Label above a stand-alone table section (e.g. the comment "Log") — same look as a
+   .card-section heading. Was used in markup with no rule (rendered as body text). */
+.card-label { font-size: var(--text-body1); font-weight: 600; line-height: var(--lh-compact-heading); margin: 0 0 var(--space-3); color: var(--gray-700); }
 /* MOU/IPR: [data-bind="body"] wraps its own .card-section children in a plain div, so its
    first child's :first-child margin reset doesn't see the "Where it is" section as a sibling —
    put the gap on the wrapper itself instead, only when something actually precedes it. */
-.card-section + [data-bind="body"] { margin-top: 34px; display: block; }
+.card-section + [data-bind="body"] { margin-top: var(--space-6); display: block; }
 
 /* Partner Information / Inventors / Log — data-table rows built from
    name + code + designation instead of a single text cell. */
 .data-table .role-cell {
-  font-size: 0.65625rem;
-  font-weight: 700;
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text);
   text-transform: uppercase;
   letter-spacing: 0.3px;
   color: var(--teal-600);
   white-space: nowrap;
 }
 .data-table .name-cell { font-weight: 600; color: var(--gray-700); }
-.data-table .sub-cell { font-size: 0.75rem; color: var(--gray-400); margin-top: 2px; }
+.data-table .sub-cell { font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-400); margin-top: 2px; }
 .data-table .phone-cell { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .data-table .code-pill {
   display: inline-block;
-  font-size: 0.71875rem;
-  font-weight: 700;
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-value);
   color: var(--teal-600);
   background: var(--teal-50);
-  padding: 2px 9px;
+  padding: 2px var(--space-2);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -474,46 +576,48 @@
 
 /* Staff profile card — candidate-portal style (photo + summary rows), not a table:
    this record's identity is a person, matching how the Candidate profile card reads. */
-.cand-profile-row { display: flex; gap: 18px; align-items: flex-start; }
+.cand-profile-row { display: flex; gap: var(--space-4); align-items: flex-start; }
 .cand-photo {
-  width: 88px; height: 88px; border-radius: var(--radius-lg); background: var(--teal-100);
+  width: 5.5rem; height: 5.5rem; border-radius: var(--radius-lg); background: var(--teal-100);
   color: var(--teal-700); display: flex; align-items: center; justify-content: center;
-  font-size: 1.625rem; font-weight: 700; flex-shrink: 0; border: 1px solid var(--teal-200);
+  font-size: var(--text-h2); font-weight: 700; flex-shrink: 0; border: 1px solid var(--teal-200);
 }
 .cand-fields { flex: 1; min-width: 0; }
 .sig-strip {
-  margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--gray-200);
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: var(--space-3); padding-top: var(--space-4); border-top: 1px dashed var(--gray-200);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
 }
 .sig-box {
-  width: 140px; height: 44px; border: 1px dashed var(--gray-300); border-radius: var(--radius-sm);
-  display: flex; align-items: center; justify-content: center; font-size: 0.6875rem; color: var(--gray-300);
+  width: 8.75rem; height: 2.75rem; border: 1px dashed var(--gray-300); border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-300);
 }
-@media (max-width: 640px) { .cand-profile-row { flex-direction: column; } }
+@media (max-width: 800px) { .cand-profile-row { flex-direction: column; } }
 /* Headingless cards (no <h2>): rely on gap alone to read as a new topic,
    so give the first field a touch less top breathing room than a heading would. */
-.detail-card:not(:has(> h2)) { padding-top: 20px; }
+.detail-card:not(:has(> h2)) { padding-top: var(--space-5); }
 .detail-card h2 {
-  font-size: 1rem;
-  font-weight: 700;
-  margin: 0 0 18px;
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-card-heading);
+  margin: 0 0 var(--space-4);
 }
 
 .detail-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 18px 32px;
+  gap: var(--space-4) var(--space-6);
 }
 .detail-field .d-label {
-  font-size: 0.75rem;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
   color: var(--gray-400);
-  margin: 0 0 4px;
+  margin: 0 0 var(--space-1);
 }
 .detail-field .d-value {
-  font-size: 0.875rem;
+  font-size: var(--text-h3);
+  line-height: var(--lh-reading-text);
   color: var(--gray-700);
   margin: 0;
-  line-height: 1.4;
 }
 /* View / Approve Q&A — shared across Project · MOU · IPR · Staff
    Answers read like filled text fields (not radio/checkbox widgets). */
@@ -523,20 +627,17 @@
 }
 .view-qa .detail-field .d-label,
 .project-qa .detail-field .d-label {
-  font-size: 0.75rem;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-heading);
   font-weight: 600;
   color: var(--gray-400);
   margin: 0 0 2px;
 }
 .view-qa .detail-field .d-value,
 .project-qa .detail-field .d-value {
-  font-size: 0.84375rem;
-  font-weight: 500;
   color: var(--gray-700);
-  padding: 8px 0 6px;
-  border-bottom: 1px solid var(--gray-100);
-  min-height: 1.4em;
-  line-height: 1.45;
+  padding: var(--space-2) 0 var(--space-2);
+  min-height: 1.4em; /* no divider under answers — spacing groups them (2026-11-10) */
   margin: 0;
   white-space: pre-wrap;
   word-break: break-word;
@@ -548,12 +649,12 @@
 }
 .detail-field.span-2 { grid-column: 1 / -1; }
 .view-section-heading {
-  font-size: 0.8125rem;
-  font-weight: 700;
+  font-size: var(--text-body1);
+  font-weight: 600;
+  line-height: var(--lh-compact-heading);
   color: var(--gray-700);
-  margin: 26px 0 12px;
-  padding-top: 6px;
-  border-top: 1px solid var(--gray-100);
+  margin: var(--space-5) 0 var(--space-3);
+  padding-top: var(--space-2);
   letter-spacing: 0.01em;
 }
 .view-section-heading:first-child {
@@ -563,14 +664,14 @@
 }
 .view-qa + .view-section-heading,
 .project-qa + .view-section-heading {
-  margin-top: 26px;
+  margin-top: var(--space-5);
 }
 
 /* View layout parity with Edit forms — stack + paired rows (not 3-col grid) */
 .view-qa-stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-3);
 }
 .view-qa-stack .view-field-full,
 .view-qa-stack .detail-field.view-field-full {
@@ -579,14 +680,11 @@
 .view-qa-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 18px 32px;
+  gap: var(--space-4) var(--space-6);
   align-items: start;
 }
 .view-qa-row .detail-field {
   min-width: 0;
-}
-.view-qa-stack .view-qa-row .detail-field .d-value {
-  border-bottom: 1px solid var(--gray-100);
 }
 
 /* Client Details — paired rows fill card width (project-qa align-items:start was shrinking rows) */
@@ -597,38 +695,40 @@
 .client-details-form {
   border: 1px solid var(--gray-200);
   border-radius: var(--radius-md);
-  padding: 16px;
+  padding: var(--space-4);
 }
 .additional-institution {
-  margin-top: 14px;
+  margin-top: var(--space-3);
 }
 .additional-institution .institution-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: var(--space-3);
 }
 .additional-institution .institution-header span {
-  font-size: 0.78125rem;
-  font-weight: 700;
+  font-size: var(--text-body1);
+  font-weight: 600;
+  line-height: var(--lh-compact-heading);
   color: var(--gray-700);
 }
 #addInstitutionBtn {
-  margin-top: 14px;
+  margin-top: var(--space-3);
 }
 
 /* "With <Role>" — standalone indicator of who currently holds a record, independent of the
    colored status badge (which describes what happened, not who's next). */
 .with-badge {
   display: inline-block;
-  margin-top: 6px;
-  font-size: 0.6875rem;
-  font-weight: 700;
+  margin-top: var(--space-1);
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text);
   color: var(--gray-400);
   background: var(--gray-50);
   border: 1px solid var(--gray-200);
   border-radius: var(--radius-pill);
-  padding: 3px 10px;
+  padding: var(--space-1) var(--space-3);
 }
 .view-qa-stack.client-details-view {
   align-items: stretch;
@@ -644,188 +744,195 @@
 .client-details-view .detail-field .d-label {
   white-space: normal;
 }
-@media (min-width: 901px) {
+@media (min-width: 981px) {
   .client-details-view .view-qa-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 .view-chip-row {
-  margin-top: 6px;
+  margin-top: var(--space-1);
 }
 .chip.chip-readonly {
   cursor: default;
-  padding-right: 12px;
+  padding-right: var(--space-3);
 }
 .view-budget-parity {
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }
 .view-budget-parity .view-budget-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  padding: 9px 0;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
 }
 .view-budget-parity .view-budget-row .b-label {
-  font-size: 0.8125rem;
   color: var(--gray-700);
   flex: 1;
   min-width: 0;
 }
 .view-budget-parity .view-budget-row .d-value {
   flex-shrink: 0;
-  width: 150px;
+  width: 9.375rem;
   text-align: right;
   border-bottom: none;
   padding: 0;
   min-height: 0;
-  font-size: 0.8125rem;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
   font-weight: 400;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
 }
 .view-budget-parity .view-budget-row.grand-total .b-label,
 .view-budget-parity .view-budget-row.grand-total .d-value {
-  font-size: 1.0625rem;
-  font-weight: 700;
+  font-size: var(--text-body1);
+  font-weight: 600;
+  line-height: var(--lh-compact-heading);
 }
 .view-budget-parity .budget-divider {
   border: none;
   border-top: 1px solid var(--gray-200);
-  margin: 8px 0;
+  margin: var(--space-2) 0;
 }
 
 /* ---------- Action card (approvals / decisions) ---------- */
 .action-card .who {
-  font-size: 0.78125rem;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
   color: var(--gray-400);
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 .action-card .who strong { color: var(--gray-700); }
 .action-row {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2);
   flex-wrap: wrap;
   align-items: center;
 }
 .waiting-msg {
-  font-size: 0.8125rem;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
   color: var(--gray-400);
   font-style: italic;
 }
 .claim-note {
-  font-size: 0.75rem;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
   color: var(--gray-400);
-  margin: 10px 0 0;
+  margin: var(--space-2) 0 0;
 }
 .decided-msg {
-  font-size: 0.84375rem;
-  font-weight: 700;
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text);
   color: var(--success);
-  margin-top: 10px;
+  margin-top: var(--space-2);
 }
 
 /* ---------- Activity timeline ---------- */
 .tl-item {
   display: flex;
-  gap: 12px;
-  padding: 11px 0;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
   border-bottom: 1px solid var(--gray-100);
 }
 .tl-item:last-child { border-bottom: none; }
 .tl-dot {
-  width: 8px;
-  height: 8px;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 50%;
-  margin-top: 5px;
+  margin-top: var(--space-1);
   flex-shrink: 0;
   background: var(--teal-500);
 }
 .tl-body { flex: 1; }
 .tl-body .actor {
-  font-weight: 700;
+  font-size: var(--text-body1);
+  font-weight: 400;
+  line-height: var(--lh-compact-text);
   color: var(--gray-700);
-  font-size: 0.8125rem;
 }
 .tl-body .desc {
   color: var(--gray-700);
-  font-size: 0.8125rem;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
 }
 .tl-body .note {
   color: var(--gray-400);
-  font-size: 0.75rem;
-  margin-top: 3px;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
+  margin-top: var(--space-1);
   font-style: italic;
 }
 .tl-date {
   font-family: inherit;
-  font-size: 0.71875rem;
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
   color: var(--gray-300);
   white-space: nowrap;
 }
 
 /* ---------- Detail context sidebar (entity profile block) ---------- */
 .profile-block {
-  padding: 28px 24px 20px;
+  padding: var(--space-6) var(--space-5) var(--space-5);
   text-align: center;
   border-bottom: 1px solid var(--gray-100);
 }
 .profile-avatar {
-  width: 64px;
-  height: 64px;
+  width: 4rem;
+  height: 4rem;
   border-radius: var(--radius-lg);
   background: var(--teal-500);
   color: #fff;
-  margin: 0 auto 14px;
+  margin: 0 auto var(--space-3);
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.profile-avatar svg { width: 28px; height: 28px; }
+.profile-avatar svg { width: 1.75rem; height: 1.75rem; }
 .profile-name {
-  font-size: 0.9375rem;
-  font-weight: 700;
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-card-heading);
   color: var(--gray-700);
-  margin: 0 0 16px;
-  line-height: 1.35;
+  margin: 0 0 var(--space-4);
 }
 .profile-nav {
-  padding: 16px;
+  padding: var(--space-4);
   flex: 1;
 }
 
 /* Detail sidebar is slightly wider than list hubs */
 .app-sidebar.context-sidebar {
-  width: 260px;
+  width: 16.25rem;
   padding: 0;
 }
 
 .app-shell.detail-shell .app-main {
-  padding: 0;
+  padding: 0 var(--space-6);
 }
 /* Create/Edit wizards (.form-page) keep their own padding — the rule above is only
    for View/Approve's .page-wrap, which supplies its own padding instead. */
 .app-shell.detail-shell .app-main.form-page {
-  padding: 24px 2% 64px;
+  padding: var(--space-5) var(--space-6) var(--space-9);
 }
-@media (max-width: 720px) {
+@media (max-width: 800px) {
   .app-shell.detail-shell .app-main.form-page {
-    padding: 20px 16px 48px;
+    padding: var(--space-5) var(--space-4) var(--space-8);
   }
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 1100px) {
+@media (max-width: 1250px) {
   .dashboard {
     grid-template-columns: repeat(2, 1fr);
-    padding: 0 20px 32px;
+    padding: 0 var(--space-5) var(--space-6);
   }
   .app-shell.detail-shell .detail-grid {
     grid-template-columns: 1fr 1fr;
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 980px) {
   .detail-grid,
   .app-shell.detail-shell .detail-grid { grid-template-columns: 1fr; }
   .view-qa-row { grid-template-columns: 1fr; }
@@ -834,17 +941,19 @@
     height: auto;
     position: static;
   }
+  .app-shell.detail-shell .app-main { padding: 0 var(--space-4); }
   .app-shell.detail-shell .page-wrap {
-    padding: 20px 16px 48px;
+    padding: var(--space-5) 0 var(--space-8);
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 800px) {
   .dashboard {
     grid-template-columns: 1fr;
   }
   .card-tall {
     grid-row: auto;
+    aspect-ratio: 1 / 1;
   }
 }
 
@@ -860,7 +969,11 @@ body.landing-shell {
   position: sticky;
   top: 0;
   z-index: 40;
-  padding: 22px 24px;
+  /* Header = 80 (UI-3): padding centres the 40px tabs, then they drop 10 so
+     the tab bottom sits 10 above the edge (draft Desktop - 16). Halo reads both. */
+  --topbar-pad-y: calc((var(--header-height) - var(--tab-height)) / 2);
+  --tabs-drop: 0.625rem;
+  padding: var(--topbar-pad-y) var(--space-5);
   background: var(--page-bg);
   overflow: visible;
 }
@@ -873,37 +986,47 @@ body.landing-shell {
   font-family: inherit;
   cursor: pointer;
   position: absolute;
-  left: 24px;
+  /* Logo and title sit exactly where they sit on Drona pages (2026-11-24, user): the header's side padding, then the
+     space the Drona back arrow takes (2.25rem + the --space-4 gap) is left empty, so switching pages moves nothing. */
+  --brand-inset: calc(var(--space-5) + 2.25rem + var(--space-4));
+  left: var(--brand-inset);
+  top: 0;
+  height: var(--header-height);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-4); /* same as the Drona header (.header-left) */
   text-decoration: none;
   color: inherit;
 }
-.brand-logo { width: 34px; height: 34px; flex-shrink: 0; object-fit: contain; }
+/* Landing header = the Drona header (2026-11-24, user): logo · MY IITB (h2, bold, teal) · "Indian Institute of
+   Technology Bombay" under it — .portal-title styles come from main.css. */
+.brand-logo { width: var(--brand-logo-size); height: var(--brand-logo-size); flex-shrink: 0; object-fit: contain; }
 .brand-name {
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-card-heading);
   letter-spacing: 0.3px;
   color: var(--gray-700);
 }
 
 .tabs {
   display: flex;
-  gap: 10px;
+  gap: var(--space-5);
   position: relative;
-  top: 14px;
+  top: var(--tabs-drop);
   overflow: visible;
 }
 
 /* White "physical tab" halo behind the active tab */
 .tab-halo {
-  --notch: 14px;
+  --notch: 0.875rem;
   position: absolute;
-  top: -9px;
-  bottom: -7.5px;
+  top: calc(var(--space-2) * -1);
+  /* Reach exactly to the topbar's bottom edge (+1px overlap so sub-pixel
+     rounding never shows a page-bg strip under the halo). */
+  bottom: calc(var(--tabs-drop) - var(--topbar-pad-y) - 1px);
   background: var(--surface);
-  border-radius: 22px 22px 0 0;
+  border-radius: 1.375rem 1.375rem 0 0;
   transition: left 0.2s ease, width 0.2s ease, opacity 0.15s ease;
   opacity: 0;
   pointer-events: none;
@@ -932,11 +1055,12 @@ body.landing-shell {
   background: var(--surface);
   color: var(--gray-700);
   font-family: inherit;
-  font-size: 0.84375rem;
+  font-size: var(--text-body1);
   font-weight: 500;
-  min-width: 132px;
+  min-width: var(--tab-width);
   width: auto;
-  padding: 8px 14px;
+  height: var(--tab-height);
+  padding: 0 var(--space-4);
   text-align: center;
   border-radius: var(--radius-pill);
   cursor: pointer;
@@ -954,28 +1078,30 @@ body.landing-shell {
 
 .topbar-actions {
   position: absolute;
-  right: 24px;
+  right: 1.5rem;
+  top: 0;
+  height: var(--header-height); /* avatar centred on the header line, like Drona pages */
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
 }
 .topbar-actions .icon-btn {
   background: transparent;
-  width: 36px;
-  height: 36px;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
 }
-.topbar-actions .icon-btn svg { width: 22px; height: 22px; }
+.topbar-actions .icon-btn svg { width: var(--icon-size); height: var(--icon-size); }
 
 .page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 22px 32px 18px;
-  max-width: 1320px;
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  max-width: 82.5rem;
   margin: 0 auto;
 }
 .page-header h1 {
-  font-size: 1.625rem;
+  font-size: var(--text-h2);
   font-weight: 700;
   margin: 0;
   letter-spacing: -0.3px;
@@ -983,20 +1109,21 @@ body.landing-shell {
 .page-header .search {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   background: var(--surface);
   border: 1px solid var(--gray-200);
   border-radius: var(--radius-pill);
-  padding: 9px 16px;
-  width: 260px;
+  padding: var(--space-2) var(--space-4);
+  width: 16.25rem;
   color: var(--gray-400);
 }
-.page-header .search svg { width: 15px; height: 15px; flex-shrink: 0; }
+.page-header .search svg { width: 0.9375rem; height: 0.9375rem; flex-shrink: 0; }
 .page-header .search input {
   border: none;
   outline: none;
   font-family: inherit;
-  font-size: 0.84375rem;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
   width: 100%;
   background: transparent;
   color: var(--gray-700);
@@ -1010,81 +1137,81 @@ body.landing-shell {
   background: var(--surface);
   border: 1px solid var(--gray-200);
   border-radius: var(--radius-md);
-  max-height: 210px;
+  max-height: 13.125rem;
   overflow-y: auto;
 }
 .schedule-row {
   display: flex;
   border-bottom: 1px solid var(--gray-100);
-  min-height: 68px;
+  min-height: 4.25rem;
 }
 .schedule-row:last-child { border-bottom: none; }
 .schedule-time {
-  flex: 0 0 58px;
-  padding: 10px 8px;
-  font-size: 0.6875rem;
+  flex: 0 0 3.625rem;
+  padding: var(--space-3) var(--space-2);
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
   color: var(--gray-400);
   border-right: 1px solid var(--gray-100);
 }
-.schedule-content { flex: 1; padding: 8px; display: flex; align-items: center; }
+.schedule-content { flex: 1; padding: var(--space-2); display: flex; align-items: center; }
 .event {
   width: 100%;
   border-left: 3px solid var(--teal-500);
   background: var(--teal-50);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  padding: 7px 10px;
+  padding: var(--space-2) var(--space-3);
 }
-.event-title { font-size: 0.78125rem; font-weight: 600; color: var(--gray-700); margin: 0; }
-.event-meta { font-size: 0.6875rem; color: var(--gray-400); margin: 2px 0 0; }
+.event-title { font-size: var(--text-body1); line-height: var(--lh-compact-heading); font-weight: 600; color: var(--gray-700); margin: 0; }
+.event-meta { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); margin: 2px 0 0; }
 
 .empty-state {
   grid-column: 1 / -1;
   border: 1px dashed var(--gray-300);
   border-radius: var(--radius-lg);
-  padding: 64px 24px;
+  padding: var(--space-9) var(--space-5);
   text-align: center;
   color: var(--gray-400);
 }
-.empty-state svg { width: 32px; height: 32px; margin: 0 auto 12px; color: var(--gray-300); }
-.empty-state p { margin: 0; font-size: 0.84375rem; }
-.empty-state strong { display: block; color: var(--gray-700); font-size: 0.9375rem; margin-bottom: 4px; }
+.empty-state svg { width: 2rem; height: 2rem; margin: 0 auto var(--space-3); color: var(--gray-300); }
+.empty-state p { margin: 0; font-size: var(--text-body1); line-height: var(--lh-compact-text); }
+.empty-state strong { display: block; color: var(--gray-700); font-size: var(--text-h3); line-height: var(--lh-reading-text); margin-bottom: var(--space-1); }
 
 /* ---------- HoD / Dean project hub overview ---------- */
 .hub-overview {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
 }
 .hub-stat {
   background: var(--page-bg);
   border: 2px solid var(--gray-200);
-  border-radius: 12px;
-  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-4);
 }
 .hub-stat-label {
   margin: 0;
-  font-size: 0.71875rem;
-  font-weight: 600;
+  font-size: var(--text-body2);
+  font-weight: 400;
+  line-height: var(--lh-supporting-text);
   color: var(--gray-400);
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 .hub-stat-value {
-  margin: 8px 0 0;
-  font-size: 1.375rem;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-h2);
   font-weight: 700;
   color: var(--gray-700);
   letter-spacing: -0.3px;
-  line-height: 1.15;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  line-height: var(--lh-h1);
 }
 .hub-stat-sub {
-  margin: 6px 0 0;
-  font-size: 0.75rem;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-text);
   color: var(--gray-400);
-  line-height: 1.35;
 }
 .hub-overview[hidden],
 .hub-filters[hidden] {
@@ -1093,7 +1220,7 @@ body.landing-shell {
 .hub-filters {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 .hub-filter {
@@ -1101,10 +1228,11 @@ body.landing-shell {
   background: #fff;
   color: var(--gray-600);
   font: inherit;
-  font-size: 0.78125rem;
+  line-height: var(--lh-compact-heading);
+  font-size: var(--text-body1);
   font-weight: 600;
-  padding: 6px 12px;
-  border-radius: 999px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
   cursor: pointer;
 }
 .hub-filter:hover { border-color: var(--teal-500); color: var(--teal-600); }
@@ -1113,13 +1241,22 @@ body.landing-shell {
   border-color: var(--teal-500);
   color: #fff;
 }
+/* With "Indian Institute of Technology Bombay" under MY IITB (2026-11-24) the brand is wider, so below ~1180 px the
+   centred tabs would cover it: the brand takes its own place on the line and the tabs follow. */
+@media (max-width: 1250px) {
+  /* Same spot as on Drona pages: the empty back-arrow space on the left, centred on the header line. */
+  .brand { position: static; margin-left: calc(2.25rem + var(--space-4)); margin-top: calc(-1 * var(--topbar-pad-y)); align-self: flex-start; }
+  .topbar { flex-wrap: wrap; gap: var(--space-4); justify-content: flex-start; }
+  .tabs { flex-wrap: wrap; }
+  .topbar-actions { position: static; margin-left: auto; margin-top: calc(-1 * var(--topbar-pad-y)); align-self: flex-start; }
+}
 @media (max-width: 980px) {
   .hub-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .page-header { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
   .page-header .search { width: 100%; }
   .tabs { flex-wrap: wrap; justify-content: center; top: 0; }
   .brand { position: static; }
-  .topbar { flex-wrap: wrap; gap: 16px; justify-content: flex-start; }
+  .topbar { flex-wrap: wrap; gap: var(--space-4); justify-content: flex-start; }
   .topbar-actions { position: static; margin-left: auto; }
 }
 
@@ -1128,3 +1265,70 @@ body.landing-shell {
 .side-drawer.open { }
 .side-drawer-backdrop { }
 */
+
+/* Faculty tab (2026-11-10): reminder rows get a quiet button so action rows (filled) stand out;
+   card titles link into their hub — the one default way in. */
+.btn-pill.is-quiet { background: transparent; color: var(--teal-600); box-shadow: inset 0 0 0 1px var(--teal-200); }
+.btn-pill.is-quiet:hover { background: var(--teal-50); }
+/* Blocker rows (e.g. MOU not signed holding up a project) — yellow button, no icon (2026-11-10). */
+.btn-pill.is-warn,
+.btn-accept.is-warn { background: var(--warning-bg); border-color: var(--warning-bg); color: var(--gray-700); box-shadow: inset 0 0 0 1px #f3d58a; }
+.btn-pill.is-warn:hover,
+.btn-accept.is-warn:hover { background: var(--warning-bg); filter: brightness(0.97); }
+/* Projects and MOUs applet header (Phase 2, 2026-11-11 — "header B"): icon · title · Open › on one centred
+   line; active counts tight underneath, starting under the title (past the 1.625rem icon + gap). */
+.applet-head { flex-direction: column; align-items: stretch; gap: 0; }
+.applet-head-line { display: flex; align-items: center; gap: var(--space-2); }
+.applet-open-link { margin-left: auto; font-size: var(--text-body1); line-height: var(--lh-compact-heading); font-weight: 600; color: var(--teal-600); text-decoration: none; white-space: nowrap; }
+.applet-open-link:hover { text-decoration: underline; }
+.applet-head-meta { margin: 0; padding-left: calc(1.625rem + var(--space-2)); font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-500); }
+.applet-empty { margin: 0; padding: var(--space-4) 0; text-align: center; font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-500); }
+/* "Placeholder" marker on made-up values (seed grant details, until real data exists). */
+.ph-tag { display: inline-block; vertical-align: middle; margin-left: var(--space-1); padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--warning-bg); color: var(--gray-700); font-size: var(--text-body3); font-weight: 700; }
+.card-title-link { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: var(--space-1); }
+.card-title-link:hover { color: var(--teal-600); }
+.card-title-chev { color: var(--gray-400); font-weight: 400; }
+.card-title-link:hover .card-title-chev { color: var(--teal-600); }
+
+/* Project tutorial placeholder page (Phase 2, 2026-11-11). */
+.project-tutorial p { margin: 0; font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-500); }
+.project-tutorial .tutorial-note { margin-bottom: 0; } /* the next .card-section brings its own top gap */
+.project-tutorial .tutorial-note .ph-tag { margin-left: 0; margin-right: var(--space-1); }
+
+/* Apps with no pages yet (Ethics, Internships — UI rule 6): the applet header greyed, "Coming soon" in place of Open. */
+.applet-soon .card-title, .applet-soon .card-icon { color: var(--gray-300); }
+.applet-soon .applet-open-link.is-soon { color: var(--gray-300); font-weight: 400; cursor: default; }
+.applet-soon .applet-open-link.is-soon:hover { text-decoration: none; }
+
+/* ---------- Type scale: per-element choices (user, 25 Nov 2026) ----------
+   Set on the Typography trial pages; they win over the general rules above. Styles: main.css --role-* (UI-3). */
+.app-sidebar .nav-item { font: var(--role-compact-heading); } /* Compact heading */
+.main-heading h1 { font: var(--role-page-title); } /* Page title */
+.record-head-title, .detail-card .record-head-title { font: var(--role-section-title); } /* Section title (beats .detail-card h2) */
+.mou-block-title, .detail-card .mou-block-title { font: var(--role-subsection-title); } /* Subsection title — People (beats .detail-card h2) */
+.tab { font: var(--role-compact-heading); } /* Compact heading — Today */
+.card-title { font: var(--role-card-heading); } /* Card heading — Calendar */
+.list-title { font: var(--role-compact-text); } /* Compact text — Accessible Wayfinding for Metro Stations */
+.list-sub { font: var(--role-supporting-text); } /* Supporting text — 9 Dec 2026 · ₹45,000 left */
+.list-date { font: var(--role-supporting-text); } /* Supporting text — Open for 3 days */
+.record-head-person { font: var(--role-field-label); } /* Field label — PI · Anirudha Joshi · Industrial Design */
+.record-head-ref { font: var(--role-compact-value); } /* Compact value — DRP/045/2026 · Sponsored */
+.d-label { font: var(--role-compact-heading); } /* Compact heading — Project scope */
+.d-value { font: var(--role-reading-text); } /* Reading text — Deploying a distributed sensor network */
+.budget-row.view-budget-row { font: var(--role-compact-text); } /* Compact text — Equipment ₹2,00,000 */
+.oh-basis { font: var(--role-supporting-text); } /* Supporting text — Overheads are added on all four heads */
+.budget-cprn-note { font: var(--role-supporting-text); } /* Supporting text — GST not applicable — Government client. */
+.disc-who { font: var(--role-supporting-text); } /* Supporting text — Venkatesh Rajamanickam */
+.disc-meta { font: var(--role-supporting-text); } /* Supporting text — (Head) */
+.disc-text { font: var(--role-supporting-text); } /* Supporting text — Venkatesh Rajamanickam (Head) Approved */
+textarea.field-textarea.disc-input { font: var(--role-interface-body); } /* Interface body — Comment box */
+.b-label { font: var(--role-reading-text); } /* Reading text — IRCC */
+.mou-person-name { font: var(--role-reading-text); } /* Reading text — Anirudha Joshi */
+.mou-person-ref { font: var(--role-supporting-text); } /* Supporting text — PI · Industrial Design Centre */
+.mou-person-meta { font: var(--role-supporting-text); } /* Supporting text — A4J7O2@iitb.ac.in */
+.status-badge { font: var(--role-compact-text); } /* Compact text — Ends in 1 month · Low on funds · Active */
+.btn-pill, .btn-primary, .btn-secondary, .disc-btn { font: var(--role-compact-text); } /* Compact text — Check · Reply · Hire new staff · Comment */
+.avatar { font: var(--role-reading-text); } /* Reading text — A */
+.budget-row .d-value { font: var(--role-compact-value); } /* Compact value — ₹2,00,000 (budget amounts) */
+.mou-person-meta.mono { font: var(--role-compact-value); } /* Compact value — 0431 · +91 97313 X0431 */
+.page-header h1 { font: var(--role-display-title); } /* Display title — Welcome Anirudha! */

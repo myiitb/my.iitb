@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPR — MyIITB V3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/main.css?v=20261125opsz">
+<link rel="stylesheet" href="../css/components.css?v=20261125type">
+<link rel="stylesheet" href="../css/dashboard.css?v=20261125type">
+</head>
+<body>
+<script src="../js/iconSprite.js?v=20261118c1"></script>
+<header class="app-header">
+  <div class="header-left">
+    <button class="back-btn" type="button" data-back-home aria-label="Back to role landing">
+      <svg class="icon" aria-hidden="true"><use href="#icon-back"></use></svg>
+    </button>
+    <img class="header-crest" src="../assets/logos/iit-bombay-logo.svg" alt="IIT Bombay">
+    <div class="portal-title">
+      <strong>DRONA</strong>
+      <span>Indian Institute of Technology Bombay</span>
+    </div>
+  </div>
+  <div class="header-right"><button class="icon-btn" type="button" data-settings aria-label="Settings" title="Settings"><svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg></button><div class="avatar">A</div></div>
+</header>
+
+<div class="app-shell">
+  <nav class="app-sidebar" aria-label="Directory views">
+    <div class="nav-list">
+      <a class="nav-item" data-view="projects" href="drona.html?view=projects"><svg class="icon" aria-hidden="true"><use href="#icon-briefcase"></use></svg>Projects</a>
+      <a class="nav-item" data-view="mous" href="drona.html?view=mous"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>MOUs</a>
+      <a class="nav-item" data-view="team" href="drona.html?view=team"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Human resources</a>
+      <a class="nav-item active" data-view="ipr" href="ipr.html"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>IPR</a>
+      <span class="nav-item is-disabled" data-view="ethics" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>Ethics</span>
+      <span class="nav-item is-disabled" data-view="internships" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Internships</span>
+    </div>
+  </nav>
+
+  <main class="app-main">
+    <!-- IPR -->
+    <section class="hub-panel" id="panel-ipr" data-panel="ipr">
+      <div class="main-heading">
+        <h1 id="iprHeading">IPR</h1>
+        <span id="iprSub">Shared <code>ipr[]</code></span>
+      </div>
+      <div class="hub-overview" id="iprOverview" hidden></div>
+      <!-- List toolbar (2026-11-12, user): search, Sort, Filter on the left (fixed width) ·
+           page extras · New on the far right, always. Same three parts on every list page so nothing moves between them. -->
+      <div class="toolbar list-toolbar">
+        <div class="toolbar-find">
+          <div class="table-search">
+            <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+            <input id="searchIpr" type="text" placeholder="Search IPR">
+          </div>
+          <button class="btn-outline toolbar-soon" type="button" disabled title="Coming soon">
+            Sort
+          </button>
+          <button class="btn-outline toolbar-soon" type="button" disabled title="Coming soon">
+            Filter
+          </button>
+        </div>
+        <div class="toolbar-create">
+          <a class="btn-primary role-create" href="mou.html#edit-ipr" hidden>
+
+            New IPR
+          </a>
+        </div>
+      </div>
+      <div class="table-card">
+        <table class="data-table" data-sortable>
+          <thead><tr><th class="col-primary" data-blk="2">Filing</th><th data-blk="1">Type</th><th data-blk="2">Applicant</th><th class="center col-status" data-blk="1">Status</th></tr></thead>
+          <tbody id="iprTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p id="bootError" class="stub-notice" style="display:none;margin-top:var(--space-4);"></p>
+  </main>
+</div>
+
+<script src="../js/uiComponents.js?v=20261124a10"></script>
+<script src="../js/stateManager.js?v=20261127ph"></script>
+<script src="../js/seedData.js?v=20261127ph"></script>
+<script src="../js/mockData.js?v=20261123aband"></script>
+<script src="../js/sessionChrome.js?v=20261124nav"></script>
+<script src="../js/storeObserver.js"></script>
+<script src="../js/dashboardRenderer.js?v=20261124e2d"></script>
+<script src="../js/tableSort.js?v=20261119cf"></script>
+<script>
+let cache = { ipr: [] };
+
+function syncCache(state) {
+  if (!state) return;
+  cache.ipr = state.ipr || [];
+}
+
+function paint() {
+  const session = MyIITB.State.getSession() || {};
+  const desk = session.role === 'ipr' || session.role === 'legal';
+  const overview = document.getElementById('iprOverview');
+  if (overview) {
+    overview.hidden = !desk;
+    if (desk) {
+      MyIITB.Dashboard.renderDeskOverview(
+        overview,
+        MyIITB.Dashboard.deskPipelineStats('ipr', cache.ipr, session.role),
+        MyIITB.Dashboard.deskOverviewLabels(session.role)
+      );
+    }
+  }
+  const heading = document.getElementById('iprHeading');
+  const sub = document.getElementById('iprSub');
+  if (session.role === 'legal') {
+    if (heading) heading.textContent = 'IPR filings — Lawyers';
+    if (sub) sub.textContent = 'Legal desk · waiting on you, across IPR filings and MOUs';
+  } else if (desk) {
+    if (heading) heading.textContent = 'IPR filings';
+    if (sub) sub.textContent = 'Institute desk · granted · waiting on you · in pipeline';
+  } else if (session.role === 'dean') {
+    if (heading) heading.textContent = 'IPR';
+    if (sub) sub.textContent = 'Institute-wide · pending Dean approval, in review, and granted';
+  } else {
+    if (heading) heading.textContent = 'IPR';
+    if (sub) sub.textContent = 'Shared ipr[] · not tied to agency funding — academic or self-created filings';
+  }
+  const q = (document.getElementById('searchIpr').value || '').trim().toLowerCase();
+  const rows = q
+    ? cache.ipr.filter((i) =>
+        [i.title, i.idfCode, i.filingCode, i.applicant, i.pi, i.type, i.status, i.statusLabel]
+          .join(' ').toLowerCase().includes(q))
+    : cache.ipr;
+  MyIITB.Dashboard.renderIprTable(document.getElementById('iprTbody'), MyIITB.Dashboard.draftRows('iprDrafts', 'edit-ipr').concat(rows)); // owner's drafts first (rule 5)
+}
+
+MyIITB.MockData.boot().then((state) => {
+  MyIITB.Chrome.applyHeader();
+  MyIITB.Chrome.bindHubNav('ipr-only');
+  const session = MyIITB.State.getSession();
+  const canCreate = session && (session.role === 'pi' || session.role === 'copi');
+  document.querySelectorAll('.role-create').forEach((el) => { el.hidden = !canCreate; });
+  syncCache(state);
+  paint();
+  document.getElementById('searchIpr').addEventListener('input', paint);
+  MyIITB.StoreObserver.subscribe((next) => {
+    syncCache(next);
+    paint();
+  });
+}).catch((err) => {
+  const el = document.getElementById('bootError');
+  el.style.display = 'block';
+  el.textContent = 'Seed failed to load. Serve Prototype V3 over HTTP. ' + err.message;
+});
+</script>
+</body>
+</html>

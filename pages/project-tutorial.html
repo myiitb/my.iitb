@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a project gets approved — MyIITB V3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/main.css?v=20261125opsz">
+<link rel="stylesheet" href="../css/components.css?v=20261125type">
+<link rel="stylesheet" href="../css/dashboard.css?v=20261125type">
+</head>
+<body>
+<!-- Placeholder tutorial (Phase 2, 2026-11-11): linked from the Projects and MOUs applet's
+     "How a project gets approved" row when nothing is running. Real content to come. -->
+<script src="../js/iconSprite.js?v=20261118c1"></script>
+<header class="app-header">
+  <div class="header-left">
+    <button class="back-btn" type="button" data-back-home aria-label="Back to role landing">
+      <svg class="icon" aria-hidden="true"><use href="#icon-back"></use></svg>
+    </button>
+    <img class="header-crest" src="../assets/logos/iit-bombay-logo.svg" alt="IIT Bombay">
+    <div class="portal-title">
+      <strong>DRONA</strong>
+      <span>Indian Institute of Technology Bombay</span>
+    </div>
+  </div>
+  <div class="header-right"><button class="icon-btn" type="button" data-settings aria-label="Settings" title="Settings"><svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg></button><div class="avatar">A</div></div>
+</header>
+
+<div class="app-shell">
+  <nav class="app-sidebar" aria-label="Directory views">
+    <div class="nav-list">
+      <a class="nav-item active" data-view="projects" href="drona.html?view=projects"><svg class="icon" aria-hidden="true"><use href="#icon-briefcase"></use></svg>Projects</a>
+      <a class="nav-item" data-view="mous" href="drona.html?view=mous"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>MOUs</a>
+      <a class="nav-item" data-view="team" href="drona.html?view=team"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Human resources</a>
+      <a class="nav-item" data-view="ipr" href="ipr.html"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>IPR</a>
+      <span class="nav-item is-disabled" data-view="ethics" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>Ethics</span>
+      <span class="nav-item is-disabled" data-view="internships" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Internships</span>
+    </div>
+  </nav>
+
+  <main class="app-main">
+    <div class="page-wrap">
+      <div class="main-heading">
+        <h1>How a project gets approved</h1>
+      </div>
+      <section class="detail-card project-tutorial">
+        <p class="tutorial-note"><span class="ph-tag">Placeholder</span> Short version until the real tutorial is written.</p>
+        <div class="card-section">
+          <h3>1 · Fill in the project form</h3>
+          <p>Type, client, team, duration and budget. The form saves a draft as you go, and only you can see a draft until you submit it.</p>
+        </div>
+        <div class="card-section">
+          <h3>2 · Your Head approves it</h3>
+          <p>The Head of your department accepts it, asks a question, or rejects it. A project with no decision is auto-approved in 3 days.</p>
+        </div>
+        <div class="card-section">
+          <h3>3 · The Dean (R&amp;D) sanctions it</h3>
+          <p>If the project needs an MOU, the Dean approves it only after the MOU is signed.</p>
+        </div>
+        <div class="card-section">
+          <h3>4 · Claim funds</h3>
+          <p>Once it is sanctioned, claiming funds makes the project active. You can then hire staff on it.</p>
+        </div>
+        <div class="card-section">
+          <a class="btn-primary" href="projects.html#edit">Start a new project</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="../js/uiComponents.js?v=20261124a10"></script>
+<script src="../js/stateManager.js?v=20261127ph"></script>
+<script src="../js/seedData.js?v=20261127ph"></script>
+<script src="../js/mockData.js?v=20261123aband"></script>
+<script src="../js/sessionChrome.js?v=20261124nav"></script>
+<script>
+  MyIITB.Chrome.applyHeader();
+  MyIITB.Chrome.bindHubNav('projects');
+</script>
+</body>
+</html>

@@ -1,15 +1,19 @@
-# MyIITB
+# MyIITB — UX demo
 
-Landing page shell for IIT Bombay's MyIITB intranet redesign.
+Clickable prototype of IIT Bombay's MyIITB intranet redesign and **DRONA**, its research-administration app
+(projects, MOUs, IPR, staff hiring).
 
-Static HTML/CSS. No backend, no roles yet. The tabs (Today, Campus, Employee, Faculty) hold empty applet slots.
+**Live:** https://myiitb.github.io/my.iitb/
+
+Static HTML, CSS and JavaScript. There is no backend: the data is sample data, kept in each visitor's own browser
+(`localStorage`). Pick a role on the sign-in page; open several roles in separate tabs to walk a scenario between them.
+
+Phone numbers and extensions are made up (extensions starting with 0 are not real IITB lines).
 
 ## Run locally
 
-Open `index.html` directly, or serve the folder:
+Serve the folder over HTTP, then open `http://127.0.0.1:8765/`:
 
 ```
-python -m http.server 8765
+npx serve -l 8765
 ```
-
-Styles come from the internal Prototype V3 (`css/main.css`, `components.css`, `dashboard.css`).
