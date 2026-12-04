@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>MyIITB — presenter view</title>
+<!-- Presenter view (prototype-only tool, UI-2; 2026-12-04, user). Draws the prototype in a frame exactly 1536 px
+     wide — the page width of a 1920×1080 laptop at 125% — and scales the whole picture to fill whatever screen it is
+     on, the way a slide is fitted. Mirrored projectors, Windows scale and browser zoom then change only how big the
+     picture is, never the layout. Inside the frame the page sees a normal 1536-wide window, so breakpoints, 100dvh
+     and measurements behave exactly as on the laptop.
+     Use: present/  (starts at the role launcher) · present/?open=home/dean/  · ?w=1280 draws everything bigger.
+     Links and role buttons that open a new tab open it in presenter view too. Guideline: md files/presenting.md. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; }
+  #stage { position: absolute; top: 0; left: 0; border: 0; display: block; transform-origin: 0 0; background: #fff; }
+</style>
+</head>
+<body>
+<iframe id="stage" title="MyIITB prototype"></iframe>
+<script>
+(function () {
+  'use strict';
+  var params = new URLSearchParams(location.search);
+  var askedW = parseInt(params.get('w'), 10);
+  var W = askedW >= 800 && askedW <= 2560 ? askedW : 1536;   // the laptop's page width
+  var root = new URL('../', location.href);                    // the prototype's root folder
+  var stage = document.getElementById('stage');
+
+  // A same-origin page inside the prototype → its path from the root ('home/dean/?x=1'); anything else → null.
+  function rootRelative(url) {
+    var u;
+    try { u = new URL(url, stage.contentWindow ? stage.contentWindow.location.href : root.href); } catch (e) { return null; }
+    if (u.origin !== location.origin || u.pathname.indexOf(root.pathname) !== 0) return null;
+    var rel = u.pathname.slice(root.pathname.length);
+    if (rel.indexOf('present/') === 0) return null;
+    return rel + u.search + u.hash;
+  }
+
+  function presenterUrl(rel) {
+    var p = new URL(location.pathname, location.origin);
+    if (rel) p.searchParams.set('open', rel);
+    if (W !== 1536) p.searchParams.set('w', String(W));
+    return p.href;
+  }
+
+  function fit() {
+    var z = window.innerWidth / W;
+    stage.style.width = W + 'px';
+    stage.style.height = (window.innerHeight / z) + 'px';
+    stage.style.transform = 'scale(' + z + ')';
+  }
+
+  // Keep the address bar (so F5 and copied links return to the same page) and the tab title in step with the frame.
+  var lastRel = null;
+  function sync() {
+    var w = stage.contentWindow;
+    var rel;
+    try { rel = rootRelative(w.location.href); } catch (e) { return; }
+    if (rel !== null && rel !== lastRel) {
+      lastRel = rel;
+      history.replaceState(null, '', presenterUrl(rel));
+    }
+    try { if (w.document.title && document.title !== w.document.title) document.title = w.document.title; } catch (e) { /* not loaded */ }
+  }
+
+  // New tabs opened from inside the frame (role switcher, "All roles", document links) open in presenter view too.
+  function keepNewTabsFitted() {
+    var w = stage.contentWindow;
+    var nativeOpen;
+    try { nativeOpen = w.open.bind(w); } catch (e) { return; }
+    w.open = function (url, target, features) {
+      var rel = url ? rootRelative(url) : null;
+      if (rel !== null && (!target || target === '_blank')) return window.open(presenterUrl(rel), '_blank', features);
+      return nativeOpen(url, target, features);
+    };
+    w.document.addEventListener('click', function (e) {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      var a = e.target && e.target.closest ? e.target.closest('a[target="_blank"][href]') : null;
+      if (!a) return;
+      var rel = rootRelative(a.href);
+      if (rel === null) return;
+      e.preventDefault();
+      window.open(presenterUrl(rel), '_blank', 'noopener');
+    }, true);
+  }
+
+  stage.addEventListener('load', function () {
+    keepNewTabsFitted();
+    sync();
+    try { stage.contentWindow.focus(); } catch (e) { /* ignore */ }
+  });
+
+  window.addEventListener('resize', fit);
+  setInterval(sync, 700);   // pages that change their own URL without reloading
+  fit();
+
+  var start = rootRelative(new URL(params.get('open') || '', root).href);
+  stage.src = new URL(start || '', root).href;
+})();
+</script>
+</body>
+</html>
