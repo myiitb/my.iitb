@@ -39,11 +39,41 @@
 
   /** Ethics / biosafety clearance status (2026-11-24, user — Drona stories 1.8 / 14.2). null when the PI declared
    *  the project involves none of it. Older A / B records without a status read as "not yet". */
+  /* One line per ticked option (PRJ-13, 2026-12-10): committee · status · document; the acknowledgement line. */
+  function ethicsLinesHtml(p) {
+    const State = MyIITB.State;
+    const UI = MyIITB.UI;
+    const opts = State.ethicsOptions || [];
+    const st = State.ethicsStatusLabel || {};
+    const list = Array.isArray(p.ethicsClearances) ? p.ethicsClearances : [];
+    const rows = list.map((c) => {
+      const o = opts.find((x) => x.key === c.key) || { name: c.key, board: c.key.toUpperCase() };
+      return '<p class="d-value">' + UI.escapeHtml(o.board + ' — ' + o.boardName + ' · ' + (st[c.status] || c.status)) +
+        (c.status === 'received' && c.doc ? ' · ' + UI.docLinkHtml(c.doc, 'ethics.' + c.key) : '') + '</p>';
+    });
+    if (p.ethicsSafety) rows.push('<p class="d-value">Chemicals or radiation: ' + (p.ethicsSafetyAck ? 'will follow the institute\'s safety guidelines' : 'no acknowledgement') + '</p>');
+    if (p.ethicsDeclared && list.some((c) => c.status !== 'received')) rows.push('<p class="d-value">I declare that I will get these approvals and upload them before the project starts.</p>');
+    return rows.join('');
+  }
+  /* Short summary for the Head / Dean info line (PRJ-13): "IRB received · IBSC in process". */
+  function ethicsSummary(p) {
+    const opts = MyIITB.State.ethicsOptions || [];
+    const st = MyIITB.State.ethicsStatusLabel || {};
+    return (Array.isArray(p.ethicsClearances) ? p.ethicsClearances : []).map((c) => {
+      const o = opts.find((x) => x.key === c.key) || { board: c.key.toUpperCase() };
+      return o.board + ' ' + String(st[c.status] || c.status).toLowerCase();
+    }).join(' · ');
+  }
+
   function ethicsClearanceInfo(p) {
     const needed = p.ethicsProposalType ||
       (p.ethics && !/^(not required|not answered|no|—|-)$/i.test(String(p.ethics).trim()) && /human|biolog|chemical|radiation|solvent|drug/i.test(p.ethics));
     if (!needed) return null;
     const st = p.ethicsClearance || 'none';
+    if (Array.isArray(p.ethicsClearances) && p.ethicsClearances.length) {
+      return { status: st, text: 'Ethics / biosafety clearance: ' + ethicsSummary(p) + '.', doc: '' };
+    }
+    if (p.ethicsSafety && !(p.ethicsClearances || []).length) return null; // acknowledgement only — nothing to clear
     const text = st === 'received' ? 'Project has ethics / biosafety clearance.'
       : st === 'review' ? 'The ethics / biosafety committee is reviewing the project.'
       : 'Project does not have ethics / biosafety clearance yet.';
@@ -87,6 +117,23 @@
     return `<div class="detail-field view-field-full"><p class="d-label">${UI.escapeHtml(label)}</p><p class="d-value${empty ? ' is-empty' : ''}">${UI.escapeHtml(text)}</p></div>`;
   }
 
+  /* Linked MOU's contact on View / Approve (PRJ-10, 2026-12-10, user): only for an existing MOU the PI linked;
+   * read live from the MOU, never copied into the project. */
+  function linkedMouContactHtml(project) {
+    const State = MyIITB.State;
+    const UI = MyIITB.UI;
+    const mou = project && project.linkedMouId ? State.findById('mous', project.linkedMouId) : null;
+    if (!mou || !State.mouContactsOf) return '';
+    const from = UI.escapeHtml(mou.code || mou.id);
+    const rows = State.mouContactsOf(mou);
+    if (!rows.length) return '<div class="view-field-full mou-link-contact-wrap"><p class="hint">No contact on the MOU yet · from ' + from + '</p></div>';
+    return '<div class="view-field-full mou-link-contact-wrap">' + rows.map((c, i) => `<div class="contact-box view-contact-box mou-link-contact">
+        <p class="contact-box-title">MOU contact${rows.length > 1 ? ' ' + (i + 1) : ''} <span class="hint">· from ${from}</span></p>
+        <div class="view-qa-row">${field('Name', c.name || '—')}${field('Designation', c.designation || '—')}</div>
+        <div class="view-qa-row">${field('Email', c.email || '—')}${field('Phone', c.phone || '—')}</div>
+      </div>`).join('') + '</div>';
+  }
+
   function clientDetailsViewHtml(project, opts) {
     const isSeedLike = opts.isSeedLike;
     const isGovt = opts.isGovt;
@@ -98,33 +145,30 @@
         ${fieldFull('Client type', project.clientType || 'Internal')}
       </div>`;
     }
+    // Contacts (PRJ-7, 2026-12-08, user): every contact person in its own sub-box; older records hold one contact.
+    const contactsOf = (list, legacy) => {
+      const rows = Array.isArray(list) && list.length ? list : [legacy];
+      return rows.map((c, i) => `<div class="contact-box view-contact-box">
+        <p class="contact-box-title">Contact person${rows.length > 1 ? ' ' + (i + 1) : ''}</p>
+        <div class="view-qa-row">${field('Name', c.name || '—')}${field('Designation', c.designation || '—')}</div>
+        <div class="view-qa-row">${field('Phone', c.phone || '—')}${field('Email', c.email || '—')}</div>
+      </div>`).join('');
+    };
     const others = (Array.isArray(project.clients) ? project.clients : []).filter((c) => c && c.name);
     const othersHtml = others.map((c) => `
       <p class="d-label view-subhead">Additional client</p>
       ${fieldFull('Client name', c.name)}
       ${fieldFull('Client type', c.kind || '—')}
       ${/government/i.test(c.kind || '') ? '' : `<div class="view-qa-row">${field('Client GSTIN', c.gstin || '—')}${field('Client TAN No', c.tan || '—')}</div>`}
-      <div class="view-qa-row">
-        ${field('Contact person Name', c.contactName || '—')}
-        ${field('Contact person Designation', c.contactDesignation || '—')}
-      </div>
-      <div class="view-qa-row">
-        ${field('Contact No', c.contactPhone || '—')}
-        ${field('Email Id', c.contactEmail || '—')}
-      </div>`).join('');
+      ${c.email ? fieldFull('Client email', c.email) : ''}
+      ${contactsOf(c.contacts, { name: c.contactName, designation: c.contactDesignation, phone: c.contactPhone, email: c.contactEmail })}`).join('');
     return `<div class="view-qa-stack client-details-view project-qa">
       ${fieldFull('Client name', project.clientName)}
       ${fieldFull('Client type', project.clientType || project.clientOrg || '—')}
       ${isGovt ? '' : fieldFull('Client GSTIN', project.clientGstin || '—')}
       ${isGovt ? '' : fieldFull('Client TAN No', project.clientTan || '—')}
-      <div class="view-qa-row">
-        ${field('Contact person Name', contactName)}
-        ${field('Contact person Designation', contactDesig)}
-      </div>
-      <div class="view-qa-row">
-        ${field('Contact No', project.contactPhone || '—')}
-        ${field('Email Id', project.contactEmail || '—')}
-      </div>
+      ${project.clientEmail ? fieldFull('Client email', project.clientEmail) : ''}
+      ${contactsOf(project.contacts, { name: contactName === '—' ? '' : contactName, designation: contactDesig === '—' ? '' : contactDesig, phone: project.contactPhone, email: project.contactEmail })}
       ${othersHtml}
     </div>`;
   }
@@ -139,6 +183,7 @@
 
   function projectFinancialViewHtml(project, session) {
     const UI = MyIITB.UI;
+    viewCurrency = project.currency || 'INR';
     const isGovt = /government/i.test(project.clientType || '');
     const lines = (project.budgetLines || []).filter((l) => {
       if (isGovt && /gst/i.test(l.label || '')) return false;
@@ -158,7 +203,7 @@
       if (!oh) return '';
       // Department share = that department's DDF (2026-11-19, user).
       return breakdownBox(provisionalOhShares(project, oh).map((r) =>
-        shareRow((r.label === 'IRCC' || /^[DR]DF/.test(r.label) ? r.label : 'DDF · ' + r.label), r.amount)).join(''));
+        shareRow((r.label === 'IRCC' || /^[DR]DF/.test(r.label) ? r.label : 'DDF · ' + r.label) + (r.parent && r.parentPct != null ? ' · ' + r.parentPct + '% of DDF' : ''), r.amount)).join(''));
     };
     const ohBasis = sponsored ? 'Overheads are added on all four heads. 70% goes to IRCC; the other 30% is split between the PIs and their departments by RDF share.'
       : consult ? 'Overheads are added on staff and operational expenses. With 30% of the fees, they go to IRCC, the departments and the institute.' : '';
@@ -216,10 +261,12 @@
       // Consultancy (2026-11-19, user): the row is what the client pays — overheads fixed at 20%, with what they
       // are charged on as meta. The breakdown (DDF · IRCC · Institute) also carries the 30% institute share on fees.
       if (consult && /^overhead/i.test(l.label || '')) {
-        const c = MyIITB.State.consultancyShares(budgetLineAmount(project, /^fees( \(subtotal\))?$/i), parseInrAmount(l.amount), project.ddfDepts || project.ddfDept || project.dept);
+        // DDF by RDF share with the parent department first, when the project saved its shares (PRJ-20, 10 Dec).
+        const c = MyIITB.State.consultancyShares(budgetLineAmount(project, /^fees( \(subtotal\))?$/i), parseInrAmount(l.amount), project.ddfDepts || project.ddfDept || project.dept,
+          Array.isArray(project.rdfShares) && project.rdfShares.length ? { people: project.rdfShares, piDept: project.piDept || '', parentPct: project.ddfParentPct } : null);
         const onNote = `<span class="budget-cprn-note">20% of project staff and operational expenses</span>`;
         const box = breakdownBox('<p class="oh-shares-title">Includes the institute’s 30% share of the fees</p>' +
-          c.summary.map((r) => shareRow(r.label, r.amount, r.title)).join(''));
+          c.summary.map((r) => shareRow(r.label + (r.parent && r.parentPct != null ? ' · ' + r.parentPct + '% of DDF' : ''), r.amount, r.title)).join(''));
         return `${divider}<div class="budget-row view-budget-row"><span class="b-label">Overheads 20% ${onNote}${note ? ' ' + note : ''}</span><span class="d-value">${UI.escapeHtml(l.amount || '—')}</span></div>${box}`;
       }
       const shares = sponsored && /^overhead/i.test(l.label || '') ? ohShareRows(parseInrAmount(l.amount)) : '';
@@ -233,10 +280,18 @@
     const shares = approver && !sponsored && !consult
       ? fundSharesHtml(project, session.role).replace(/<h3>([\s\S]*?)<\/h3>/, '<p class="oh-shares-title">$1</p>')
       : '';
+    // Currency (PRJ-46, 2026-12-08, user): no Currency line in View — the symbol on the amounts says it.
     return `<div class="budget-rows view-budget-parity view-qa project-qa">
-      ${rows || '<p class="list-sub" style="margin:0;">No budget lines</p>'}
+      ${rows ||'<p class="list-sub" style="margin:0;">No budget lines</p>'}
       ${shares ? '<div class="view-shares-inline">' + shares + '</div>' : ''}
-    </div>`;
+    </div>${projectDocsHtml(project)}`;
+  }
+  /* Additional documents (PRJ-14, 2026-12-09, user): one line at the end of the Budget card, as on the form; none = nothing. */
+  function projectDocsHtml(project) {
+    const UI = MyIITB.UI;
+    const docs = (project.supportingDocs || []).filter(Boolean);
+    return docs.length ? '<p class="cell-meta project-docs">Additional documents · ' +
+      docs.map((d, i) => UI.docLinkHtml(d, 'project.' + (project.id || project.code) + '.doc' + (i + 1))).join(', ') + '</p>' : '';
   }
 
   const FACILITY_REVIEW = [
@@ -252,8 +307,10 @@
     return Number.isFinite(n) ? n : 0;
   }
 
+  // Currency (PRJ-46, 2026-12-07): computed amounts in View use the project's currency (set per render; none = INR).
+  let viewCurrency = 'INR';
   function formatInr(n) {
-    return '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+    return MyIITB.UI.money(n, viewCurrency);
   }
 
   function coPiRoster(project) {
@@ -305,85 +362,168 @@
     </tr>`;
   }
 
-  /** Project members (2026-11-23, user — IRCC demo "partner functions", same contact cards as the MOU People blocks):
-   *  PI · co-PIs (with their invite answer) · Head of the project's department · dealing staff + supervisor once assigned. */
+  /** People = approval strip (spec approval-strip.md, PRJ-40, 2026-12-03, user). While the project is in approval:
+   *  three tiles — Previous · Current · Next — along PI → co-PIs (accept) → Head(s) (approve) → Dean / Associate Dean
+   *  (final) → [PI starts the MOU | MOU line] → Accounts (dealing staff: invoice, funds) → PI claims funds. Once active:
+   *  thin people tiles (PI, co-PIs, Head(s), whoever approved for the Dean's office, MOU people, dealing staff). */
   function projectPeopleBlocksHtml(project, coPis, dealing) {
     const UI = MyIITB.UI;
     const State = MyIITB.State;
-    const esc = UI.escapeHtml;
-    const phone = (person) => {
-      const c = State.contactFor ? State.contactFor(person) : {};
-      return [String(c.landline || '').slice(-4), c.mobile].filter(Boolean).join(' · ');
-    };
-    // Approval chain (A4 + B1, AJ review, 2026-11-24, user): the cards follow the approval order — PI → co-PI(s) →
-    // Head → Dean R&D — and the person it is waiting with has a yellow outline; anyone who has already approved /
-    // accepted gets a green ✓. After the Dean approves: no MOU under way → back with the PI (they start the MOU);
-    // an MOU under way → its people show as a row below and the highlight follows the MOU. Dealing staff + supervisor
-    // come as their own row once assigned (no "Not assigned yet" card before that). Dean only — no Associate Dean card.
+    const session = (State.getSession && State.getSession()) || {};
     const st = String(project.status || '');
     const c = project.clarify || {};
-    const openAsk = st === 'clarification' && Array.isArray(c.asked) ? c.asked.filter((a) => !a.answer) : null;
-    const asked = (kind, code) => !!(openAsk && openAsk.some((a) => a.kind === kind && (!code || !a.code || a.code === code)));
-    const headDone = /^(awaiting-dean|dean-accepted|claim-funds|active|closed|complete)/.test(st) || (st === 'clarification' && c.from === 'dean');
-    const deanDone = /^(dean-accepted|claim-funds|active|closed|complete)/.test(st);
+    const log = Array.isArray(project.commentLog) ? project.commentLog : [];
+    const short = (d) => (d && UI.deptShort ? UI.deptShort(d) : d || '');
+    const contact = (person) => (State.contactFor ? State.contactFor(person) : {});
+    const mail = (code) => (code ? code + '@iitb.ac.in' : '');
+    const real = (v) => { const t = String(v || '').trim(); return t && t !== '—' ? t : ''; };
     const ended = /rejected|withdrawn/.test(st);
-    // The project's MOU, when one is under way (same lookup as State.projectMouToStart).
-    let mou = null;
-    if (st === 'dean-accepted') {
-      const code = (String(project.mouStatus || '').match(/MOU\/[\w./-]+/i) || [])[0];
-      mou = (code && State.findById ? State.findById('mous', code) : null) ||
-        (State.list('mous') || []).find((m) => (m.projectCode && (m.projectCode === project.code || m.projectCode === project.id)) ||
-          (m.linkedProjects || []).indexOf(project.code) !== -1) || null;
-      if (mou && /rejected|abandon|withdrawn|dormant|closed/i.test(mou.status || '')) mou = null;
-    }
-    const mouWith = mou ? String(mou.pendingWith || 'mou') : '';
-    const piCurrent = !ended && ((st === 'clarification' && (openAsk ? asked('pi') : true)) || st === 'copi-declined' ||
-      st === 'claim-funds' || (st === 'dean-accepted' && (!mou || mouWith === 'pi')));
-    const chain = [];
-    chain.push({ ref: 'PI' + (project.dept ? ' · ' + project.dept : ''), name: project.pi, state: piCurrent ? 'current' : 'done',
-      lines: [project.piCode ? project.piCode + '@iitb.ac.in' : '', { t: phone({ name: project.pi, code: project.piCode }), mono: true }] });
-    (coPis || []).forEach((cp) => {
-      const ref = cp.status === 'invited' ? 'Co-PI · invite pending' : cp.status === 'rejected' ? 'Co-PI · declined'
-        : cp.status === 'accepted' && cp.inCoPiStage ? 'Co-PI · accepted' : 'Co-PI';
-      const cur = !ended && ((cp.status === 'invited' && st === 'awaiting-copi') || asked('copi', cp.code) || (mouWith === 'copi'));
-      chain.push({ ref: ref + (cp.dept ? ' · ' + cp.dept : ''), name: cp.name, state: cur ? 'current' : cp.status === 'accepted' ? 'done' : 'next',
-        lines: [cp.code ? cp.code + '@iitb.ac.in' : '', { t: phone({ name: cp.name, code: cp.code }), mono: true }] });
-    });
+    const active = /^(active|closed|complete)/.test(st);
+
+    // Consultancy days (PRJ-47, 10 Dec, user): "· N days" next to each person.
+    const daysTag = (d) => (/consult/i.test(project.typeLabel || '') && Number(d) > 0 ? ' · ' + Number(d) + (Number(d) === 1 ? ' day' : ' days') : '');
+    // PI
+    const pi = { role: 'PI' + (project.dept ? ' · ' + short(project.dept) : '') + daysTag(project.piDays), name: project.pi || 'PI', code: project.piCode,
+      contact: contact({ name: project.pi, code: project.piCode }), email: mail(project.piCode),
+      mine: !!(session.code && session.code === project.piCode) };
+    // Co-PIs — they accept the invite (PRJ-23)
+    const coPiPeople = (coPis || []).map((cp) => ({ role: 'Co-PI' + (cp.dept ? ' · ' + short(cp.dept) : '') + daysTag(cp.days), name: cp.name,
+      contact: contact({ name: cp.name, code: cp.code }), email: mail(cp.code), done: cp.status === 'accepted',
+      sub: cp.status === 'rejected' ? 'Declined' : '',
+      mine: !!(session.code && (session.code === cp.code || (State.loginCodeFor && State.loginCodeFor(cp.code, cp.name) === session.code))) }));
+    // Heads — the PI's department and the project's department when it differs (PRJ-3); only the IDC Head is a login.
+    const dir = (MyIITB.FACULTY_DIRECTORY || []).find((f) => f.code === project.piCode);
+    const piDept = project.piDept || (dir && dir.dept) || project.dept || '';
+    const depts = [piDept, project.dept].filter((d, i, arr) => d && !/dean r&d/i.test(d) && arr.indexOf(d) === i);
     const hod = (State.findRole && State.findRole('hod')) || {};
-    // Only the one Head login exists (IDC); other departments' Heads aren't in the cast yet — their card names the role.
-    const hodHere = hod.name && (!project.dept || !hod.dept || hod.dept === project.dept);
-    const headCur = !ended && (st === 'pending' || st === 'returned-to-hod' || asked('hod'));
-    chain.push({ ref: 'Head · ' + ((hodHere && hod.dept) || project.dept || 'Department'), name: hodHere ? hod.name : 'Head of department',
-      state: headCur ? 'current' : headDone ? 'done' : 'next',
-      lines: hodHere ? [(hod.email || (hod.code ? hod.code + '@iitb.ac.in' : '')), { t: phone({ role: 'hod', name: hod.name }), mono: true }] : [] });
-    const dean = (State.findRole && State.findRole('dean')) || {};
-    const deanCur = !ended && (st === 'awaiting-dean' || (mou && mouWith === 'dean'));
-    chain.push({ ref: 'Dean R&D · IRCC', name: dean.name || 'Dean R&D', state: deanCur ? 'current' : deanDone ? 'done' : 'next',
-      lines: [(dean.email || (dean.code ? dean.code + '@iitb.ac.in' : '')), { t: phone({ role: 'dean', name: dean.name }), mono: true }] });
-    const rows = [chain];
-    if (mou) {
-      // MOU people (2026-11-24, user): shown once the Dean has approved and an MOU is under way; the highlight follows the MOU.
-      const mem = mou.mouMember || {};
-      const lp = project;
-      const real = (v) => { const s = String(v || '').trim(); return s && s !== '—' ? s : ''; };
-      const cName = real(String(mou.contactName || '').split(',')[0]) || real(String(lp.contactPerson || '').split(',')[0]);
-      rows.push([
-        { ref: 'MOU team · ' + (mou.code || 'MOU'), name: mem.name || 'Not assigned yet', state: mouWith === 'mou' ? 'current' : 'next',
-          lines: mem.name ? [mem.email || '', { t: phone({ name: mem.name }), mono: true }] : ['Manisha Pulate assigns it'] },
-        // No contact person on file → the card names the party itself.
-        { ref: cName ? 'Client contact' + (mou.party ? ' · ' + mou.party : '') : 'Client' + (mou.partyType ? ' · ' + mou.partyType : ''),
-          name: cName || mou.party || 'Client', state: mouWith === 'client' ? 'current' : 'next',
-          lines: [real(mou.email) || real(lp.contactEmail), { t: real(mou.phone) || real(lp.contactPhone), mono: true }] }
-      ]);
-    }
-    if (dealing && dealing.name) {
+    // One Head login's approval shows every Head as approved (PRJ-3, 10 Dec, user): "2 of 2 approved".
+    const headDone = /^(awaiting-dean|dean-accepted|claim-funds|active|closed|complete)/.test(st) || (st === 'clarification' && c.from === 'dean') ||
+      log.some((x) => x.role === 'hod' && x.kind === 'approve');
+    const heads = (depts.length ? depts : ['']).map((d) => {
+      const here = hod.name && (!d || hod.dept === d);
+      return { role: 'Head' + (d ? ' · ' + short(d) : ''), name: here ? hod.name : 'Head of ' + (d || 'department'),
+        contact: here ? contact({ role: 'hod', name: hod.name }) : {}, email: here ? (hod.email || mail(hod.code)) : '',
+        done: headDone, mine: session.role === 'hod' && !!here };
+    });
+    // Dean's office — Dean R&D looks after Sponsored (and Internal / Seed Grant), the Associate Dean after Consultancy;
+    // whoever actually acted is shown once one of them does (user, 2026-12-03).
+    const owner = /consult/i.test(String(project.type || project.typeLabel || '')) ? 'adean' : 'dean';
+    const deanPost = log.slice().reverse().find((x) => x.role === 'dean' && /^(approve|accept|reject)/i.test(String(x.kind || '')));
+    const actor = deanPost ? (deanPost.castId === 'adean' ? 'adean' : 'dean')
+      : (project.deanAccepted ? (/associate/i.test(project.deanAccepted.by || '') ? 'adean' : 'dean') : '');
+    const who = (State.findRole && State.findRole(actor || owner)) || {};
+    const deanP = { role: (actor || owner) === 'adean' ? 'Associate Dean RnD' : 'Dean RnD', name: who.name || 'Dean R&D',
+      contact: contact({ role: actor || owner, name: who.name }), email: who.email || mail(who.code), mine: session.role === 'dean' };
+    // The project's MOU, when one is under way (same lookup as State.projectMouToStart).
+    const mouCode = (String(project.mouStatus || '').match(/MOU\/[\w./-]+/i) || [])[0];
+    let mou = (mouCode && State.findById ? State.findById('mous', mouCode) : null) ||
+      (State.list('mous') || []).find((m) => (m.projectCode && (m.projectCode === project.code || m.projectCode === project.id)) ||
+        (m.linkedProjects || []).indexOf(project.code) !== -1) || null;
+    if (mou && /rejected|abandon|withdrawn|dormant|closed/i.test(mou.status || '')) mou = null;
+    const mouDone = mou ? /active/i.test(mou.status || '') : false;
+    const needsMou = !!project.mouRequired && !/^not required/i.test(String(project.mouStatus || ''));
+    const mem = (mou && mou.mouMember) || {};
+    const clientName = mou ? (real(String(mou.contactName || '').split(',')[0]) || real(String(project.contactPerson || '').split(',')[0]) || mou.party || 'Client') : '';
+    const clientContact = mou ? { landline: real(mou.phone) || real(project.contactPhone) } : {};
+    const clientMail = mou ? (real(mou.email) || real(project.contactEmail)) : '';
+    const mouPerson = () => {
+      const w = String(mou.pendingWith || 'mou');
+      const tag = 'MOU · ' + (mou.code || '');
+      if (w === 'client') return { role: tag + ' · Client', name: clientName, contact: clientContact, email: clientMail };
+      if (w === 'dean') return Object.assign({}, deanP, { role: tag + ' · ' + deanP.role, sub: 'To sign' });
+      if (w === 'pi' || w === 'copi') return Object.assign({}, pi, { role: tag + ' · PI' });
+      return mem.name
+        ? { role: tag + ' · MOU team', name: mem.name, contact: contact({ name: mem.name }), email: mem.email || '', mine: session.role === 'mou' }
+        : { role: tag + ' · MOU team', name: 'Manisha Pulate', sub: 'Assigning a team member', contact: contact({ role: 'mou', name: 'Manisha Pulate' }), mine: session.role === 'mou' };
+    };
+    // Accounts — the dealing staff assigns, shares the invoice and sees the funds in (user, 2026-12-03).
+    const acc = (State.findRole && State.findRole('accounts-ircc')) || {};
+    const dealName = (dealing && dealing.name) || real(project.dealingStaff);
+    const accMine = /^accounts/.test(String(session.role || ''));
+    const accountsP = dealName
+      ? { role: 'Dealing staff · Accounts', name: dealName, contact: contact({ name: dealName }),
+          email: (dealing && dealing.email) || project.dealingStaffEmail || '', sub: 'Invoice and funds', mine: accMine }
+      : { role: 'Accounts IRCC', name: acc.name || 'Accounts IRCC', contact: contact({ role: 'accounts', name: acc.name }),
+          sub: 'Assigns a dealing staff member', mine: accMine };
+
+    if (active) {
+      // Active (spec §3): thin tiles, no stage labels.
       const sup = (State.getState().cast || {}).dealingStaffSupervisor;
-      rows.push([
-        { ref: 'Dealing staff · IRCC', name: dealing.name, lines: [dealing.email || '', { t: dealing.phone || phone({ name: dealing.name }), mono: true }] },
-        sup && sup.name ? { ref: 'Supervisor · IRCC', name: sup.name, lines: [sup.email || '', { t: phone({ name: sup.name }), mono: true }] } : null
-      ].filter(Boolean));
+      const people = [pi].concat(coPiPeople.filter((x) => x.done), heads.filter((h) => !/^Head of /.test(h.name)), [deanP]);
+      if (mou && mem.name) people.push({ role: 'MOU team · ' + (mou.code || ''), name: mem.name, contact: contact({ name: mem.name }), email: mem.email || '' });
+      if (mou && clientName) people.push({ role: 'Client', name: clientName, contact: clientContact, email: clientMail });
+      if (dealName) people.push({ role: 'Dealing staff · Accounts', name: dealName, contact: contact({ name: dealName }), email: (dealing && dealing.email) || '' });
+      if (dealName && sup && sup.name) people.push({ role: 'Supervisor · Accounts', name: sup.name, contact: contact({ name: sup.name }), email: sup.email || '' });
+      return '<h2 class="mou-block-title">People</h2>' + UI.peopleTilesHtml(people.map((x) => Object.assign({}, x, { done: false, mine: false, sub: '' })));
     }
-    return `<h2 class="mou-block-title">People</h2>${UI.approvalChainHtml(rows)}`;
+
+    // The whole chain, in order.
+    const chain = [];
+    chain.push(Object.assign({}, pi, { key: 'pi', mine: false, sub: 'Submitted' }));
+    if (coPiPeople.length) {
+      const n = coPiPeople.filter((x) => x.done).length;
+      chain.push({ key: 'copi', role: 'Co-PIs', summary: n + ' of ' + coPiPeople.length + ' accepted',
+        groups: [{ title: 'To accept', people: coPiPeople }], mine: coPiPeople.some((x) => x.mine && !x.done) });
+    }
+    if (heads.length > 1) {
+      chain.push({ key: 'head', role: 'Heads', summary: (headDone ? heads.length : 0) + ' of ' + heads.length + ' approved',
+        groups: [{ title: 'To approve', people: heads }], mine: heads.some((h) => h.mine) });
+    } else {
+      chain.push(Object.assign({}, heads[0], { key: 'head' }));
+    }
+    chain.push(Object.assign({}, deanP, { key: 'dean' }));
+    if (needsMou && !mou && st !== 'claim-funds') chain.push(Object.assign({}, pi, { key: 'startMou', role: 'PI · Starts the MOU' }));
+    if (mou && !mouDone) chain.push(Object.assign({ key: 'mou' }, mouPerson()));
+    chain.push(Object.assign({}, accountsP, { key: 'accounts' }));
+    chain.push(Object.assign({}, pi, { key: 'claim', role: 'PI · Claims funds' }));
+
+    // Where it is now.
+    const idx = (k) => chain.findIndex((x) => x.key === k);
+    let cur;
+    if (/^(awaiting-copi|copi-declined)$/.test(st)) cur = idx('copi');
+    else if (/^(pending|returned-to-hod)$/.test(st)) cur = idx('head');
+    else if (st === 'clarification') cur = idx(c.from === 'dean' ? 'dean' : 'head');
+    else if (st === 'awaiting-dean') cur = idx('dean');
+    else if (st === 'dean-accepted') cur = idx('mou') >= 0 ? idx('mou') : idx('startMou') >= 0 ? idx('startMou') : idx('accounts');
+    else if (st === 'claim-funds') cur = idx('accounts');
+    else if (st === 'rejected') {
+      const rej = log.slice().reverse().find((x) => x.kind === 'reject');
+      cur = idx(rej && rej.role === 'hod' ? 'head' : 'dean');
+    } else if (st === 'withdrawn') {
+      cur = (deanPost || project.deanAccepted) ? idx('dean') + 1 : headDone ? idx('dean') : idx('head');
+    } else cur = idx('head');
+    if (cur < 0) cur = idx('head');
+
+    const clearMine = (o) => {
+      o.mine = false;
+      if (o.groups) o.groups = o.groups.map((g) => Object.assign({}, g, { people: g.people.map((pp) => Object.assign({}, pp, { mine: false })) }));
+      return o;
+    };
+    const decorate = (x, i) => {
+      const o = Object.assign({}, x);
+      if (i < cur) {
+        o.state = 'done';
+        clearMine(o);
+        if (o.groups) o.groups = o.groups.map((g) => Object.assign({}, g, { people: g.people.map((pp) => Object.assign({}, pp, { done: !pp.sub })) }));
+        if (o.key !== 'pi') o.sub = '';
+      } else if (i === cur) {
+        o.state = ended ? 'ended' : 'current';
+        if (ended) { o.endedText = st === 'rejected' ? 'Rejected' : 'Withdrawn'; clearMine(o); }
+        if (st === 'clarification') o.sub = 'Asked a question — waiting for an answer';
+        if (st === 'copi-declined') { o.sub = 'A co-PI declined — the PI continues without them'; o.mine = pi.mine; }
+        if (o.key === 'startMou' || o.key === 'claim') o.mine = pi.mine;
+      } else {
+        o.state = 'todo';
+        clearMine(o);
+      }
+      return o;
+    };
+    // Every stage as a pill (UI-42, 2026-12-04); after an ended stage nothing more is coming.
+    const PILL = { pi: 'PI submits', copi: 'Co-PIs', head: heads.length > 1 ? 'Heads' : 'Head', dean: 'Dean R&D', startMou: 'Start the MOU', mou: 'MOU team', accounts: 'Accounts', claim: 'Claim funds' };
+    const stages = chain.map((x, i) => Object.assign(decorate(x, i), { pill: x.key === 'dean' ? (deanP.role || 'Dean R&D') : PILL[x.key] }))
+      .filter((x, i) => !(ended && i > cur));
+    // Co-PIs first, then the Heads, then the Dean (PRJ-3, 10 Dec, user): the stages run one after the other.
+    return '<h2 class="mou-block-title">People</h2>' + UI.approvalStripHtml(stages);
   }
 
   /** Partner Information — PI / Co-PI(s) / Dealing staff, as a table, not sidebar metadata.
@@ -500,7 +640,16 @@
       if (!d || isNaN(d)) return c.at || '';
       let h = d.getHours(); const m = String(d.getMinutes()).padStart(2, '0');
       const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12;
-      return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() + ', ' + h + ':' + m + ' ' + ap;
+      return day(d) + ', ' + h + ':' + m + ' ' + ap;
+    };
+    // Two-digit day: 08 Nov 2026 (2026-12-03, user). Date-only values (seed "at") get the same form, no time.
+    const day = (d) => String(d.getDate()).padStart(2, '0') + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear();
+    const whenOf = (c) => {
+      if (c.ts) return when(c);
+      const raw = String(c.at || '').trim();
+      const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (iso) return day(new Date(+iso[1], +iso[2] - 1, +iso[3]));
+      return raw.replace(/^(\d)(?=\s)/, '0$1');
     };
     const first = (n) => String(n || '').trim().split(/\s+/)[0].toLowerCase();
     const isCoPi = (c) => (p.coPiInvites || []).some((i) => (c.code && (i.code === c.code || (State.loginCodeFor && State.loginCodeFor(i.code, i.name) === c.code))) ||
@@ -509,7 +658,7 @@
       if ((c.code && c.code === p.piCode) || (!c.code && first(c.by) === first(p.pi))) return 'PI';
       if (isCoPi(c)) return 'Co-PI';
       if (c.role === 'hod') return 'Head';
-      if (c.role === 'dean') return c.castId === 'adean' ? 'Associate Dean R&D' : 'Dean R&D';
+      if (c.role === 'dean') return c.castId === 'adean' ? 'Associate Dean RnD' : 'Dean RnD';
       return { pi: 'PI', copi: 'Co-PI', mou: 'MOU team', accounts: 'Accounts' }[c.role] || c.role || '';
     };
     const posts = [];
@@ -533,12 +682,27 @@
     }
     log.forEach((c) => posts.push(c));
     if (!posts.length) return '';
+    // Who, in bold (UI-44, 2026-12-03, user): PI / co-PI post as themselves — "Anirudha Joshi (PI)"; office holders
+    // lead with the office — "Head IDC (Venkatesh Rajamanickam)", "Dean RnD (Shrikrishna V. Kulkarni)", "Head Aero"
+    // when no name is on record.
+    const whoOf = (c) => {
+      const d = desig(c);
+      const by = String(c.by || '').trim();
+      if (d === 'PI' || d === 'Co-PI') return (by || d) + ' (' + d + ')';
+      if (c.role === 'hod') {
+        const hod = State.findRole ? State.findRole('hod') : null;
+        const dept = p.dept || p.department || (hod && hod.dept) || '';
+        const named = by && !/^head\b/i.test(by) ? by : '';
+        return 'Head' + (dept ? ' ' + (UI.deptShort ? UI.deptShort(dept) : dept) : '') + (named ? ' (' + named + ')' : '');
+      }
+      if (!d) return by || 'Someone';
+      if (!by || by.toLowerCase() === d.toLowerCase()) return d;
+      return d + ' (' + by + ')';
+    };
     return '<ol class="disc-posts">' + posts.map((c) => {
-      // Budget app order: Name (designation · date, time) text. A date-first order (date in mono, then Name (Role),
-      // then the text) was tried 24 Nov and reverted — it is a suggestion for approval (2026-11-24, user).
-      const meta = [desig(c), when(c)].filter(Boolean).join(' · ');
-      return '<li class="disc-post"><p class="disc-text"><span class="disc-who">' + UI.escapeHtml(c.by || 'Someone') + '</span> ' +
-        (meta ? '<span class="disc-meta">(' + UI.escapeHtml(meta) + ')</span> ' : '') + UI.escapeHtml(c.text || '') + '</p>' +
+      // Date first, then who, then the text: 08 Nov 2026, 3:40 pm · Head IDC (Venkatesh Rajamanickam) · Approved.
+      return '<li class="disc-post"><p class="disc-text">' + (whenOf(c) ? '<span class="disc-when">' + UI.escapeHtml(whenOf(c)) + '</span> ' : '') +
+        '<span class="disc-who">' + UI.escapeHtml(whoOf(c)) + '</span> ' + UI.escapeHtml(c.text || '') + '</p>' +
         '<button type="button" class="disc-more" hidden>… more</button></li>';
     }).join('') + '</ol>';
   }
@@ -614,7 +778,7 @@
       const used = list.reduce((sum, c) => sum + c.share, 0);
       people = [{ name: project.pi || 'PI', role: 'PI', dept: project.dept, share: Math.max(0, 100 - used) }].concat(list);
     }
-    return MyIITB.State.sponsoredOhShares(totalOh, people, project.piDept || '');
+    return MyIITB.State.sponsoredOhShares(totalOh, people, project.piDept || '', project.ddfParentPct);
   }
 
   function provisionalSharesCallout(project, role, s, note) {
@@ -633,6 +797,7 @@
   }
 
   function fundSharesHtml(project, role) {
+    viewCurrency = project.currency || 'INR';
     const UI = MyIITB.UI;
     const dept = project.dept || 'the department';
     const s = computeProjectShares(project);
@@ -745,7 +910,14 @@
     if (!sec) return;
     const old = sec.querySelector(':scope > .record-head');
     if (old) old.remove();
+    const oldCard = sec.querySelector(':scope > .section-card > .record-head');
+    if (oldCard) oldCard.parentElement.remove();
     sec.insertAdjacentHTML('afterbegin', html);
+  }
+  /** Section card (UI-50 / UI-51, 2026-12-04): a white card with its heading; empty inner -> no card. */
+  function sectionCardHtml(title, inner) {
+    if (!inner || !String(inner).trim()) return '';
+    return '<div class="card-section section-card">' + (title ? '<h2 class="section-heading">' + MyIITB.UI.escapeHtml(title) + '</h2>' : '') + inner + '</div>';
   }
   function hideStatusLine(el) { if (el) { el.innerHTML = ''; el.hidden = true; } }
 
@@ -863,11 +1035,11 @@
         askList = State.clarifyCandidates ? State.clarifyCandidates(project, session.role) : [];
         const acc = project.deanAccepted || {};
         // B9 (AJ review, 2026-11-24, user): the MOU warning sits just above the buttons, with an unticked
-        // "Approve without waiting for the MOU". Unticked: Approve in principle (→ waits for the MOU); ticked: Approve
-        // (→ Claim funds at once). One of the two is live at a time.
+        // "Approve without waiting for the MOU". Unticked: Approve in principle; ticked: Approve. Since 10 Dec (user, PRJ-29)
+        // the tick is only recorded: both lead to "Waiting for MOU" and the project moves on once the MOU is Active.
         // Active wording (2026-11-24, user): the warning says what the Dean is doing and what follows; it changes with the tick.
         if (mouUnsigned) preButtons = '<p class="notice-line warn disc-mou-warn" data-nomou-off>You are approving this project in principle. It becomes active once the signed MOU is uploaded.</p>' +
-          '<p class="notice-line warn disc-mou-warn" data-nomou-on hidden>You are approving this project without the MOU. The PI can claim funds right away.</p>' +
+          '<p class="notice-line warn disc-mou-warn" data-nomou-on hidden>You are approving this project without waiting for the MOU. It still becomes active once the signed MOU is uploaded.</p>' +
           '<label class="radio-option disc-nomou"><input type="checkbox" id="approveNoMou"> <span>Approve without waiting for the MOU</span></label>';
         // Ethics (2026-11-24, user): the Head and Dean get information, not a warning — where the clearance stands.
         // It never holds the approval.
@@ -1041,12 +1213,14 @@
 
       // Ethics (2026-11-20): the boxes the PI ticked, or the "none of the above" declaration. Older records keep their text.
       const ethicsAns = /^not required$/i.test(String(project.ethics || '').trim())
-        ? 'I declare that the project does not involve any of the above'
+        ? (Array.isArray(project.ethicsClearances) ? 'None of these' : 'I declare that the project does not involve any of the above')
         : (project.ethics || '—');
       // Clearance status line under the boxes the PI ticked (2026-11-24, user): what stands, the document once received,
       // the PI's declaration while it is still to come.
       const ethicsInfo = ethicsClearanceInfo(project);
-      const ethicsType = !ethicsInfo ? '' : '<div class="detail-field span-2"><p class="d-label">Clearance status</p><p class="d-value">' +
+      const ethicsType = Array.isArray(project.ethicsClearances) || project.ethicsSafety
+        ? (ethicsLinesHtml(project) ? '<div class="detail-field span-2"><p class="d-label">Clearance status</p>' + ethicsLinesHtml(project) + '</div>' : '')
+        : !ethicsInfo ? '' : '<div class="detail-field span-2"><p class="d-label">Clearance status</p><p class="d-value">' +
         UI.escapeHtml(ethicsInfo.text) + '</p>' +
         (ethicsInfo.doc ? '<p class="d-value">' + UI.docLinkHtml(ethicsInfo.doc, 'ethics.clearance') + '</p>' : '') +
         (project.ethicsDeclared ? '<p class="d-value">I declare that I will obtain the ethics / biosafety clearance and upload it before the project starts.</p>' : '') +
@@ -1074,6 +1248,7 @@
             : fieldSpan('Agreement Type', project.agreementType)}
           ${field('Is there already an MOU for this project?', mouRequiredAns)}
           ${fieldHtml('MOU status', mouStatusHtml)}
+          ${linkedMouContactHtml(project)}
           ${mouActionsHtml}`;
 
       const roster = coPiRoster(project);
@@ -1116,64 +1291,25 @@
       // no divider line, no heading repeat on the plain Q&A groups since each row's own label
       // already says what it is). Financial stays its own separate card (#sec-financial).
       // Title and code open the details (2026-11-24, user): the line under the header names the action only.
-      overview.innerHTML = `
-        ${UI.recordHeadHtml({ ref: project.typeLabel || 'Project', code: project.code, title: project.title || 'Untitled project',
-          person: project.pi ? 'PI · ' + project.pi + (project.dept ? ' · ' + project.dept : '') : '',
-          status: recordStatusHtml('projects', project, (session.role === 'dean' && project.status === 'claim-funds') ? 'Active · awaiting funds' : '') +
-            (project.status === 'dean-accepted' ? '<span class="status-warn">Approved and active once the signed MOU is uploaded</span>' : '') })}
-        <div class="card-section">
-          ${partnerInfoHtml}
-        </div>
-
-        <div class="card-section">
-          <div class="detail-grid view-qa project-qa">
-            ${fieldSpan('Project scope', project.brief)}
-            ${field('Submitted', project.submittedAt || '—')}
-          </div>
-        </div>
-
-        <div class="card-section">
-          <div class="detail-grid view-qa project-qa">
-            ${fieldSpan('In which department will this project run?', project.dept)}
-            ${(() => {
-              // No Yes/No question since 2026-11-22: with no co-PI, View shows the PI's IRCC declaration instead.
-              const anyCoPi = (project.coPiInvites || []).some((i) => !i.dropped && i.status !== 'rejected') || (project.coPis || []).length;
-              if (isSeedLike || anyCoPi) return '';
-              return (project.noCoPiDeclaration
-                ? fieldSpan('Declaration', 'I declare that if I have to be away from the Institute for more than two months, I will make appropriate arrangements to run the project on schedule and inform IRCC in writing.')
-                : '');
-            })()}
-            ${coPiTeamBlock}
-          </div>
-        </div>
-
-        <div class="card-section">
-          ${clientDetailsBlock}
-        </div>
-
-        <div class="card-section">
-          <div class="detail-grid view-qa project-qa">
-            ${agreementBlock}
-          </div>
-        </div>
-
-        <div class="card-section">
-          <div class="detail-grid view-qa project-qa">
-            ${field('Will there be a conflict of interest?', coiAns)}
-            ${coiRemark}
-          </div>
-        </div>
-
-        <div class="card-section">
-          <div class="detail-grid view-qa project-qa">
-            ${field('Project duration', project.duration)}
-            ${field('End date (tentative)', project.endDate)}
-          </div>
-        </div>
-
-        ${facilitiesCardHtml}
-
-        ${ethicsCardHtml}`;
+      // Section cards (UI-50, 2026-12-04): the same cards and headings as the New Project form - head + People, Project
+      // details, Department and co-PIs, Client and agreement, Clearances and facilities; Budget stays #sec-financial.
+      const qa = (inner) => '<div class="card-section"><div class="detail-grid view-qa project-qa">' + inner + '</div></div>';
+      const anyCoPiNow = (project.coPiInvites || []).some((i) => !i.dropped && i.status !== 'rejected') || (project.coPis || []).length;
+      // No Yes/No question since 2026-11-22: with no co-PI, View shows the PI's IRCC declaration instead.
+      const declarationHtml = (isSeedLike || anyCoPiNow || !project.noCoPiDeclaration) ? ''
+        : fieldSpan('Declaration', 'I declare that if I have to be away from the Institute for more than two months, I will make appropriate arrangements to run the project on schedule and inform IRCC in writing.');
+      const headHtml = UI.recordHeadHtml({ ref: project.typeLabel || 'Project', code: project.code, title: project.title || 'Untitled project',
+        person: project.pi ? 'PI · ' + project.pi + (project.dept ? ' · ' + project.dept : '') : '',
+        status: recordStatusHtml('projects', project, (session.role === 'dean' && project.status === 'claim-funds') ? 'Active · awaiting funds' : '') +
+          (project.status === 'dean-accepted' ? '<span class="status-warn">Approved and active once the signed MOU is uploaded</span>' : '') });
+      overview.innerHTML =
+        sectionCardHtml('', headHtml + '<div class="card-section">' + partnerInfoHtml + '</div>') +
+        sectionCardHtml('Project details', qa(fieldSpan('Project scope', project.brief) + field('Submitted', project.submittedAt || '—')) +
+          qa(field('Project duration', project.duration) + (/^(active|closed|complete)/.test(String(project.status || '')) ? field('End date', project.endDate) : ''))) +
+        sectionCardHtml('Department and co-PIs', qa(fieldSpan('In which department will this project run?', project.dept) + declarationHtml + coPiTeamBlock)) +
+        sectionCardHtml('Client and agreement', (String(clientDetailsBlock || '').trim() ? '<div class="card-section">' + clientDetailsBlock + '</div>' : '') +
+          (String(agreementBlock || '').trim() ? qa(agreementBlock) : '')) +
+        sectionCardHtml('Clearances and facilities', qa(field('Will there be a conflict of interest?', coiAns) + coiRemark) + facilitiesCardHtml + ethicsCardHtml);
 
       // The Log moved into the discussion at the end of the page (2026-11-24, user).
       const logSec = root.querySelector('#sec-log');
@@ -1246,57 +1382,162 @@
     const State = MyIITB.State;
     return State.mouProjectCodes(mou).map((c) => State.findById('projects', c)).filter(Boolean);
   }
-  function mouCompactDetailsHtml(mou, session) {
+  /* MOU page body (user, 2026-12-02 — MOU-15): Scope straight under the head (no Details title, no More details);
+     what can still change sits in Terms after Versions. Purpose is in the head beside the tag. */
+  const mouItem = (esc, label, val, cls, html) => '<div class="' + (cls || '') + '"><dt>' + esc(label) + '</dt><dd' + (html ? '' : ' title="' + esc(val || '') + '"') + '>' + (html ? val : esc(val || '—')) + '</dd></div>';
+  /* Agreement details: only the Type of older records (Standard / Master / Specific). Scope moved into Terms
+     (MOU-15, AJ 3 Dec, user 9 Dec), so newer records have no Agreement details card. */
+  function mouScopeHtml(mou) {
+    const esc = MyIITB.UI.escapeHtml;
+    const modeOnly = mou.agreementMode === 'review' ? 'Review an agreement' : mou.agreementMode === 'create' ? 'Create an agreement' : '';
+    // Kind of MOU on older records (2026-11-23): Standard / Master / Specific.
+    const kind = mou.mouKind === 'master' ? 'Master' : mou.mouKind === 'specific' ? 'Specific'
+      : (mou.mouKind === 'standalone' || mou.mouKind === 'standard') ? 'Standalone' : ''; // D2: old 'standard' reads as Standalone
+    const type = mou.mouKind ? [modeOnly, kind].filter(Boolean).join(' · ') : '';
+    return type ? '<div class="card-section mou-scope"><dl class="mou-dl">' + mouItem(esc, 'Type', type) + '</dl></div>' : '';
+  }
+  /* Dates on the Terms card: stored as labels ("9 Dec 2026"); older records may hold an ISO end date. */
+  const MOU_DATE_OPTS = { day: 'numeric', month: 'short', year: 'numeric' };
+  function mouDateIso(v) {
+    const t = String(v || '').trim();
+    if (!t || /not yet|—/i.test(t)) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+    const d = new Date(t.replace(/Sept/, 'Sep'));
+    if (isNaN(d)) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function mouDateLabel(v) {
+    const iso = mouDateIso(v);
+    return iso ? new Date(iso + 'T12:00:00').toLocaleDateString('en-IN', MOU_DATE_OPTS) : String(v || '').trim();
+  }
+  /** What the Terms card shows (MOU-15): once the MOU team saved terms, their values; before that, older records read
+   *  as they always did (term from the linked projects, the project's total). */
+  function mouTermValues(mou) {
+    const State = MyIITB.State;
+    const D = MyIITB.MouDuration;
+    const real = (v) => { const t = String(v == null ? '' : v).trim(); return t && t !== '—' && !/^not yet/i.test(t) ? t : ''; };
+    const saved = !!mou.termsUpdatedAt;
+    const projects = mouLinkedProjects(mou);
+    const term = !saved && !mou.docType && State.mouTermFromProjects ? State.mouTermFromProjects(mou) : null;
+    const parts = mou.durationParts || (mou.durationText && D ? D.read(mou.durationText) : null);
+    const durText = saved || mou.docType ? real(mou.durationText) || real(mou.duration)
+      : real(term && term.duration) || real(mou.duration) || real(mou.validity);
+    const total = (p) => State.projectFinalTotal(p);
+    const outlay = saved || mou.docType ? real(mou.outlay) || real(mou.financialOutlay)
+      : real(mou.financialOutlay) || real(projects[0] ? total(projects[0]) : '');
+    return {
+      scope: real(mou.purpose),
+      durText,
+      duration: (saved || mou.docType) && parts && D ? D.words(parts) : durText,
+      outlay: outlay.replace(/^₹\s*/, ''),
+      signingDate: real(mou.signingDate),
+      effectiveDate: real(mou.effectiveDate),
+      endDate: saved || mou.docType ? real(mou.endDate) : real(term && term.endLabel) || real(mou.endDate),
+      conf: real(mou.confidentialitySurvival)
+    };
+  }
+  /* Terms (MOU-15, AJ 3 Dec, user 9 Dec): what is not fixed until signing. The MOU team fills it — any item can stay
+     empty until then — with inputs and Save terms on every open status and on Active (not Abandoned or Rejected);
+     everyone else reads it, "—" when empty. More projects can link stays the MOU team's radios. */
+  function mouTermsHtml(mou, session) {
+    const State = MyIITB.State;
+    const esc = MyIITB.UI.escapeHtml;
+    const t = mouTermValues(mou);
+    const st = String(mou.status || '');
+    const yes = !!mou.openToMoreProjects;
+    const moreRadios = '<span class="radio-group mou-dl-radios"><label class="radio-option"><input type="radio" name="mouOpenMore" value="yes"' + (yes ? ' checked' : '') + '> <span>Yes</span></label><label class="radio-option"><input type="radio" name="mouOpenMore" value="no"' + (yes ? '' : ' checked') + '> <span>No</span></label></span>';
+    const signed = /^active/i.test(st) || State.mouStage(mou) === 'signed';
+    const staff = (mou.staffPositions || []).map((c) => c.allowed + ' × ' + (c.title || c.grade) + ' (' + c.grade + ')').join(', ');
+    const editable = session.role === 'mou' && !/abandon|reject|withdrawn|dormant|closed/i.test(st);
+    // Layout (MOU-15, user 10 Dec), one line each: Scope · Effective date + Signing date · Duration + Valid until ·
+    // (Total financial outlay) · Confidentiality survival · More projects can link · Project staff clause (only if any).
+    // A grey hint under each date.
+    const hint = (key) => MOU_TERM_HINT[key] ? '<p class="hint mou-term-hint">' + esc(MOU_TERM_HINT[key]) + '</p>' : '';
+    if (editable) {
+      const v = (x) => esc(x || '');
+      const field = (id, label, input, extra) => '<div class="form-field"><label for="' + id + '">' + esc(label) + '</label>' + input + (extra || '') + '</div>';
+      const date = (id, val) => '<input class="field-input" type="date" id="' + id + '" value="' + v(mouDateIso(val)) + '">';
+      return '<div class="card-section mou-terms mou-terms-edit" data-mou-terms="' + esc(mou.id || mou.code) + '"><h2 class="mou-block-title">Terms</h2>' +
+        field('mouTermScope', 'Scope of agreement', '<input class="field-input" type="text" id="mouTermScope" value="' + v(t.scope) + '" placeholder="What the agreement covers: objectives, deliverables or the collaboration" autocomplete="off">') +
+        '<div class="form-row form-row-3">' +
+          field('mouTermEffective', 'Effective date', date('mouTermEffective', t.effectiveDate), hint('effective')) +
+          field('mouTermSigning', 'Signing date', date('mouTermSigning', t.signingDate), hint('signing')) +
+        '</div><div class="form-row form-row-3">' +
+          field('mouTermDuration', 'Duration', '<input class="field-input" type="text" id="mouTermDuration" value="' + v(t.durText) + '" placeholder="e.g. 5 years, 6 months or 20 days" autocomplete="off">',
+            '<span class="hint" id="mouTermDurRead" hidden></span>' + hint('duration')) +
+          field('mouTermEnd', 'Valid until', date('mouTermEnd', t.endDate), hint('end')) +
+        '</div><div class="form-row form-row-3">' +
+          field('mouTermOutlay', 'Total financial outlay (INR)', '<input class="field-input amount-input" type="text" inputmode="numeric" id="mouTermOutlay" value="' + v(t.outlay) + '" placeholder="e.g. 25,00,000">') +
+        '</div><div class="form-row form-row-3">' +
+          field('mouTermConf', 'Confidentiality survival', '<input class="field-input" type="text" id="mouTermConf" value="' + v(t.conf) + '" placeholder="e.g. 3 years after expiry">', hint('conf')) +
+        '</div><div class="form-row">' +
+          '<div class="form-field"><label>More projects can link</label>' + moreRadios + '</div>' +
+        '</div>' + (staff ? '<div class="form-row"><div class="form-field"><label>Project staff clause</label><p class="ro-value">' + esc(staff) + '</p></div></div>' : '') +
+        '<div class="todo-actions mou-terms-actions"><button type="button" class="btn-accept" data-mou-terms-save>Save terms</button></div></div>';
+    }
+    const outlay = t.outlay ? '₹' + t.outlay : '';
+    const item = (label, val, cls, key) => '<div class="' + (cls || '') + '"><dt>' + esc(label) + '</dt><dd title="' + esc(val || '') + '">' + esc(val || '—') + '</dd>' + hint(key) + '</div>';
+    return '<div class="card-section mou-terms"><h2 class="mou-block-title">Terms</h2>' +
+      '<dl class="mou-dl">' + mouItem(esc, 'Scope of agreement', t.scope || '—', 'full') + '</dl>' +
+      '<dl class="mou-dl mou-dl-3">' +
+        item('Effective date', mouDateLabel(t.effectiveDate) || '—', t.effectiveDate ? 'mono' : '', 'effective') +
+        item('Signing date', mouDateLabel(t.signingDate) || '—', t.signingDate ? 'mono' : '', 'signing') +
+      '</dl><dl class="mou-dl mou-dl-3">' +
+        item('Duration', t.duration || '—', '', 'duration') +
+        item('Valid until', mouDateLabel(t.endDate) || '—', t.endDate ? 'mono' : '', 'end') +
+      '</dl><dl class="mou-dl mou-dl-3">' + item('Total financial outlay', outlay || '—', outlay ? 'mono' : '') +
+      '</dl><dl class="mou-dl mou-dl-3">' + item('Confidentiality survival', t.conf || '—', '', 'conf') +
+      '</dl><dl class="mou-dl mou-dl-3">' + item('More projects can link', yes ? 'Yes' : 'No') + '</dl>' +
+      (staff ? '<dl class="mou-dl">' + mouItem(esc, 'Project staff clause', staff, 'span3') + '</dl>' : '') +
+      (signed ? '' : '<p class="hint dates-note">The MOU team fills in the dates and confirms the figures at signing.</p>') + '</div>';
+  }
+  /* What each date in Terms means (MOU-15, user 10 Dec). */
+  const MOU_TERM_HINT = {
+    signing: 'Day the last party signs.',
+    duration: 'How long the agreement runs, from the effective date.',
+    end: 'Effective date + duration; the last day the agreement is in force.',
+    effective: 'Day the terms start to apply; often the signing date, but the agreement can name another.',
+    conf: 'How long confidentiality still binds after the agreement ends.'
+  };
+  /* Additional documents: a line under Versions, only if there are any. */
+  function mouDocsHtml(mou) {
+    const UI = MyIITB.UI;
+    const docs = (mou.supportingDocs || []).filter(Boolean);
+    return docs.length ? '<div class="card-section mou-docs"><p class="cell-meta">Additional documents · ' +
+      docs.map((d, i) => UI.docLinkHtml(d, 'mou.' + (mou.id || mou.code) + '.doc' + (i + 1))).join(', ') + '</p></div>' : '';
+  }
+  /* MOU page head, every MOU record (user, 2026-12-02 — mou-flow.md MOU-15): the master agreement as the reference line
+     ("Under / Amends <code> · party", only when there is one); the agreement's own code as the title (grey while
+     provisional) with the kind tag after it; the linked project (code · title) as the meta line. PI and party are
+     not repeated here — the Parties block shows them. */
+  const MOU_DOC_LABEL = { mou: 'MOU', nda: 'NDA', agreement: 'Agreement', amendment: 'Amendment' };
+  function mouHeadHtml(mou, statusHtml) {
     const UI = MyIITB.UI;
     const State = MyIITB.State;
     const esc = UI.escapeHtml;
-    const item = (label, val, cls, html) => `<div class="${cls || ''}"><dt>${esc(label)}</dt><dd${html ? '' : ' title="' + esc(val || '') + '"'}>${html ? val : esc(val || '—')}</dd></div>`;
+    const pending = !!mou.codePending || !mou.code || /^MOU\/NEW\//.test(mou.code);
+    const tag = mou.mouCategory === 'Any Other' ? (mou.mouCategoryOther || 'Any Other')
+      : (mou.mouCategory || (mou.mouType && !/^mous?$/i.test(mou.mouType) ? mou.mouType : '') || MOU_DOC_LABEL[mou.docType] || 'MOU');
+    const purposeRaw = mou.mouPurpose === 'Any Other' ? (mou.mouPurposeOther || 'Any Other') : (mou.mouPurpose || mou.category || '');
+    const purpose = purposeRaw && purposeRaw !== '—' && purposeRaw !== tag ? purposeRaw : '';
+    const parentCode = mou.parentCode || mou.linkedMouCode || (mou.mouKind === 'specific' ? mou.masterMouCode : '') || '';
+    const parent = parentCode ? (State.findById('mous', mou.linkedMouId || parentCode) ||
+      (State.list('mous') || []).find((m) => m.code === parentCode) || null) : null;
+    const parLine = parentCode ? `<p class="record-head-ref mou-head-parent">${mou.docType === 'amendment' ? 'Amends' : 'Under'} ` +
+      (parent ? `<a class="project-name-link mono" href="${MyIITB.ROOT}drona/mous/?type=mou&id=${encodeURIComponent(parent.id || parent.code)}">${esc(parentCode)}</a>` : `<span class="mono">${esc(parentCode)}</span>`) +
+      (parent && parent.party ? ' · ' + esc(parent.party) : '') + '</p>' : '';
     const projects = mouLinkedProjects(mou);
-    const projHtml = projects.length
-      ? projects.map((p) => `<a class="project-name-link" href="${MyIITB.ROOT}drona/projects/?id=${encodeURIComponent(p.id || p.code)}" data-open-linked-project="${esc(p.id || p.code)}">${esc(p.code || p.id)}</a> · ${esc(p.title || '')}`).join('; ')
-      : 'Not linked to a project';
-    const coPis = State.mouStakeholders(mou).filter((p) => p.role === 'copi').map((p) => p.name);
-    const term = State.mouTermFromProjects && State.mouTermFromProjects(mou);
-    const total = (p) => ((p.budgetLines || []).find((l) => /^(final\s+)?total$/i.test(String(l.label || '').trim())) || {}).amount || p.finalTotal || p.total || '';
-    const outlay = mou.financialOutlay || (projects[0] ? total(projects[0]) : '');
-    const modeOnly = mou.agreementMode === 'review' ? 'Review an agreement' : mou.agreementMode === 'create' ? 'Create an agreement' : '';
-    // Kind of MOU (2026-11-23): Standard / Master / Specific — a specific one names its master.
-    const kind = mou.mouKind === 'master' ? 'Master' : mou.mouKind === 'specific'
-      ? 'Specific' + (mou.masterMouCode ? ' — under ' + mou.masterMouCode : '') : (mou.mouKind === 'standalone' || mou.mouKind === 'standard') ? 'Standalone' : ''; // D2: old 'standard' reads as Standalone
-    const mode = [modeOnly, kind].filter(Boolean).join(' · ') || '—';
-    const purpose = mou.mouPurpose === 'Any Other' ? (mou.mouPurposeOther || 'Any Other') : (mou.mouPurpose || mou.category || '—');
-    const category = mou.mouCategory === 'Any Other' ? (mou.mouCategoryOther || 'Any Other') : (mou.mouCategory || mou.mouType || '—');
-    const yes = !!mou.openToMoreProjects;
-    const moreHtml = session.role === 'mou'
-      ? `<span class="radio-group mou-dl-radios"><label class="radio-option"><input type="radio" name="mouOpenMore" value="yes"${yes ? ' checked' : ''}> <span>Yes</span></label><label class="radio-option"><input type="radio" name="mouOpenMore" value="no"${yes ? '' : ' checked'}> <span>No</span></label></span>`
-      : (yes ? 'Yes' : 'No');
-    const signed = mou.signingDate && !/not yet/i.test(mou.signingDate) && State.mouStage(mou) !== 'dean' ? mou.signingDate : 'Not signed yet';
-    const staff = (mou.staffPositions || []).map((c) => c.allowed + ' × ' + (c.title || c.grade) + ' (' + c.grade + ')').join(', ');
-    const docs = (mou.supportingDocs || []).filter(Boolean);
-    return `<div class="card-section mou-details">
-      <h2 class="mou-block-title">Details</h2>
-      <dl class="mou-dl">
-        ${/* Code and title open Details (2026-11-24, user): the line under the header names the action only. */ ''}
-        ${item('Type', mode)}
-        ${item('Purpose', purpose)}
-        ${item('Category', category, 'span2')}
-        ${item('Scope of the agreement', mou.purpose || '—', 'full')}
-        ${item('Project', projHtml, 'span2', true)}
-        ${item('Co-PIs', coPis.length ? coPis.join(', ') : '—', 'span2')}
-        ${item('Duration', (term && term.duration) || mou.duration || mou.validity || '—')}
-        ${item('End date', (term && term.endLabel) || mou.endDate || '—', 'mono')}
-        ${item('Total financial outlay', outlay || '—', 'mono')}
-        ${item('More projects can link', moreHtml, '', true)}
-      </dl>
-      <button type="button" class="mou-more-btn" data-mou-more aria-expanded="false">More details</button>
-      <dl class="mou-dl mou-more" data-mou-more-panel hidden>
-        ${item('Submitted', mou.submittedAt || '—', 'mono')}
-        ${item('Signing date', signed, 'mono')}
-        ${item('Project staff clause', staff || '—', 'span2')}
-        ${item('Supporting documents', docs.length ? docs.map((d, i) => UI.docLinkHtml(d, 'mou.' + (mou.id || mou.code) + '.doc' + (i + 1))).join(', ') : '—', 'full', true)}
-      </dl>
-    </div>`;
+    const proj = projects[0] || (mou.projectCode ? { code: mou.projectCode, title: mou.projectTitle || '' } : null);
+    const projLine = proj ? '<p class="record-head-sub">' +
+      (proj.id ? `<a class="project-name-link mono" href="${MyIITB.ROOT}drona/projects/?id=${encodeURIComponent(proj.id)}" data-open-linked-project="${esc(proj.id)}">${esc(proj.code || proj.id)}</a>` : `<span class="mono">${esc(proj.code)}</span>`) +
+      (proj.title ? ' · ' + esc(proj.title) : '') + (projects.length > 1 ? ` · + ${projects.length - 1} more` : '') + '</p>' : '';
+    const code = pending ? `<span class="mono code-pending" title="Provisional — the MOU team confirms the code">${esc(mou.code || '')}</span>` : `<span class="mono">${esc(mou.code || '')}</span>`;
+    return '<div class="record-head mou-doc-head"><div class="record-head-text">' + parLine +
+      `<h2 class="record-head-title mou-head-code">${code} <span class="type-chip mou-tag">${esc(tag)}</span>${purpose ? `<span class="mou-head-purpose">${esc(purpose)}</span>` : ''}</h2>` + projLine +
+      '</div>' + (statusHtml ? '<div class="record-head-status">' + statusHtml + '</div>' : '') + '</div>';
   }
+
   /* People as compact blocks, not a table (AJ review 20 Nov): no Email / Phone labels; landline as its last 4 digits.
      Since 2026-11-24 (E3) the blocks are the approval chain, like the project page (UI.approvalChainHtml). */
   function mouPeopleBlocksHtml(mou) {
@@ -1324,7 +1565,8 @@
     const projName = clean(lp.contactPerson) || clean(mou.contactName);
     const projMail = clean(lp.contactEmail) || clean(mou.email);
     const projPhone = clean(lp.contactPhone) || clean(mou.phone);
-    const own = mou.mouContact && mou.mouContactSame === false && mou.mouContact.name ? mou.mouContact : null;
+    // A separate MOU contact only beside a project contact; with no project the typed contact is the client contact (2026-12-01).
+    const own = lp.code && mou.mouContact && mou.mouContactSame === false && mou.mouContact.name ? mou.mouContact : null;
     const dept = lp.dept || ((/·\s*(.+)$/.exec(mou.guide || '') || [])[1]) || '';
     const iitb = [];
     iitb.push({ ref: 'PI' + (dept ? ' · ' + dept : ''), name: mou.pi, state: cur('pi'),
@@ -1340,10 +1582,23 @@
       lines: ['Dean R&D', (dean.email || (dean.code ? dean.code + '@iitb.ac.in' : '')), { t: phone({ role: 'dean', name: dean.name }), mono: true }] });
     const party = [];
     const clientState = cur('client') || (signed.client || isActive ? 'done' : '');
+    // Address and country since 2026-12-01 (MOU-8); older records have neither.
+    const where = (a, c) => [String(a || '').replace(/\s*\n\s*/g, ', '), c || ''].filter(Boolean).join(' · ');
     party.push({ ref: 'Party' + (mou.partyType ? ' · ' + mou.partyType : ''), name: mou.party, state: clientState,
-      title: others.length ? others.join(', ') : '', lines: [others.length ? '+ ' + others.length + ' more ' + (others.length === 1 ? 'party' : 'parties') : ''] });
-    party.push({ ref: own ? 'Project contact' : 'Client contact', name: projName || '—', lines: [projMail, { t: projPhone, mono: true }] });
-    if (own) party.push({ ref: 'MOU contact', name: own.name, lines: [own.designation, own.email, { t: own.phone, mono: true }] });
+      title: others.length ? others.join(', ') : '', lines: [where(mou.partyAddress, mou.partyCountry), others.length && !(mou.otherPartyDetails || []).length ? '+ ' + others.length + ' more ' + (others.length === 1 ? 'party' : 'parties') : ''] });
+    // Legal contacts (MOU-8, AJ 3 Dec, user 9 Dec): one card each on records from the new form; older records keep
+    // "Client contact" (and "Project contact" + "MOU contact" when the MOU named its own).
+    const legal = Array.isArray(mou.legalContacts) ? mou.legalContacts.filter((c) => c && c.name) : [];
+    if (legal.length) {
+      legal.forEach((c) => party.push({ ref: 'Legal contact', name: c.name, lines: [clean(c.designation), clean(c.email), { t: clean(c.phone), mono: true }] }));
+    } else {
+      party.push({ ref: own ? 'Project contact' : 'Client contact', name: projName || '—', lines: [projMail, { t: projPhone, mono: true }] });
+      if (own) party.push({ ref: 'MOU contact', name: own.name, lines: [own.designation, own.email, { t: own.phone, mono: true }] });
+    }
+    // Party 2+ with type and contact (New MOU since 2026-12-01, MOU-8): one card each; older records keep the '+ N more' line.
+    const details = Array.isArray(mou.otherPartyDetails) ? mou.otherPartyDetails.filter((o) => o && o.name) : [];
+    details.forEach((o, i) => party.push({ ref: 'Party ' + (i + 2) + (o.type ? ' · ' + o.type : ''), name: o.name, state: clientState,
+      lines: [where(o.address, o.country), o.contactName ? o.contactName + (o.contactDesignation ? ', ' + o.contactDesignation : '') : '', o.contactEmail, { t: o.contactPhone, mono: true }] }));
     // Assign (2026-11-23, user): the MOU team (Manisha) gives an open MOU to herself or a staff member.
     const session = State.getSession() || {};
     let assign = '';
@@ -1354,7 +1609,13 @@
           '<option value="' + i + '"' + (s.name === mem.name ? ' selected' : '') + '>' + esc(s.name) + (s.designation ? ' · ' + esc(s.designation) : '') + '</option>').join('')}</select>
         <button type="button" class="btn-primary" id="mouAssignBtn" data-id="${esc(mou.id || mou.code)}" disabled>Assign</button></div>`;
     }
-    return `<div class="card-section mou-people-sec"><h2 class="mou-block-title">People</h2>${UI.approvalChainHtml([iitb, party])}${assign}</div>`;
+    // Parties as an accordion (user, 2026-12-02): closed by default, names on one line, so Versions shows on the first
+    // screen. Open when the MOU team still has to assign it (the Assign control is inside).
+    const names = [...iitb, ...party].map((p) => p && p.name).filter((n) => n && n !== '—');
+    return `<details class="card-section mou-people-sec mou-parties-acc"${assign && !mem.name ? ' open' : ''}>
+      <summary><h2 class="mou-block-title">Parties</h2><span class="mou-parties-sum">${esc(names.join(' · '))}</span>
+        <svg class="mou-acc-chev" aria-hidden="true"><use href="#icon-chevron-down"></use></svg></summary>
+      ${UI.approvalChainHtml([iitb, party])}${assign}</details>`;
   }
 
   function mouVersionsHtml(mou, session) {
@@ -1373,11 +1634,28 @@
     const rows = versions.slice().reverse().map((v) => {
       const up = v.uploadedBy || v.by || '';
       const upRole = desig(v.uploadedRole, v.uploadedBy ? '' : v.byRole);
-      const meta = [v.by ? 'Drafted by ' + v.by : '', v.withName && v.kind !== 'signed' ? 'Sent to ' + v.withName : ''].filter(Boolean).join(' · ');
-      return `<tr class="${v.kind && v.kind !== 'draft' ? 'is-key' : ''}">
+      // "No, use an IITB template" on the project form (MOU-18, PRJ-10, user 9 Dec): Version 1 is "Draft initiated", no
+      // file — the PI holds it until he uploads the draft. Older records: sent to the client on a template.
+      const initiated = v.kind === 'initiated';
+      // Sent to the MOU team (MOU-18, 10 Dec): the person's name only when it went to the member the MOU is assigned to;
+      // otherwise "MOU team" (older rows stored the default member while still unassigned).
+      const member = (mou.mouMember && mou.mouMember.name) || '';
+      const sentTo = v.withRole === 'mou' && v.withName !== member ? 'MOU team' : v.withName;
+      const meta = initiated ? ['Initiated by ' + (v.by || '—'), v.withRole === 'pi' ? 'Draft to upload' : sentTo ? 'Sent to ' + sentTo : ''].filter(Boolean).join(' · ')
+        : [v.by ? 'Drafted by ' + v.by : '', sentTo && v.kind !== 'signed' ? 'Sent to ' + sentTo : ''].filter(Boolean).join(' · ');
+      // IITB-template line (MOU-18, MOU-20, user 10 Dec): the PI's answer on any draft they uploaded; Version 1 of an
+      // older New MOU record falls back to the record's answer.
+      const tplWords = { yes: 'On an IITB template', no: 'Not on an IITB template', unsure: 'IITB template: not sure' };
+      const iitbLine = initiated ? ''
+        : tplWords[v.iitbTemplate] || (mou.docType && v.n === 1 ? tplWords[mou.iitbTemplate] || (v.template ? 'On an IITB template' : '') : '');
+      return `<tr class="${v.kind && v.kind !== 'draft' && !initiated ? 'is-key' : ''}">
         <td class="version-file-cell"><p class="cell-meta cell-ref">Version ${v.n}</p>
-          <p class="cell-primary">${v.file ? UI.docLinkHtml(v.file, 'mou.' + (mou.id || mou.code) + '.' + v.n) : '—'}${kindTag(v.kind)}</p>
-          ${meta ? '<p class="cell-meta" title="' + esc(meta) + '">' + esc(meta) + '</p>' : ''}</td>
+          <p class="cell-primary">${initiated ? 'Draft initiated' : v.file ? UI.docLinkHtml(v.file, 'mou.' + (mou.id || mou.code) + '.' + v.n)
+            : v.template ? UI.docLinkHtml(v.template + ' · IITB', 'iitb.std-terms') /* IITB template picked on New MOU (MOU-9) */
+            : v.licensingTemplate ? '<span class="cell-meta">Licensing team\'s template (to come)</span>'
+            : v.noTemplate ? '<span class="cell-meta">No template picked</span>' : '—'}${kindTag(v.kind)}</p>
+          ${meta ? '<p class="cell-meta" title="' + esc(meta) + '">' + esc(meta) + '</p>' : ''}
+          ${iitbLine ? '<p class="cell-meta">' + esc(iitbLine) + '</p>' : ''}</td>
         <td class="version-comment-cell">${(() => {
           // Same format as the discussion thread (2026-11-24, user): Name (role · date, time) comment — 2 lines + "more".
           const vMeta = [upRole && upRole !== up ? upRole : '', v.at || ''].filter(Boolean).join(' · ');
@@ -1395,28 +1673,32 @@
        and a comment (the time is stamped on save, A5 2026-11-24). Anyone in the MOU process can add a version; "Drafted by" defaults to your side. */
     const people = State.mouStakeholders(mou);
     const allPeople = people;
-    const short = (p) => p.role === 'pi' ? 'PI' : p.role === 'mou' ? 'MOU team' : p.role === 'dean' ? 'Dean R&D' : p.name;
+    const shortName = (p) => p.role === 'pi' ? 'PI' : p.role === 'mou' ? 'MOU team' : p.role === 'dean' ? 'Dean R&D' : p.name;
     const me = String(session.name || '').toLowerCase();
     const mine = (people.find((p) => p.role === 'copi' && session.role === 'copi' && String(p.name).toLowerCase() === me) ||
       people.find((p) => p.role === (session.role === 'copi' ? 'pi' : session.role)) || people[0] || {}).key;
+    const isTeam = session.role === 'mou';
+    // The first draft after "Draft initiated" (PRJ-10, user 9 Dec) is the party's, never the PI's: Drafted by starts at the client.
+    const firstDraft = versions.length === 1 && versions[0].kind === 'initiated';
+    const draftedDefault = firstDraft ? ((people.find((p) => p.role === 'client') || {}).key || mine) : mine;
     const lineHtml = (name, label, chosen) => {
       const id = 'version' + name;
-      // Dean R&D never drafts a version (2026-11-23, user) — only "The document is with" offers the Dean.
-      const people = name === 'Drafted' ? allPeople.filter((p) => p.role !== 'dean') : allPeople;
+      // Dean R&D never drafts a version (2026-11-23, user). The PI's Drafted by is the clients and "Me (PI)"
+      // (MOU-20, user 10 Dec); the MOU team picks from everyone but the Dean.
+      const people = isTeam ? allPeople.filter((p) => p.role !== 'dean')
+        : allPeople.filter((p) => p.role === 'client' || p.key === mine);
+      const short = (p) => !isTeam && p.key === mine ? 'Me (PI)' : shortName(p);
       if (people.length > 6) {
         return `<div class="version-line"><label class="version-line-label" for="${id}">${label}</label>
-          <select class="field-select" id="${id}" name="${id}">${people.map((p) => `<option value="${esc(p.key)}"${p.key === chosen ? ' selected' : ''}${name === 'With' && p.key === mine ? ' disabled' : ''}>${esc(p.label === p.name || p.role === 'dean' ? p.name : p.label + ' · ' + p.name)}</option>`).join('')}</select></div>`;
+          <select class="field-select" id="${id}" name="${id}">${people.map((p) => `<option value="${esc(p.key)}"${p.key === chosen ? ' selected' : ''}>${esc(p.label === p.name || p.role === 'dean' ? p.name : p.label + ' · ' + p.name)}</option>`).join('')}</select></div>`;
       }
       return `<div class="version-line" role="radiogroup" aria-label="${label}"><span class="version-line-label">${label}</span>
-        <div class="radio-group">${people.map((p) => {
-          // Send to: you can't send it to yourself — your own option is greyed out (2026-11-24, user).
-          const self = name === 'With' && p.key === mine;
-          return `<label class="radio-option${self ? ' is-soon' : ''}" title="${esc(p.label + ' · ' + p.name)}"><input type="radio" name="${id}" value="${esc(p.key)}"${p.key === chosen && !self ? ' checked' : ''}${self ? ' disabled' : ''}> <span>${esc(short(p))}</span></label>`;
-        }).join('')}</div></div>`;
+        <div class="radio-group">${people.map((p) => `<label class="radio-option" title="${esc(p.label + ' · ' + p.name)}"><input type="radio" name="${id}" value="${esc(p.key)}"${p.key === chosen ? ' checked' : ''}> <span>${esc(short(p))}</span></label>`).join('')}</div></div>`;
     };
-    // MOU team uploads go to the PI by default (2026-11-23, user): the PI reviews and sends it to the client — it goes
-    // back and forth by email. Everyone else's upload comes back to the MOU team.
-    const withDefault = mine === 'mou' ? ((people.find((p) => p.role === 'pi') || {}).key || 'pi') : 'mou';
+    // Upload row (MOU-20, AJ 3 Dec, user 9–10 Dec): no Send to. An MOU team upload goes to the PI, unless the final
+    // agreed version is ticked or a signature is marked; a PI / delegate upload goes to the MOU team (a Draft stays).
+    // Only the MOU team ticks the final agreed version and marks signatures: the Dean signs on paper, the MOU team
+    // uploads the copy he signed ("Signed by Dean R&D") and then the client's ("Signed by all parties").
     const addRows = canAdd ? `
         <tr class="version-upload-row" data-version-drop>
           <td><p class="cell-meta cell-ref">Version ${versions.length + 1}</p>
@@ -1426,30 +1708,31 @@
             </div>
           </td>
           <td class="version-comment-input">${/* Inline edit (2026-11-24, user): the file and its comment sit on one line, like the rows
-               below (File · Comment); the radios and the rest open under it. */ ''}<p class="cell-meta cell-ref">Comment</p><textarea class="field-textarea" id="versionComment" rows="1" aria-label="Comment" placeholder="What changed in this version"></textarea></td>
+               below (File · Comment); the radios and the rest open under it. */ ''}<p class="cell-meta cell-ref">Comment</p><textarea class="field-textarea" id="versionComment" rows="3" aria-label="Comment" placeholder="What changed in this version"></textarea></td>
         </tr>
         <tr class="version-form-row" data-version-form hidden>
           <td colspan="2">
             <div class="version-add" data-version-people="${esc(JSON.stringify(people.map((p) => ({ key: p.key, role: p.role }))))}">
-              ${lineHtml('Drafted', 'Drafted by', mine === 'dean' ? 'mou' : mine)}
-              <div data-version-with-wrap>${lineHtml('With', 'Send to', withDefault)}</div>
-              ${/* E7 (AJ review, 2026-11-24): only the MOU team (and the Dean) mark the final agreed version; it ends the
-                   MOU team's clock. The PI never gets it. */ ''}
-              ${(session.role === 'mou' || session.role === 'dean') && stage !== 'dean' && stage !== 'signed' ? '<label class="radio-option version-check" data-version-agreed><input type="checkbox" id="versionAgreed"> <span>Final agreed version — ready for signatures</span></label>' : ''}
+              ${lineHtml('Drafted', 'Drafted by', draftedDefault)}
+              ${/* The PI marks a draft's IITB template when uploading it (MOU-20, user 10 Dec); not on signed copies. */ ''}
+              ${!isTeam && stage !== 'dean' && stage !== 'signed' ? `<div class="version-line" role="radiogroup" aria-label="Is this on the IITB template?" data-version-tpl><span class="version-line-label">Is this on the IITB template?<span class="req-mark" aria-hidden="true">*</span></span>
+                <div class="radio-group"><label class="radio-option"><input type="radio" name="versionTpl" value="yes"> <span>Yes</span></label><label class="radio-option"><input type="radio" name="versionTpl" value="no"> <span>No</span></label></div></div>` : ''}
+
+              ${isTeam && stage !== 'dean' && stage !== 'signed' ? '<label class="radio-option version-check" data-version-agreed><input type="checkbox" id="versionAgreed"> <span>Final agreed version — ready for signatures</span></label>' : ''}
               ${/* E8 (AJ review, 2026-11-24): signing is one radio group, shown once the final version is agreed — either
                    side can sign first; nothing appears out of nowhere. */ ''}
-              <div class="version-line" role="radiogroup" aria-label="Signatures" data-version-signs${stage === 'dean' || stage === 'signed' ? '' : ' hidden'}><span class="version-line-label">Signatures</span>
+              ${isTeam && (stage === 'dean' || stage === 'signed') ? `<div class="version-line" role="radiogroup" aria-label="Signatures" data-version-signs><span class="version-line-label">Signatures</span>
                 <div class="radio-group version-sign-group">
                   <label class="radio-option"><input type="radio" name="versionSign" value="" checked> <span>Not signed yet</span></label>
                   ${(mou.signedBy || {}).dean ? '' : '<label class="radio-option"><input type="radio" name="versionSign" value="dean"> <span>Signed by Dean R&amp;D on behalf of IIT Bombay</span></label>'}
                   ${(mou.signedBy || {}).client ? '' : '<label class="radio-option"><input type="radio" name="versionSign" value="client"> <span>Signed by the other parties</span></label>'}
                   <label class="radio-option"><input type="radio" name="versionSign" value="all"> <span>Signed by all parties</span></label>
                 </div>
-              </div>
-              ${stage === 'signed' ? '<p class="list-sub version-note">' + ((mou.signedBy || {}).client && !(mou.signedBy || {}).dean ? 'The client signed' : 'Dean R&amp;D signed') + ' on ' + esc(mou.signingDate || '—') + '. When the other side signs, or this copy is signed by all parties, the MOU becomes Active.</p>' : ''}
+              </div>` : ''}
+              ${isTeam && stage === 'signed' ? '<p class="list-sub version-note">' + ((mou.signedBy || {}).client && !(mou.signedBy || {}).dean ? 'The client signed' : 'Dean R&amp;D signed') + ' on ' + esc(mou.signingDate || '—') + '. When the other side signs, or this copy is signed by all parties, the MOU becomes Active.</p>' : ''}
               <div class="todo-actions">
                 <button type="button" class="btn-outline" data-version-cancel>Cancel</button>
-                <button type="button" class="btn-accept" data-version-save>Done</button>
+                <button type="button" class="btn-accept" data-version-save>Upload</button>
               </div>
             </div>
           </td>
@@ -1462,51 +1745,6 @@
         <tbody>${addRows}${rows}</tbody></table>` : '<p class="list-sub table-card-empty">No version uploaded yet.</p>'}
       </div>
     </div>`;
-  }
-
-  /* Ask the Dean to step in — wording is a first pass for review (user, 2026-11-11). */
-  function mouDeanHelpHtml(mou, session) {
-    const UI = MyIITB.UI;
-    const State = MyIITB.State;
-    const help = mou.deanHelp;
-    const own = (session.role === 'pi' || session.role === 'copi') && mou.piCode === session.code;
-    if (help && help.status === 'open') {
-      if (session.role === 'dean') {
-        return `<div class="card-section dean-help" data-dean-help>
-          <h3>You were asked to step in</h3>
-          <p class="dean-help-ask">${UI.escapeHtml(help.askedBy)} · ${UI.escapeHtml(help.askedAt)}: ${UI.escapeHtml(help.note)}</p>
-          <div class="form-field">
-            <label for="deanHelpNote">Your decision or note</label>
-            <textarea class="field-textarea" id="deanHelpNote" rows="3" placeholder="e.g. Go with 15% overheads for this agreement"></textarea>
-          </div>
-          <div class="todo-actions">
-            <button type="button" class="btn-clarify" data-dean-help-act="meeting">Ask for a meeting with the client</button>
-            <button type="button" class="btn-accept" data-dean-help-act="settled">Settle it</button>
-          </div>
-        </div>`;
-      }
-      if (own || session.role === 'mou') {
-        return `<div class="card-section"><div class="info-notice">${UI.escapeHtml(help.askedBy)} asked the Dean to step in on ${UI.escapeHtml(help.askedAt)}: ${UI.escapeHtml(help.note)}</div></div>`;
-      }
-      return '';
-    }
-    const answered = help && help.status !== 'open'
-      ? `<div class="info-notice">${help.status === 'settled' ? 'The Dean settled it' : 'The Dean asked for a meeting with the client'} on ${UI.escapeHtml(help.answeredAt || '')}${help.answer ? ': ' + UI.escapeHtml(help.answer) : '.'}</div>`
-      : '';
-    if (own && State.mouIsOpen(mou)) {
-      const w = State.waitingInfo('mous', mou);
-      return `<div class="card-section dean-help" data-dean-ask>
-        ${answered}
-        <h3>Ask the Dean to step in</h3>
-        <p class="list-sub" style="margin:0 0 var(--space-2);">${w ? 'This MOU has been in process for ' + w.days + ' days (now: ' + UI.escapeHtml(w.label) + '). ' : ''}The Dean gets this in their To Do and either settles the point or asks for a meeting with the client.</p>
-        <div class="form-field">
-          <label for="deanAskNote">What is holding this MOU up?</label>
-          <textarea class="field-textarea" id="deanAskNote" rows="3" placeholder="e.g. The client wants 15% overheads; IITB terms say 20%"></textarea>
-        </div>
-        <div class="todo-actions"><button type="button" class="btn-accept" data-dean-ask-send disabled>Ask the Dean to step in</button></div>
-      </div>`;
-    }
-    return answered ? '<div class="card-section">' + answered + '</div>' : '';
   }
 
   /* MOU team only: can more projects link to this MOU? (rule 1 radios, default No) */
@@ -1539,11 +1777,9 @@
       const zone = drop.querySelector('[data-version-dropzone]');
       const fileEl = drop.querySelector('[data-version-file]');
       const fileIdle = fileEl.textContent;
-      const box = form.querySelector('[data-version-people]');
-      const people = JSON.parse(box.dataset.versionPeople || '[]');
       const comment = root.querySelector('#versionComment');
       const agreedBox = form.querySelector('#versionAgreed');
-      const withWrap = form.querySelector('[data-version-with-wrap]');
+
       // A line is radios (short list) or a select (long list) — read either the same way.
       const val = (name) => {
         const sel = form.querySelector('select[name="' + name + '"]');
@@ -1557,29 +1793,8 @@
         const r = form.querySelector('input[name="' + name + '"][value="' + v + '"]');
         if (r) r.checked = true;
       };
-      const roleOf = (key) => (people.find((p) => p.key === key) || {}).role;
-      const firstClient = (people.find((p) => p.role === 'client') || {}).key || 'mou';
-      const initial = { drafted: val('versionDrafted'), with: val('versionWith') };
-      // "The document is with" follows "Drafted by" until touched: the MOU team drafted it → the client; anyone else → the MOU team.
-      let withTouched = false;
-      const sync = () => {
-        // MOU team drafted → the PI (2026-11-23, user); anyone else → the MOU team.
-        const piKey = (people.find((p) => p.role === 'pi') || {}).key || firstClient;
-        const selfEl = form.querySelector('[name="versionWith"]:disabled, select[name="versionWith"] option:disabled');
-        const mine = selfEl ? selfEl.value : '';
-        let target = roleOf(val('versionDrafted')) === 'mou' ? piKey : 'mou';
-        if (target === mine) target = mine === piKey ? 'mou' : piKey; // never yourself
-        if (!withTouched) setVal('versionWith', target);
-        const agreed = !!(agreedBox && agreedBox.checked);
-        // "Send to" stays visible whatever is ticked (AJ E6, 2026-11-24); the final agreed version points it at the Dean.
-        withWrap.hidden = false;
-        if (agreed && !withTouched) setVal('versionWith', (people.find((p) => p.role === 'dean') || {}).key || 'dean');
-        if (agreedBox) agreedBox.checked = agreed;
-      };
-      form.addEventListener('change', (e) => {
-        if (e.target && e.target.name === 'versionWith') withTouched = true;
-        sync();
-      });
+      const initial = { drafted: val('versionDrafted') };
+      const sync = () => {}; // no Send to (MOU-20, user 10 Dec): the engine decides who has it next
       let file = '';
       const take = (name) => {
         const n = State.mouVersions(mou).length + 1;
@@ -1608,50 +1823,94 @@
         const notSigned = form.querySelector('input[name="versionSign"][value=""]');
         if (notSigned) notSigned.checked = true;
         if (agreedBox) agreedBox.checked = false;
-        withTouched = false;
+        form.querySelectorAll('input[name="versionTpl"]').forEach((r) => { r.checked = false; });
         setVal('versionDrafted', initial.drafted);
-        setVal('versionWith', initial.with);
         form.hidden = true;
       });
+      const tplLine = form.querySelector('[data-version-tpl]');
+      if (tplLine) tplLine.addEventListener('change', () => tplLine.querySelector('.radio-group').classList.remove('field-invalid'));
       form.querySelector('[data-version-save]').addEventListener('click', () => {
+        // Required on the PI's draft upload (MOU-20, user 10 Dec).
+        if (tplLine && !val('versionTpl')) {
+          tplLine.querySelector('.radio-group').classList.add('field-invalid');
+          tplLine.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
         // Stamped at the moment of saving (prototype date + clock time) — no date field (A5, 2026-11-24).
         const dt = new Date(State.attendanceTodayKey() + 'T' + new Date().toTimeString().slice(0, 5));
         const at = dt && !isNaN(dt) ? dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' +
           dt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }) : '';
         State.addMouVersion(id, { file, comment: comment.value.trim(), at,
-          drafted: val('versionDrafted'), holder: val('versionWith'),
+          drafted: val('versionDrafted'), iitbTemplate: val('versionTpl'),
           deanSigned: val('versionSign') === 'dean', clientSigned: val('versionSign') === 'client',
           agreed: !!(agreedBox && agreedBox.checked), final: val('versionSign') === 'all' });
         location.reload();
       });
     }
-    const moreBtn = root.querySelector('[data-mou-more]');
-    const morePanel = root.querySelector('[data-mou-more-panel]');
-    if (moreBtn && morePanel) moreBtn.addEventListener('click', () => {
-      morePanel.hidden = !morePanel.hidden;
-      moreBtn.textContent = morePanel.hidden ? 'More details' : 'Fewer details';
-      moreBtn.setAttribute('aria-expanded', String(!morePanel.hidden));
-    });
-    const ask = root.querySelector('[data-dean-ask]');
-    if (ask) {
-      const note = ask.querySelector('#deanAskNote');
-      const send = ask.querySelector('[data-dean-ask-send]');
-      note.addEventListener('input', () => { send.disabled = !note.value.trim(); });
-      send.addEventListener('click', () => { State.askDeanToStepIn(id, note.value); location.reload(); });
-    }
-    const help = root.querySelector('[data-dean-help]');
-    if (help) {
-      help.querySelectorAll('[data-dean-help-act]').forEach((btn) => btn.addEventListener('click', () => {
-        const note = help.querySelector('#deanHelpNote');
-        if (btn.dataset.deanHelpAct === 'settled' && !note.value.trim()) { note.focus(); return; }
-        State.answerDeanHelp(id, btn.dataset.deanHelpAct, note.value);
-        location.reload();
-      }));
-    }
+    // Saved at once, without a reload, so terms typed on the Terms card are not lost.
     root.querySelectorAll('input[name="mouOpenMore"]').forEach((r) => r.addEventListener('change', () => {
       State.setMouOpenToMore(id, r.value === 'yes' && r.checked);
-      location.reload();
     }));
+    // Terms (MOU-15, user 9 Dec): the MOU team saves scope, duration, outlay, dates and confidentiality survival.
+    const terms = root.querySelector('[data-mou-terms]');
+    if (terms) {
+      const D = MyIITB.MouDuration;
+      const $t = (sel) => terms.querySelector(sel);
+      const durEl = $t('#mouTermDuration');
+      const readEl = $t('#mouTermDurRead');
+      const syncDur = () => {
+        const r = D ? D.read(durEl.value) : '';
+        durEl.classList.toggle('field-invalid', r === null);
+        const text = r === null ? 'Enter a number with years, months or days, e.g. 3 years.'
+          : r && D.words(r) !== durEl.value.trim().toLowerCase() ? '= ' + D.words(r) : '';
+        readEl.textContent = text;
+        readEl.hidden = !text;
+      };
+      durEl.addEventListener('input', syncDur);
+      syncDur();
+      // Indian digit grouping as you type (as New MOU did): 2500000 → 25,00,000.
+      const inr = (digits) => {
+        digits = String(digits).replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+        if (digits.length <= 3) return digits;
+        return digits.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + digits.slice(-3);
+      };
+      const outlayEl = $t('#mouTermOutlay');
+      outlayEl.addEventListener('input', () => { outlayEl.value = inr(outlayEl.value); });
+      if (/^[\d,\s]+$/.test(outlayEl.value)) outlayEl.value = inr(outlayEl.value);
+      const label = (sel) => { const v = $t(sel).value; return v ? mouDateLabel(v) : ''; };
+      // Valid until = effective date + duration − 1 day (MOU-15, user 10 Dec), filled while it is empty or still the
+      // last worked-out value; the MOU team can overwrite it.
+      const effEl = $t('#mouTermEffective');
+      const endEl = $t('#mouTermEnd');
+      let autoEnd = '';
+      const fillEnd = () => {
+        const r = D && durEl.value.trim() ? D.read(durEl.value) : null;
+        if (!effEl.value || !r) return;
+        const d = new Date(effEl.value + 'T12:00:00');
+        d.setFullYear(d.getFullYear() + r.y);
+        d.setMonth(d.getMonth() + r.m);
+        d.setDate(d.getDate() + r.d - 1);
+        const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        if (!endEl.value || endEl.value === autoEnd) { endEl.value = iso; autoEnd = iso; }
+      };
+      effEl.addEventListener('change', fillEnd);
+      durEl.addEventListener('input', fillEnd);
+      fillEnd();
+      $t('[data-mou-terms-save]').addEventListener('click', () => {
+        const text = durEl.value.trim();
+        const parts = text && D ? D.read(text) : null;
+        State.saveMouTerms(id, {
+          scope: $t('#mouTermScope').value,
+          durationText: text, durationParts: parts || null, duration: parts ? D.words(parts) : text,
+          outlay: outlayEl.value,
+          signingDate: label('#mouTermSigning'),
+          effectiveDate: label('#mouTermEffective'),
+          endDate: label('#mouTermEnd'),
+          confidentialitySurvival: $t('#mouTermConf').value
+        });
+        location.reload();
+      });
+    }
   }
 
   function renderGenericDetail(root, record, kind) {
@@ -1691,9 +1950,8 @@
         hideStatusLine(mouStatusLine);
       }
 
-      mountRecordHead(root, UI.recordHeadHtml({ ref: 'MOU' + (record.mouType && !/^mous?$/i.test(record.mouType) ? ' · ' + record.mouType : ''), code: record.code,
-        title: record.title || record.party || 'MOU', person: [record.pi ? 'PI · ' + record.pi : '', record.party ? 'Party · ' + record.party : ''].filter(Boolean).join(' · '),
-        status: recordStatusHtml('mous', record) }));
+      // One head for every MOU record (2026-12-02, MOU-15): master · code + kind tag · project.
+      mountRecordHead(root, mouHeadHtml(record, recordStatusHtml('mous', record)));
       const mouIsResolved = /active|rejected|dormant/i.test(record.status || '');
       const mouLogHtml = logTableHtml(record.commentLog);
       const mouLogSec = root.querySelector('#sec-log');
@@ -1771,9 +2029,26 @@
 
         // Compact View (2026-11-23, user): Details and People in a few short lines, then Versions; the long
         // one-question-per-line list and the People table are gone.
-        body.innerHTML = mouCompactDetailsHtml(record, session) + mouPeopleBlocksHtml(record) +
-          mouVersionsHtml(record, session) + mouDeanHelpHtml(record, session) +
-          (remarksBlock ? '<div class="card-section"><div class="detail-grid view-qa project-qa">' + remarksBlock + '</div></div>' : '');
+        // Section cards (UI-50, 2026-12-04): Agreement details · Parties · Documents, as on the New MOU form; Terms after
+        // Versions (MOU-15). The head is its own card. Dean help and remarks follow in their own cards.
+        body.innerHTML = sectionCardHtml('Agreement details', mouScopeHtml(record)) +
+          sectionCardHtml('', mouPeopleBlocksHtml(record)) +
+          sectionCardHtml('Documents', mouVersionsHtml(record, session) + mouDocsHtml(record)) +
+          sectionCardHtml('', mouTermsHtml(record, session)) +
+          sectionCardHtml('', remarksBlock ? '<div class="card-section"><div class="detail-grid view-qa project-qa">' + remarksBlock + '</div></div>' : '');
+        (function toCards() {
+          const sec = root.querySelector('#sec-details');
+          if (!sec) return;
+          sec.classList.add('form-card', 'form-cards');
+          body.classList.add('cards-pass');
+          const head = sec.querySelector(':scope > .record-head');
+          if (head && !head.parentElement.classList.contains('section-card')) {
+            const card = document.createElement('div');
+            card.className = 'card-section section-card';
+            head.replaceWith(card);
+            card.appendChild(head);
+          }
+        })();
         bindDiscussionMore(body);
         const assignSel = body.querySelector('#mouAssignSel');
         const assignBtn = body.querySelector('#mouAssignBtn');
@@ -1856,16 +2131,19 @@
             const cls = a.tone === 'reject' ? 'btn-reject'
               : a.tone === 'clarify' ? 'btn-clarify'
               : 'btn-accept';
-            return `<button type="button" class="${cls}" data-mou-act="${UI.escapeHtml(a.action)}" data-id="${mid}" data-remarks-required="${a.remarksRequired ? '1' : '0'}">${UI.escapeHtml(a.label)}</button>`;
+            return `<button type="button" class="${cls}" data-mou-act="${UI.escapeHtml(a.action)}" data-id="${mid}" data-remarks-required="${a.remarksRequired ? '1' : '0'}"${a.disabled ? ' disabled' : ''}>${UI.escapeHtml(a.label)}</button>`;
           }).join('');
+          // Submit the Draft (MOU-1, user 10 Dec): an optional note to the MOU team; the button waits for the client's draft.
+          const submitting = actions.some((a) => a.action === 'submitDraft');
+          const hints = actions.filter((a) => a.hint).map((a) => '<p class="list-sub">' + UI.escapeHtml(a.hint) + '</p>').join('');
           const showAuto = false; // MOUs move by who has them and a paper signature — no auto-approval (2026-11-16)
           actionsMount.innerHTML = `
             ${showAuto && UI.autoApproveNotice ? UI.autoApproveNotice('This MOU') : ''}
-            ${session.role === 'dean' && actions.some((a) => a.action === 'deanSign') ? '<p class="list-sub" style="margin:0 0 var(--space-3);">The version marked "Version to sign" is the one to sign. It is signed on paper; the MOU team uploads the copy signed by all parties.</p>' : ''}
             <div class="form-field">
-              <label for="decision-remarks">Remarks</label>
-              <textarea id="decision-remarks" class="field-textarea" rows="3" placeholder="${session.role === 'mou' ? 'Needed to mark it abandoned or reject it.' : 'Needed to return it or reply.'}"></textarea>
+              <label for="decision-remarks">${submitting ? 'Note to the MOU team (optional)' : 'Remarks'}</label>
+              <textarea id="decision-remarks" class="field-textarea" rows="3" placeholder="${submitting ? 'Anything the MOU team should know' : session.role === 'mou' ? 'Needed to mark it abandoned or reject it.' : 'Needed to return it or reply.'}"></textarea>
             </div>
+            ${hints}
             <div class="todo-actions" style="margin-top:var(--space-4);">
               ${buttons}
             </div>`;
@@ -1883,7 +2161,8 @@
                 return;
               }
               State.decideMou(btn.getAttribute('data-id'), act, remarks);
-              if (act === 'deanSign') { location.reload(); return; } // stay on the MOU: it now reads Partially signed
+              if (act === 'submitDraft') { location.reload(); return; }
+              // The Dean has no MOU actions (MOU-22, user 9 Dec): he signs on paper; the MOU team uploads the copies.
               location.href = session.role === 'dean'
                 ? ((State.getSession() || {}).home || MyIITB.ROOT + 'home/dean/')
                 : MyIITB.ROOT + 'drona/?view=mous';
@@ -2418,7 +2697,14 @@
     }
   }
 
+  /** The project's approval strip alone, for other forms (New MOU linked to a project, PRJ-10 / MOU-6, 2026-12-08). */
+  function projectChainHtml(project) {
+    const coPis = (Array.isArray(project.coPiInvites) ? project.coPiInvites : [])
+      .filter((i) => i.status !== 'rejected' || (!i.dropped && project.status === 'copi-declined'));
+    return projectPeopleBlocksHtml(project, coPis, null).replace(/^<h2[^>]*>People<\/h2>/, '');
+  }
   MyIITB.Detail = {
+    projectChainHtml,
     renderProjectDetail,
     renderProject: renderProjectDetail,
     renderGenericDetail,

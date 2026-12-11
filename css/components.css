@@ -89,19 +89,60 @@
   flex-shrink: 0;
 }
 
+/* NAV-24 (2026-12-03): account panel under the avatar, role switcher open to its left; stacked on narrow screens. */
 .role-switcher-menu {
   position: absolute;
   top: calc(100% + 0.5rem);
   right: 0;
   z-index: 80;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.role-switcher-menu[hidden] { display: none; }
+
+.role-switcher-panel {
   width: min(18.75rem, calc(100vw - 1.5rem));
-  max-height: min(26.25rem, 70vh);
+  max-height: min(32rem, 80vh);
   overflow: auto;
+  box-sizing: border-box;
   background: var(--surface);
   border: 1px solid var(--gray-200);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 8px 24px rgba(30, 31, 36, 0.12);
+  border-radius: var(--radius-menu);
+  box-shadow: var(--shadow-menu);
   padding: var(--space-3) 0 0;
+}
+
+.account-panel { width: min(15rem, calc(100vw - 1.5rem)); padding: 0; }
+
+.account-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.account-list { display: flex; flex-direction: column; padding: var(--space-1) 0; }
+
+.account-item {
+  display: block;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-body1);
+  line-height: var(--lh-compact-heading);
+  color: var(--gray-700);
+  text-decoration: none;
+}
+
+.account-item:hover { background: var(--gray-50); }
+
+.account-signout { border-top: 1px solid var(--gray-100); padding-block: var(--space-3); }
+
+@media (max-width: 40rem) {
+  .role-switcher-menu { flex-direction: column; align-items: flex-end; max-height: 80vh; overflow: auto; }
+  .role-switcher-panel, .account-panel { width: min(18.75rem, calc(100vw - 1.5rem)); max-height: none; overflow: visible; }
 }
 
 .role-switcher-heading {
@@ -119,6 +160,17 @@
   flex-direction: column;
   padding: 0 var(--space-2) var(--space-2);
 }
+
+/* Group title inside the avatar menu (NAV-24) — Faculty · Dean's office · … */
+.role-switcher-group {
+  margin: var(--space-2) var(--space-3) var(--space-1);
+  font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text);
+  font-weight: 600;
+  color: var(--gray-500);
+}
+
+.role-switcher-group:first-child { margin-top: 0; }
 
 .role-switcher-item {
   appearance: none;
@@ -318,7 +370,7 @@
 }
 
 /* Secondary buttons (2026-11-22, user): grey text in a grey outline — never yellow or red text. Figma Desktop 16
-   Secondary CTA: bg #f9f9fb, border #b9bbc6, text #80828d. Hover only darkens the grey. */
+   Secondary CTA: bg #f9f9fb, border #b9bbc6, text #686a75 (--gray-400). Hover only darkens the grey. */
 .btn-reject,
 .btn-clarify {
   border: 1px solid var(--gray-300);
@@ -535,8 +587,8 @@
 .cell-meta {
   font-size: var(--text-body2);
   line-height: var(--lh-supporting-text);
-  color: var(--gray-400); /* Figma Body 2 #80828d — every table (2026-11-23, user) */
-  margin: 2px 0 0;
+  color: var(--gray-400); /* #686a75 — every table (2026-11-23, user; darker 2026-12-02) */
+  margin: var(--space-1) 0 0; /* main text → meta: 4 px everywhere (UI-60) */
 }
 
 .auto-approve-notice {
@@ -581,7 +633,7 @@
 /* ---------- Data tables ---------- */
 .table-card {
   background: var(--surface);
-  border: 1px solid var(--gray-300); /* matches ESTEM's table card (2026-11-18, user) */
+  border: 1px solid var(--gray-200); /* matches ESTEM's table card (2026-11-18, user) */
   border-radius: var(--radius-lg);
   overflow-x: auto;
 }
@@ -793,7 +845,7 @@ table.data-table {
 
 .form-card {
   background: var(--surface);
-  border: 1px solid var(--gray-200);
+  border: 1px solid transparent; /* form containers: no border (Abhikalpa, user 10 Dec) */
   border-radius: var(--radius-lg);
   padding: var(--space-5) var(--space-5) var(--space-2);
 }
@@ -822,19 +874,54 @@ table.data-table {
   flex-shrink: 0;
 }
 
+/* Spacing ladder (UI-60, 2026-12-08, user — ESTEM view): space comes from the container, never from the element inside
+   it. Label → answer 8 px (the label's 4 + the field's 4 gap); answer → hint 4 px. Field → field 24 px, single or
+   paired; fields side by side 32 px. View (records.css) uses the same steps, so lines don't move between Edit and View. */
+/* A row of fields: the row carries the 24 px, the fields inside carry none. Fields that stack (narrow screens, a third
+   field) are 24 px apart; a note under the row (.row-meta, spans both columns) sits 4 px under it. */
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  margin-bottom: var(--space-1);
+  gap: var(--space-5) var(--space-6);
+  margin-bottom: var(--space-5);
 }
+
+.form-row > .form-field { margin-bottom: 0; }
+
+.form-row > .row-meta { grid-column: 1 / -1; margin: calc(var(--space-1) - var(--space-5)) 0 0; }
+
+/* An empty spacer cell would start a new grid line and add a 24 px gap: it takes no room. */
+.form-row > div:empty { display: none; }
 
 .form-field {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-5);
 }
+
+/* Label → answer 8 px: 4 here + the field's 4 gap (a hint under the answer stays 4 px). */
+.form-field > label:first-child, .form-field > .field-label:first-child { margin-bottom: var(--space-1); }
+
+/* Zero specificity: clears the browser's own paragraph / list margins inside a field and on hint and meta lines,
+   while any rule written for a component still wins. */
+:where(.form-field) > * { margin-top: 0; margin-bottom: 0; }
+
+:where(p.hint, p.cell-meta, p.budget-row-meta, span.hint) { margin-top: 0; margin-bottom: 0; }
+
+/* Meta and sub lines written as paragraphs never take the browser's paragraph margins (zero specificity). */
+:where(p[class*="meta"], p[class*="-sub"], p.list-sub) { margin-top: 0; margin-bottom: 0; }
+
+/* A hint written right after a field or a row of fields still sits 4 px under it. */
+.form-field + .hint, .form-row + .hint { margin-top: calc(var(--space-1) - var(--space-5)); }
+
+/* A status chip with its 'waiting N days' meta under it: the chip is its own line, so the meta sits 4 px below it. */
+.status-badge:has(+ .wait-meta, + .cell-meta) { display: flex; width: fit-content; }
+
+.status-badge + .wait-meta, .status-badge + .cell-meta { display: block; margin-top: var(--space-1); }
+
+/* The last field in any box or card adds nothing below it, so the box padding is the same top and bottom. */
+.form-field:last-child, .form-row:last-child { margin-bottom: 0; }
 
 .form-field[hidden] { display: none !important; }
 
@@ -934,7 +1021,7 @@ table.data-table {
 
 .wizard-body-card {
   background: var(--surface);
-  border: 1px solid var(--gray-200);
+  border: 1px solid transparent; /* form containers: no border (Abhikalpa, user 10 Dec) */
   border-radius: var(--radius-lg);
   padding: var(--space-6) var(--space-6) var(--space-5);
 }
@@ -994,12 +1081,13 @@ table.data-table {
   flex-shrink: 0;
 }
 
-.radio-group { display: flex; gap: var(--space-5); margin-top: 2px; flex-wrap: wrap; }
+/* 24 px between options side by side; 8 px when they wrap to a second line (UI-60). */
+.radio-group { display: flex; gap: var(--space-2) var(--space-5); margin-top: 0; flex-wrap: wrap; }
 
 .radio-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2); /* options one under another: 8 px, same as wrapped radios (UI-60) */
 }
 
 .radio-stack-item {
@@ -1015,7 +1103,7 @@ table.data-table {
 
 .radio-stack-item input { margin-top: var(--space-1); flex-shrink: 0; }
 
-.form-field.inline-question { flex-direction: row; align-items: center; flex-wrap: wrap; gap: var(--space-3) var(--space-4); }
+.form-field.inline-question { flex-direction: row; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
 
 .form-field.inline-question > label { margin-bottom: 0; white-space: nowrap; }
 
@@ -1117,7 +1205,7 @@ table.data-table {
 
 .typeahead-results {
   position: absolute; top: 100%; left: 0; right: 0; margin-top: var(--space-1);
-  background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-md);
+  background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-menu); box-shadow: var(--shadow-menu);
   max-height: 13.75rem; overflow-y: auto; z-index: 15;
 }
 
@@ -1440,19 +1528,19 @@ button.status-skip { margin-left: auto; margin-right: auto; padding: 0; border: 
 
 .status-trail-step.is-current { border-color: var(--primary, var(--gray-400)); background: var(--gray-50); }
 
-/* ---------- List pages scroll the list, not the page (2026-11-12, user) ----------
-   Hubs (research-hub, ipr-hub): heading, overview / standards line and the toolbar stay in place; only the table
-   card scrolls, with its column headings pinned. The card keeps its natural height when the rows fit, so short
-   lists don't get an empty box. Small screens keep ordinary page scroll. */
-@media (min-width: 981px) {
-  .app-main:has(> .hub-panel) { overflow: hidden; display: flex; flex-direction: column; }
-  .app-main > .hub-panel:not([hidden]) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-  .app-main > .hub-panel > * { flex-shrink: 0; }
-  /* No visible scrollbar on the list (2026-11-13, user: "not looking good") — it still scrolls by wheel, trackpad
-     and touch; no gutter is kept for it. */
-  .app-main > .hub-panel > .table-card { flex: 0 1 auto; min-height: 0; overflow: auto; scrollbar-width: none; }
-  .app-main > .hub-panel > .table-card::-webkit-scrollbar { display: none; }
-  .app-main > .hub-panel > .table-card .data-table thead th { position: sticky; top: 0; z-index: 2; }
+/* ---------- List pages: the page scrolls; the top block and the column headings stick (UI-61, 2026-12-04, user) ----------
+   No fixed-height list box. .hub-top (heading, standards line, toolbar, chips) sticks as one block with the page colour
+   behind it; the table's column headings pin right under it (--hub-top = its height, set by uiComponents.js). The
+   block reaches up over .app-main's top padding so rows never show above it. The card clips (overflow: clip is not a
+   scroll box, so sticky still reaches the page) to keep its rounded corners. */
+.app-main > .hub-panel > .hub-top { position: sticky; top: calc(-1 * var(--space-6)); z-index: 5; display: flow-root;
+  margin-top: calc(-1 * var(--space-6)); padding-top: var(--space-6); background: var(--page-bg); }
+.app-main > .hub-panel > .table-card { overflow: clip; }
+.app-main > .hub-panel > .table-card .data-table thead th { position: sticky; top: calc(var(--hub-top, 0px) - var(--space-6)); z-index: 2; }
+@media (max-width: 980px) {
+  /* Small screens: the window scrolls under the sticky app header; only the column headings stick (no room for more). */
+  .app-main > .hub-panel > .hub-top { position: static; margin-top: 0; padding-top: 0; }
+  .app-main > .hub-panel > .table-card .data-table thead th { top: var(--header-height); }
 }
 
 /* Human Resources staff columns (2026-11-12, user; one review round on space). Short facts (contact, date, pay,
@@ -1460,25 +1548,6 @@ button.status-skip { margin-left: auto; margin-right: auto; padding: 0; border: 
    the project name clamps to two lines. Regular weight throughout (rules 8 and 12); headings stay left (rule 8). */
 .cell-meta.cell-meta-error { color: var(--error); }
 
-.nav-tree .nav-sub-item { position: relative; padding-left: calc(var(--space-3) + var(--space-2)); border-color: transparent; background: transparent; }
-
-.nav-tree .nav-sub-item::before {
-  content: ''; position: absolute; left: 0; top: 0; width: var(--space-3); bottom: 50%;
-  border-left: 1.5px solid var(--gray-300); border-bottom: 1.5px solid var(--gray-300);
-  border-bottom-left-radius: var(--radius-md);
-}
-
-.nav-tree .nav-sub-item:has(~ .nav-sub-item:not([hidden]))::after { /* guide runs on while a visible item follows */
-  content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1.5px solid var(--gray-300);
-}
-
-/* The line starts right under the parent's icon: bridge the list gap + the lower half of the parent row. */
-.nav-tree .nav-sub-item:first-child::before,
-.nav-tree .nav-sub-item:first-child::after { top: calc(-1 * (var(--space-1) + var(--space-2))); }
-
-.nav-tree .nav-sub-item:hover { background: transparent; color: var(--gray-700); }
-
-.nav-tree .nav-sub-item.active { border-color: transparent; background: transparent; color: var(--teal-600); }
 
 /* No icon in our sprite yet: a plain square in its place (user, 2026-11-13). */
 .icon-missing {
@@ -1488,7 +1557,7 @@ button.status-skip { margin-left: auto; margin-right: auto; padding: 0; border: 
 
 /* No page heading on list pages (2026-11-12, user — Phase 2 rule rolled out to every hub, every role): the header
    names the app and the left nav marks the list, so the panel heading is kept for screen readers only. */
-.app-main > .hub-panel > .main-heading {
+.app-main > .hub-panel > .main-heading, .app-main > .hub-panel > .hub-top > .main-heading {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 
@@ -1553,7 +1622,8 @@ button.status-skip { margin-left: auto; margin-right: auto; padding: 0; border: 
 /* One line per meta line (2026-11-18, user): the reference line above and every meta line below a cell's main
    value stay on one line; longer text ends in an ellipsis (…), full text on hover (uiComponents.js sets the
    title). width 0 + min-width 100% = the line never widens its column; the main value and heading set the width.
-   Warnings (.status-warn) are sentences, not meta — they still wrap. Kept exception: the Project cell's
+   Warnings (.status-warn) are sentences, not meta — they still wrap, except the one line under a status chip
+   (.status-date.status-warn, e.g. "Active MOU needed" — UI-14, 2026-12-09). Kept exception: the Project cell's
    linked-MOU line is one line too since 2026-11-18 (user); the MOU team's MOU-name line too since 2026-11-23 (user).
    Amounts never clip: in a number column the total line sizes the column like the main value (2026-11-18, user). */
 .data-table tbody td .cell-meta:not(.cell-wrap2),
@@ -1579,6 +1649,18 @@ input[type="checkbox"] { width: 0.75rem; height: 0.75rem; }
 /* AJ review (2026-11-20, user) */
 /* Optional fields say so, in the label's own size, grey. */
 .opt-mark { font-weight: 400; color: var(--gray-500); }
+/* Additional documents heading tail (PRJ-14, 2026-12-08) — what to upload, in the label, lighter. */
+.label-more { font-weight: 400; color: var(--gray-500); }
+/* Contact person sub-box inside a client (PRJ-7, 2026-12-08, user); + Add contact sits under it, outside. */
+.contact-boxes { display: flex; flex-direction: column; gap: var(--space-3); }
+.contact-box { border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: var(--space-4); }
+.contact-box .form-row:last-child, .contact-box .view-qa-row:last-child { margin-bottom: 0; }
+.contact-box-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.contact-box-head { margin-bottom: var(--space-3); }
+.contact-box-title { margin: 0; font-weight: 600; }
+.add-contact-btn { margin-top: var(--space-3); }
+.view-contact-box { margin-top: var(--space-3); }
+.view-contact-box .contact-box-title { margin-bottom: var(--space-3); }
 
 /* Project types not built yet: visible, greyed, not pickable. */
 .radio-option.is-soon { color: var(--gray-300); cursor: default; }
@@ -1654,7 +1736,7 @@ textarea,
 .filter-menu {
   position: absolute; top: 100%; left: 0; margin-top: var(--space-1); z-index: 15;
   min-width: 11rem; padding: var(--space-2) 0;
-  background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-md);
+  background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-menu); box-shadow: var(--shadow-menu);
   display: flex; flex-direction: column;
 }
 
@@ -1704,12 +1786,41 @@ textarea,
 /* Project type on the Projects list reference line in teal (2026-11-23, user — like the Figma paper-type tag). */
 .cell-ref .cell-tag { color: var(--teal-600); }
 
-/* Status cells (2026-11-23, user): centred in every table. A chip wider than the cell less its padding ("Waiting with
-   Co-PI", "Awaiting signatures") may use the padding, so it stays centred instead of running into the right edge. */
-.data-table tbody td.col-status { text-align: center; padding-left: var(--space-2); padding-right: var(--space-2); }
+/* Status cells (2026-11-23, user): centred in every table.
+   Chips over the column edges (2026-12-09, user — visual only, UI-17): a chip in a list table is one line and never
+   cut. In a Status cell it is centred on its column; a chip wider than the cell is drawn over the neighbouring cells
+   (z-index) and the columns keep their widths. The large side margins keep it centred however wide it is — an inline
+   box too wide for its line would otherwise start at the left and run off the right. */
+.data-table tbody td.col-status { text-align: center; padding-left: var(--space-2); padding-right: var(--space-2); overflow: visible; }
 
 .data-table tbody td.col-status > .status-badge,
-.data-table tbody td.col-status > .chip { margin-inline: calc(-1 * var(--space-2)); max-width: none; }
+.data-table tbody td.col-status > .chip {
+  display: inline-flex; width: auto; max-width: none; margin-inline: -50rem;
+  position: relative; z-index: 1; vertical-align: top;
+}
+
+/* The one line under the chip (UI-14) may use the cell's side padding too; past that it ends in "…" (full on hover). */
+.data-table tbody td.col-status > .cell-meta,
+.data-table tbody td.col-status > .status-date {
+  margin-inline: calc(-1 * var(--space-2)); min-width: calc(100% + 2 * var(--space-2));
+}
+
+/* A chip in any other cell may also run over the next cell instead of being cut (MOU team's "Not assigned",
+   Claim funds' "Re-assigned"). */
+.data-table tbody td:has(> .status-badge) { overflow: visible; }
+
+.data-table tbody td > .status-badge { position: relative; z-index: 1; }
+
+/* Last column: nothing to run over on the right, so a chip wider than the cell lines up with the cell's right edge
+   and runs over the cell to its left. The cell lays out right-to-left — a line too wide for it starts at the right —
+   while its contents keep left-to-right text; it keeps its own alignment (Status centred, others left). */
+.data-table tbody td:last-child:has(> .status-badge) { direction: rtl; }
+
+.data-table tbody td:last-child:not(.col-status):not(.center):has(> .status-badge) { text-align: left; }
+
+.data-table tbody td:last-child:has(> .status-badge) > * { direction: ltr; }
+
+.data-table tbody td.col-status:last-child > .status-badge { margin-inline: calc(-1 * var(--space-2)); }
 
 /* New MOU first-draft comment: one full line that grows as you type (2026-11-23, user). */
 textarea.field-textarea-line, .field-textarea.field-textarea-line { min-height: calc(1lh + 2 * var(--space-2) + 2px); }
@@ -1935,3 +2046,205 @@ textarea.field-textarea-line, .field-textarea.field-textarea-line { min-height: 
 
 /* Compact text — Check · Reply · Hire new staff · Comment */
 .avatar { font: var(--role-reading-text); }
+
+/* Approval strip (spec approval-strip.md, UI-42, 2026-12-03) — from the ESTEM approval strip.
+   Previous · Current · Next tiles; ✓ on done stages; current teal, yellow when it is the viewer's move. */
+.strip-wrap { container: strip / inline-size; }
+.strip { list-style: none; margin: 0; padding: 0; display: grid;
+  grid-template-columns: repeat(var(--strip-cols, 3), minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+.strip-step { position: relative; min-width: 0; display: grid; grid-template-columns: 2rem minmax(0, 1fr);
+  grid-template-areas: "state state" "dot meta" "dot name" "sub sub" "toggle toggle" "group group";
+  column-gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--surface);
+  border: 1px solid var(--gray-200); border-radius: var(--radius-md); }
+.strip-step.is-current { border-color: var(--teal-500); background: var(--teal-50); }
+.strip-step.is-current.is-mine { border-color: var(--warning); background: var(--warning-bg); }
+.strip-step.is-ended { border-color: var(--error); background: var(--error-bg); }
+.strip-step + .strip-step::before { content: ""; position: absolute; top: calc(var(--space-3) + 1.5rem + 1rem - 1px);
+  left: calc(-1 * var(--space-4) - 1px); width: var(--space-4); height: 2px; background: var(--gray-200); }
+.strip-step.is-done + .strip-step::before { background: var(--teal-500); }
+.strip-state { grid-area: state; height: 1rem; margin-bottom: var(--space-2); font-size: 0.625rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; line-height: 1rem; color: var(--gray-400); }
+.strip-step.is-done > .strip-state, .strip-step.is-current > .strip-state { color: var(--teal-600); }
+.strip-step.is-current.is-mine .strip-state { color: var(--gray-700); }
+.strip-step.is-ended .strip-state { color: var(--error); }
+.strip-dot { grid-area: dot; align-self: center; position: relative; width: 2rem; height: 2rem; border-radius: 50%;
+  display: grid; place-items: center; background: var(--gray-100); color: var(--gray-500);
+  font-size: var(--text-body2); font-weight: 600; }
+.strip-step.is-done > .strip-dot, .strip-step.is-current > .strip-dot, .strip-mini.is-done .strip-dot,
+.people-tile .strip-dot { background: var(--teal-500); color: #fff; }
+.strip-step.is-current > .strip-dot { box-shadow: 0 0 0 3px var(--teal-100); }
+.strip-step.is-current.is-mine > .strip-dot { background: var(--warning); box-shadow: 0 0 0 3px var(--warning-bg); }
+.strip-tick { position: absolute; right: -3px; bottom: -3px; width: 14px; height: 14px; border-radius: 50%;
+  display: grid; place-items: center; background: #fff; color: var(--teal-500); box-shadow: 0 0 0 1px var(--teal-500); }
+.strip-tick svg { width: 10px; height: 10px; }
+.strip-meta { grid-area: meta; align-self: end; min-width: 0; display: flex; flex-wrap: wrap; column-gap: 0.375rem;
+  font-size: 0.75rem; line-height: 1.35; color: var(--gray-500); }
+.strip-meta > span + span::before { content: "·"; margin-right: 0.375rem; }
+.strip-phone { font-family: var(--font-mono); white-space: nowrap; cursor: help; }
+.strip-name { grid-area: name; align-self: start; min-width: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.3;
+  color: var(--gray-700); overflow-wrap: anywhere; }
+.strip-sub { grid-area: sub; margin-top: var(--space-1); font-size: 0.75rem; line-height: 1.35; color: var(--gray-500); }
+.strip-toggle { grid-area: toggle; justify-self: start; margin-top: var(--space-2); appearance: none; border: 0; background: none;
+  padding: 0; font: inherit; font-size: 0.75rem; font-weight: 600; color: var(--teal-600); cursor: pointer; }
+.strip-toggle::after { content: " ▾"; }
+.strip-step.is-open .strip-toggle::after { content: " ▴"; }
+.strip-group { grid-area: group; margin-top: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); }
+.strip-group-title { margin: 0 0 var(--space-1); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--gray-400); }
+.strip-group-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--space-2); }
+/* Small person card inside an open stage, and the thin People tile — same parts, no stage label. */
+.strip-mini, .people-tile { position: relative; min-width: 0; display: grid; grid-template-columns: 1.75rem minmax(0, 1fr);
+  grid-template-areas: "dot meta" "dot name" "sub sub"; column-gap: var(--space-2); padding: var(--space-2) var(--space-3);
+  background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-md); }
+.strip-mini .strip-dot, .people-tile .strip-dot { width: 1.75rem; height: 1.75rem; font-size: 0.75rem; }
+.strip-mini.is-mine { box-shadow: inset 0 0 0 2px var(--warning); border-color: var(--warning); }
+.strip-mini .strip-name, .people-tile .strip-name { font-size: var(--text-body2); }
+.people-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--space-2); }
+@container strip (max-width: 36rem) {
+  .strip { grid-template-columns: minmax(0, 1fr) !important; gap: var(--space-2); }
+  .strip-step + .strip-step::before { top: calc(-1 * var(--space-2) - 1px); left: calc(var(--space-4) + 1rem - 1px);
+    width: 2px; height: var(--space-2); }
+}
+
+/* New Project form: the strip sits under the title, above the form card (PRJ-3). */
+.approval-chain { margin: 0 0 var(--space-4); }
+
+/* Approval strip as pills (UI-42, 2026-12-04, user — ESTEM request-new-v3): every stage, status dot + name; hover or
+   focus floats the people card under the pill (not a modal: nothing is blocked, it closes when the pointer leaves). */
+.ap-chain { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.ap-step { position: relative; flex: 0 0 auto; }
+.ap-pill { display: inline-flex; align-items: center; gap: 0.4375rem; height: 2rem; margin: 0; padding: 0 0.875rem 0 0.375rem;
+  border: 1px solid transparent; border-radius: 999px; background: var(--gray-100); color: var(--gray-700); font: inherit;
+  font-size: var(--text-body1); font-weight: 500; line-height: 1; white-space: nowrap; cursor: default; }
+.ap-pill:hover, .ap-step:focus-within .ap-pill { background: var(--gray-200); }
+.ap-pill:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+.ap-step.is-current .ap-pill { font-weight: 600; }
+.ap-step.is-todo .ap-pill { color: var(--gray-500); }
+.ap-step.is-mine .ap-pill { background: var(--warning-bg); border-color: var(--warning); }
+.ap-count { font-weight: 400; color: var(--gray-500); }
+.ap-count::before { content: "· "; }
+.ap-dot { flex: 0 0 auto; position: relative; width: 1.25rem; height: 1.25rem; border-radius: 50%; display: grid; place-items: center; }
+.ap-dot svg { width: 0.75rem; height: 0.75rem; }
+.ap-dot.is-done { background: var(--success); color: #fff; }
+.ap-dot.is-ended { background: var(--error); color: #fff; }
+.ap-dot.is-ended svg { width: 0.625rem; height: 0.625rem; }
+/* Approval chain as threads (PRJ-3, 2026-12-07 — AJ's sketch, ESTEM stepper look): rows Project · MOU · Ethics on
+   shared columns. Lines run through the node centres (0.875rem down); the MOU rises into the project line at the left
+   edge of the Dean's column. */
+.at-chain { display: grid; grid-template-columns: auto repeat(var(--at-cols), minmax(0, 1fr)); gap: 0; }
+.at-label { padding: 0.375rem var(--space-4) 0 0; font-size: 0.8125rem; line-height: 1.25; font-weight: 600; color: var(--gray-500); }
+.at-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); min-width: 0; padding-bottom: var(--space-4); }
+.at-stage::before, .at-stage::after,
+.at-side.is-start::after, .at-side.is-line::after, .at-side.is-end::before { content: ""; position: absolute; top: 0.875rem; height: 2px; margin-top: -1px; background: var(--gray-200); }
+.at-stage::before { left: 0; right: 50%; }
+.at-stage::after { left: 50%; right: 0; }
+.at-stage.is-first::before, .at-stage.is-last::after { display: none; }
+.at-stage.is-done::after, .at-stage.is-done + .at-stage::before { background: var(--teal-500); }
+.at-side.is-start::after { left: 50%; right: 0; }
+.at-side.is-line::after { left: 0; right: 0; }
+.at-side.is-end::before { left: 0; right: 50%; }
+.at-stage.has-join { background: linear-gradient(var(--gray-200), var(--gray-200)) 0 0.875rem / 2px calc(100% - 0.875rem) no-repeat; }
+.at-side.is-join { background: linear-gradient(var(--gray-200), var(--gray-200)) 0 0 / 2px 0.875rem no-repeat; }
+.at-node-wrap { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 0.375rem; max-width: 100%; padding: 0 0.25rem; text-align: center; }
+.at-node { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: #fff; color: var(--gray-400); box-shadow: inset 0 0 0 1.5px var(--gray-300); }
+.at-node svg { width: 1rem; height: 1rem; }
+.at-node-wrap.is-done .at-node { background: var(--teal-500); color: #fff; box-shadow: none; }
+.at-node-wrap.is-current .at-node { background: var(--teal-50); color: var(--teal-600); box-shadow: inset 0 0 0 2px var(--teal-500); }
+.at-node-wrap.is-ended .at-node { background: var(--error); color: #fff; box-shadow: none; }
+.at-name { font-size: 0.8125rem; line-height: 1.25; color: var(--gray-500); overflow-wrap: anywhere; }
+.at-role { margin-top: -0.25rem; font-size: 0.75rem; line-height: 1.25; color: var(--gray-400); overflow-wrap: anywhere; }
+.at-node-wrap.is-done .at-name { color: var(--gray-700); }
+.at-node-wrap.is-current .at-name { color: var(--teal-700); font-weight: 600; }
+.at-note { margin: var(--space-1) 0 0; }
+.approval-threads { margin-top: var(--space-6); }
+.approval-threads > h3 { margin: 0 0 var(--space-4); font-size: 0.875rem; font-weight: 600; line-height: 1.4; color: var(--gray-700); }
+
+.ap-dot.is-current { background: var(--warning); }
+.ap-dot.is-current::after { content: ""; width: 0.625rem; height: 0.5625rem; background: #fff; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.ap-dot.is-todo { background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray-300); }
+.ap-pop { position: absolute; z-index: 20; top: calc(100% + var(--space-2)); left: 0; min-width: 16rem; max-width: min(22rem, 90vw);
+  padding: var(--space-3) 0.875rem; background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-menu);
+  box-shadow: var(--shadow-menu); display: none; }
+.ap-step:hover > .ap-pop, .ap-step:focus-within > .ap-pop { display: block; }
+.ap-step.is-right > .ap-pop { left: auto; right: 0; } /* pills in the right half open leftwards (set by UI.alignApPops) */
+.ap-pop-title, .ap-pop-group { margin: 0 0 var(--space-2); font-size: var(--text-body2); font-weight: 700; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--gray-500); }
+.ap-pop-list + .ap-pop-group { margin-top: var(--space-3); }
+.ap-pop-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.ap-pop-item { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-2); row-gap: 0.125rem; align-items: start; }
+.ap-pop-item + .ap-pop-item { padding-top: var(--space-2); border-top: 1px solid var(--gray-100); }
+.ap-pop-item > .ap-dot { grid-row: span 3; margin-top: 0.0625rem; }
+.ap-pop-item.is-mine .ap-pop-line { color: var(--gray-700); font-weight: 600; }
+.ap-pop-role { font-size: var(--text-body2); font-weight: 600; color: var(--gray-500); }
+.ap-pop-name { font-size: var(--text-body1); font-weight: 600; color: var(--gray-700); }
+.ap-pop-line { font-size: var(--text-body2); color: var(--gray-500); }
+.ap-phone { font-family: var(--font-mono); white-space: nowrap; cursor: help; }
+
+/* Section cards (UI-51, 2026-12-04, user — ESTEM request-new-v3): the form is no box itself; each .form-section is a
+   white card with its heading, cards 16 px apart. Opt in with .form-cards on the form (pages move over one by one). */
+.form-card.form-cards { background: none; border: 0; border-radius: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.form-card.form-cards > .form-section, .form-card.form-cards > .card-section, .form-card.form-cards .section-card { margin: 0; padding: var(--space-5) var(--space-6); border: 0;
+  border-radius: var(--radius-md); background: var(--surface); }
+.form-card.form-cards > .form-section > .section-heading, .form-card.form-cards > .card-section > .section-heading,
+.form-card.form-cards .section-card > .section-heading { margin: 0 0 var(--space-5); }
+/* A wrapper div between the form and its cards (New Project #step1Card) steps aside, so the cards stay 16 px apart. */
+.form-card.form-cards > .cards-pass { display: contents; }
+/* Groups merged into one card are just more fields: 24 px apart, like any field. */
+.section-card > .card-group + .card-group { margin-top: var(--space-5); }
+.form-card.form-cards > .form-errors, .form-card.form-cards > .form-actions { margin: 0; }
+.form-card.form-cards[hidden], .form-card.form-cards > [hidden], .form-card.form-cards > .cards-pass > [hidden] { display: none; }
+
+/* View pages (UI-50, 2026-12-04): sections outside the card stack (Budget, Decision) look the same and sit 16 px below it. */
+.detail-card.section-card { border: 0; border-radius: var(--radius-md); padding: var(--space-5) var(--space-6); }
+.form-cards + .detail-card.section-card, .detail-card.section-card + .detail-card.section-card,
+.form-cards ~ .detail-card.section-card { margin-top: var(--space-4); }
+/* Groups inside a card: the first sits under the heading, the rest 16 px apart. */
+.section-card > .card-section { margin-top: var(--space-5); } /* UI-60: same 24 as field → field */
+.section-card > .card-section:first-child, .section-card > .section-heading + .card-section { margin-top: 0; }
+.section-card > .record-head:last-child, .section-card > .record-head + .card-section:empty { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
+
+/* UI-60 (8 Dec): a card heading with a hint under it — heading → hint 4, hint → first item 24 (ESTEM form). */
+.form-card.form-cards .section-card > .section-heading:has(+ .hint) { margin-bottom: var(--space-1); }
+.form-card.form-cards .section-card > .section-heading + .hint { margin: 0 0 var(--space-5); }
+
+/* Step form (PRJ-2, 2026-12-08, user): New Project shows one step at a time. ESTEM stepper look (same nodes as the
+   approval threads): circles on a 2px line, labels under; current = teal ring, done = teal fill with a tick. */
+.is-stepped [data-step]:not(.is-step-on) { display: none !important; }
+.form-stepper { display: flex; list-style: none; margin: 0 0 var(--space-5); padding: var(--space-4) 0 0; scroll-margin-top: 6rem; }
+.fs-step { position: relative; flex: 1 1 0; min-width: 0; }
+.fs-step + .fs-step::before { content: ""; position: absolute; top: calc(var(--space-4) - var(--space-4) + 0.8125rem); right: 50%; width: 100%; height: 2px; background: var(--gray-200); }
+.fs-step.is-done + .fs-step::before, .fs-step.is-done + .fs-step.is-current::before { background: var(--teal-500); }
+.fs-btn { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 0.375rem; width: 100%; padding: 0 0.25rem; border: 0; background: none; font: inherit; cursor: pointer; text-align: center; }
+.fs-btn:disabled { cursor: default; }
+.fs-node { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: #fff; color: var(--gray-400); box-shadow: inset 0 0 0 1.5px var(--gray-300); font-size: 0.8125rem; font-weight: 600; }
+.fs-node svg { width: 1rem; height: 1rem; }
+.fs-step.is-done .fs-node { background: var(--teal-500); color: #fff; box-shadow: none; }
+.fs-step.is-current .fs-node { background: var(--teal-50); color: var(--teal-600); box-shadow: inset 0 0 0 2px var(--teal-500); }
+.fs-label { font-size: 0.8125rem; line-height: 1.25; color: var(--gray-500); }
+.fs-step.is-done .fs-label { color: var(--gray-700); }
+.fs-step.is-current .fs-label { color: var(--teal-700); font-weight: 600; }
+.fs-btn:not(:disabled):hover .fs-label { text-decoration: underline; }
+.step-nav .wizard-footer { margin-top: var(--space-5); }
+/* Step 3 — Start the MOU (PRJ-10, 2026-12-08): what earlier steps said, read-only, then the few MOU questions. */
+.mou-step-lede { margin: 0 0 var(--space-3); }
+.mou-step-from { margin-bottom: var(--space-5); padding: var(--space-4); border-radius: var(--radius-md); background: var(--gray-50, #f7f7f8); }
+.mou-step-from { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-3) var(--space-5); }
+.mou-step-from .detail-field { margin: 0; }
+.doc-link-list { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+#mouStepCard .contact-box { margin-bottom: var(--space-4); }
+
+/* Table pages (UI-63, user 10 Dec): a bar under any table of more than 25 rows — "1–25 of 98" and Rows per page on
+   the left, Previous · page numbers · Next on the right. Text buttons, no icons; the current page teal and semibold. */
+.table-pager { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin-top: var(--space-3);
+  font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-500); }
+.table-pager-info { margin: 0; white-space: nowrap; }
+.table-pager-size { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+.table-pager-size .field-select { padding: var(--space-1) var(--space-2); }
+.table-pager-pages { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; }
+.table-pager-btn { min-width: 2rem; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-md); background: none;
+  font: inherit; color: var(--teal-600); cursor: pointer; }
+.table-pager-btn:hover:not(:disabled) { background: var(--teal-50); }
+.table-pager-btn.is-current { color: var(--gray-700); font-weight: 600; cursor: default; background: none; }
+.table-pager-btn:disabled { color: var(--gray-400); cursor: default; }
+.table-pager-btn:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 1px; }
+.table-pager-gap { padding: 0 var(--space-1); color: var(--gray-400); }

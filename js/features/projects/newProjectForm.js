@@ -62,12 +62,25 @@
   // Real IITB faculty directory (916 people, all departments) — see js/facultyDirectorySeed.js.
   const FACULTY_LIST = (global.MyIITB && global.MyIITB.FACULTY_DIRECTORY) || [];
 
+  /* "In which department will this project run?" (PRJ-1, 10 Dec, user): the PI's own department plus its associated
+     departments. There is no real list of associations yet, so these temporary links stand in (PENDING). Other
+     departments get only their own. Office of Dean R&D is there for Internal projects only. */
+  const TEMP_DEPT_LINKS = {
+    'Industrial Design Centre': ['Computer Science and Engineering', 'Centre for Technology Alternatives for Rural Areas', 'Educational Technology']
+  };
   function populateDepartmentSelect() {
     const sel = document.getElementById('fDepartment');
     if (!sel) return;
-    const depts = Array.from(new Set(FACULTY_LIST.map((f) => f.dept).filter(Boolean))).sort();
-    const options = ['Office of Dean R&D'].concat(depts);
-    sel.innerHTML = options.map((d) => '<option value="' + MyIITB.UI.escapeHtml(d) + '">' + MyIITB.UI.escapeHtml(d) + '</option>').join('');
+    const own = sessionCtx.dept || 'Industrial Design Centre';
+    const options = [own].concat(TEMP_DEPT_LINKS[own] || []);
+    if (currentType === 'internal') options.unshift('Office of Dean R&D');
+    const keep = sel.value;
+    const key = options.join('|');
+    if (sel.dataset.key !== key) {
+      sel.dataset.key = key;
+      sel.innerHTML = options.map((d) => '<option value="' + MyIITB.UI.escapeHtml(d) + '">' + MyIITB.UI.escapeHtml(d) + '</option>').join('');
+    }
+    if (keep && options.indexOf(keep) !== -1) sel.value = keep;
   }
 
   const FACILITY_OPTIONS = [
@@ -90,6 +103,9 @@
   let ethicsStatus = 'none';
   let ethicsDoc = '';
   let ethicsDeclared = false;
+  let ethicsBoards = {}; // { irb: { status: 'none' | 'review' | 'received', doc } } — the ticked board options (PRJ-13)
+  let ethicsSafety = false; // Chemicals or radiation ticked
+  let ethicsSafetyAck = false;
   let selectedCoPis = [];
   let seedBase = [
     { label: 'Laptop', remarks: '', amount: 200000 },
@@ -108,6 +124,8 @@
   let installmentCount = 1;
   let installmentAmounts = [];
   let installmentsCustom = false;
+  let ddfParentPct = null; // parent department's share of the DDF part, %: empty until the PI types it (PRJ-20, 10 Dec)
+  let piDays = ''; // consultancy: the PI's expected involvement, days (PRJ-47)
   let financeSyncing = false;
   let institutionCount = 0;
 
@@ -144,27 +162,63 @@
           <input class="field-input" id="fInstTan${n}" placeholder="Enter TAN">
         </div>
       </div>
-      <div class="form-row">
-        <div class="form-field">
-          <label for="fInstContactName${n}">Contact person Name <span class="opt-mark">(optional)</span></label>
-          <input class="field-input" id="fInstContactName${n}" placeholder="Enter contact name">
-        </div>
-        <div class="form-field">
-          <label for="fInstContactDesignation${n}">Contact person Designation <span class="opt-mark">(optional)</span></label>
-          <input class="field-input" id="fInstContactDesignation${n}" placeholder="Enter designation">
-        </div>
+      <div class="form-field">
+        <label for="fInstEmail${n}">Client email <span class="opt-mark">(optional)</span></label>
+        <input class="field-input" type="email" id="fInstEmail${n}" placeholder="Office email, e.g. for invoices">
       </div>
-      <div class="form-row">
-        <div class="form-field">
-          <label for="fInstContactPhone${n}">Contact No <span class="opt-mark">(optional)</span></label>
-          <input class="field-input" id="fInstContactPhone${n}" placeholder="Enter contact number">
-        </div>
-        <div class="form-field">
-          <label for="fInstContactEmail${n}">Email Id <span class="opt-mark">(optional)</span></label>
-          <input class="field-input" type="email" id="fInstContactEmail${n}" placeholder="Enter email">
-        </div>
+      <div class="contact-boxes" data-owner="${n}">
+        ${contactBoxHtml(n, 0)}
       </div>
+      <button class="btn-tag add-contact-btn" type="button" data-owner="${n}">+ Add contact</button>
     </div>`;
+  }
+
+  /* ---------- Contact boxes (PRJ-7, 2026-12-08, user): each client holds a list of contact people, one sub-box each,
+     + Add contact under them. The first box keeps the old ids (fContact* / fInstContact*<n>) so stored drafts still
+     read; added boxes get fCt_<owner>_<k>_<field>. owner = 'main' or the additional client's number. */
+  const CONTACT_FIELDS = [['name', 'Name', 'Enter contact name', 'text'], ['designation', 'Designation', 'Enter designation', 'text'],
+    ['phone', 'Phone', 'Enter contact number', 'text'], ['email', 'Email', 'Enter email', 'email']];
+  function contactFieldId(owner, k, f) {
+    if (Number(k) === 0) {
+      const cap = f.charAt(0).toUpperCase() + f.slice(1);
+      return String(owner) === 'main' ? 'fContact' + cap : 'fInstContact' + cap + owner;
+    }
+    return 'fCt_' + owner + '_' + k + '_' + f;
+  }
+  function contactBoxHtml(owner, k) {
+    const fld = (x) => '<div class="form-field"><label for="' + contactFieldId(owner, k, x[0]) + '">' + x[1] + ' <span class="opt-mark">(optional)</span></label>' +
+      '<input class="field-input" type="' + x[3] + '" id="' + contactFieldId(owner, k, x[0]) + '" data-f="' + x[0] + '" placeholder="' + x[2] + '"></div>';
+    return '<div class="contact-box" data-k="' + k + '">' +
+      '<div class="contact-box-head"><p class="contact-box-title">Contact person' + (k ? ' ' + (Number(k) + 1) : '') + '</p>' +
+      (k ? '<button class="copi-remove contact-remove" type="button" aria-label="Remove contact" title="Remove"><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg></button>' : '') + '</div>' +
+      '<div class="form-row">' + fld(CONTACT_FIELDS[0]) + fld(CONTACT_FIELDS[1]) + '</div>' +
+      '<div class="form-row">' + fld(CONTACT_FIELDS[2]) + fld(CONTACT_FIELDS[3]) + '</div></div>';
+  }
+  function contactBoxesFor(owner) {
+    return document.querySelector('.contact-boxes[data-owner="' + owner + '"]');
+  }
+  function addContactBox(owner, k) {
+    const wrap = contactBoxesFor(owner);
+    if (!wrap) return;
+    if (k == null) k = Math.max(0, ...Array.from(wrap.querySelectorAll('.contact-box')).map((b) => Number(b.dataset.k) || 0)) + 1;
+    wrap.insertAdjacentHTML('beforeend', contactBoxHtml(owner, k));
+  }
+  function readContacts(owner) {
+    const wrap = contactBoxesFor(owner);
+    if (!wrap) return [];
+    return Array.from(wrap.querySelectorAll('.contact-box')).map((b) => {
+      const o = {};
+      b.querySelectorAll('[data-f]').forEach((el) => { o[el.dataset.f] = (el.value || '').trim(); });
+      return o;
+    }).filter((c) => c.name || c.designation || c.phone || c.email);
+  }
+  function wireContactBoxes() {
+    document.getElementById('newProjectRoot').addEventListener('click', (e) => {
+      const add = e.target.closest('.add-contact-btn');
+      if (add) { addContactBox(add.dataset.owner); return; }
+      const rm = e.target.closest('.contact-remove');
+      if (rm) { rm.closest('.contact-box').remove(); scheduleAutosave(); }
+    });
   }
 
   /* ---------- Client lookup (Phase 2 · 3.2) — fictional directory in js/clientDirectorySeed.js ---------- */
@@ -232,7 +286,9 @@
         contactName: val(ids.contactName),
         contactDesignation: val(ids.contactDesignation),
         contactPhone: val(ids.contactPhone),
-        contactEmail: val(ids.contactEmail)
+        contactEmail: val(ids.contactEmail),
+        email: val('fInstEmail' + b.dataset.inst),
+        contacts: readContacts(b.dataset.inst)
       };
     }).filter((c) => c.name);
   }
@@ -257,10 +313,24 @@
      The PI sets each co-PI's RDF share when picking them; the PI keeps the rest. Sponsored overheads:
      70% IRCC, 15% to the PIs' RDFs and 15% to the departments' DDFs, both by those shares (State.sponsoredOhShares). */
   let sharesByHand = false;
+  // RDF table (PRJ-4, 2026-12-08, user): every row editable, the PI's too. Until the PI types, even split (PI takes
+  // the rounding); after, the PI's typed value (piShareHand) stands and the total may be off 100 — red, blocks submit.
+  let piShareHand = null;
   function coPiShareSum() {
     return selectedCoPis.reduce((s, f) => s + (Number(f.share) || 0), 0);
   }
-  function piShare() { return Math.max(0, 100 - coPiShareSum()); }
+  function piShare() {
+    if (sharesByHand && piShareHand != null && selectedCoPis.length) return piShareHand;
+    return Math.max(0, 100 - coPiShareSum());
+  }
+  function shareTotal() { return piShare() + coPiShareSum(); }
+  // How far a share is from the even split, for the grey +/− beside it (form only, never on View / Approve).
+  function shareDelta(v) {
+    const n = selectedCoPis.length + 1;
+    if (n < 2) return '';
+    const d = Math.round((Number(v) || 0) - 100 / n);
+    return d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) : '';
+  }
   function projectDept() { return (document.getElementById('fDepartment') || {}).value || sessionCtx.dept || ''; }
   function rdfPeople() {
     const pi = { name: sessionCtx.name || 'PI', code: sessionCtx.code || '', role: 'PI', dept: projectDept(), share: 100 };
@@ -270,13 +340,14 @@
   }
   // Until the PI types a share, everyone gets an even split (the PI's row takes what is left over).
   function evenShares() {
-    if (sharesByHand || !selectedCoPis.length) return;
+    if (sharesByHand || !selectedCoPis.length) { if (!selectedCoPis.length) piShareHand = null; return; }
+    piShareHand = null;
     const each = Math.floor(100 / (selectedCoPis.length + 1));
     selectedCoPis.forEach((f) => { f.share = each; });
   }
 
   function ohShareList(oh) {
-    return MyIITB.State.sponsoredOhShares(oh, rdfPeople(), sessionCtx.dept);
+    return MyIITB.State.sponsoredOhShares(oh, rdfPeople(), sessionCtx.dept, ddfParentPct);
   }
 
   let ohBreakdownOpen = false;
@@ -289,21 +360,44 @@
     if (box) box.hidden = !show;
     if (!show) return;
     const UI = MyIITB.UI;
-    if (currentType === 'consultancy') {
-      // Consultancy: only the big portions — DDF, IRCC, Institute. The overheads row above stays what the client
-      // pays; the note says why these add up to more (the institute's 30% of the fees is in here too).
-      const c = MyIITB.State.consultancyShares(feesTotal(), frozenOh, projectDeptsForDdf());
-      wrap.innerHTML = '<p class="oh-shares-title">Includes the institute’s 30% share of the fees</p>' + c.summary.map((r) =>
-        '<div class="budget-row oh-share-row" title="' + UI.escapeHtml(r.title) + '"><span class="b-label">' + UI.escapeHtml(r.label) + '</span>' +
-        '<span class="b-value b-plain">' + formatInr(r.amount) + '</span></div>'
+    // Consultancy: only the big portions — DDF, IRCC, Institute. The overheads row above stays what the client pays;
+    // the note says why these add up to more (the institute's 30% of the fees is in here too). Its DDF splits as on
+    // Sponsored (PRJ-20, 10 Dec): the parent department's % first, the rest by RDF share.
+    // Sponsored (2026-11-19, user): 70% IRCC, 15% RDFs, 15% DDFs by RDF share.
+    // Parent department row (PRJ-20): its own row with a % box, empty until the PI types it; the other DDF rows split the rest.
+    const rows = currentShareRows();
+    const amountText = (r) => (r.parent && r.parentEmpty ? '—' : formatInr(r.amount));
+    wrap.innerHTML = (currentType === 'consultancy' ? '<p class="oh-shares-title">Includes the institute’s 30% share of the fees</p>' : '') + rows.map((r) =>
+        '<div class="budget-row oh-share-row' + (r.parent ? ' oh-parent-row' : '') + '"' + (r.title ? ' title="' + UI.escapeHtml(r.title) + '"' : '') + '><span class="b-label">' + UI.escapeHtml(ddfLabel(r.label)) +
+        (r.parent ? ' <span class="oh-parent-pct"><input class="field-input oh-parent-input" type="text" inputmode="numeric" id="ddfParentPct" value="' +
+          (r.parentPct == null ? '' : r.parentPct) + '" placeholder="—" aria-label="Your department’s share of the DDF, %"> % of DDF</span>' : '') + '</span>' +
+        '<span class="b-value b-plain">' + amountText(r) + '</span></div>'
       ).join('');
-      return;
+    const pin = document.getElementById('ddfParentPct');
+    if (pin) {
+      pin.addEventListener('input', () => {
+        pin.value = pin.value.replace(/\D/g, '').slice(0, 3);
+        ddfParentPct = pin.value === '' ? null : Math.min(100, Number(pin.value));
+        pin.classList.remove('field-invalid');
+        const amt = currentShareRows();
+        wrap.querySelectorAll('.oh-share-row').forEach((row, i) => { const v = row.querySelector('.b-value'); if (v && amt[i]) v.textContent = amountText(amt[i]); });
+        paintShareTotals(document.getElementById('coPiChips'));
+      });
+      pin.addEventListener('blur', () => { pin.value = ddfParentPct == null ? '' : String(ddfParentPct); });
     }
-    // Sponsored (2026-11-19, user): 70% IRCC, 30% shared equally by the departments involved — no longer provisional.
-    wrap.innerHTML = ohShareList(frozenOh).map((r) =>
-        '<div class="budget-row oh-share-row"><span class="b-label">' + UI.escapeHtml(ddfLabel(r.label)) + '</span>' +
-        '<span class="b-value b-plain">' + formatInr(r.amount) + '</span></div>'
-      ).join('');
+  }
+  /** The share rows under Overheads for the type on the form (Sponsored: ohShareList; Consultancy: the summary). */
+  function currentShareRows() {
+    if (currentType === 'consultancy') {
+      return MyIITB.State.consultancyShares(feesTotal(), frozenOh, projectDeptsForDdf(),
+        { people: rdfPeople(), piDept: sessionCtx.dept, parentPct: ddfParentPct }).summary;
+    }
+    return ohShareList(frozenOh);
+  }
+  /** The parent department row shows (PRJ-20): Sponsored or Consultancy run outside the PI's own department. */
+  function parentDdfShown() {
+    const own = sessionCtx.dept || '';
+    return (currentType === 'sponsored' || currentType === 'consultancy') && !!own && !/dean r&d/i.test(own) && own !== projectDept();
   }
 
   function feesTotal() {
@@ -459,6 +553,26 @@
     }).join('');
   }
 
+  /* Linked MOU's contact (PRJ-10, 2026-12-10, user): read-only, read live from the MOU; nothing the PI typed changes. */
+  function renderMouLinkContact() {
+    const box = document.getElementById('mouLinkContact');
+    const sel = document.getElementById('fMouLink');
+    if (!box) return;
+    const State = MyIITB.State;
+    const UI = MyIITB.UI;
+    const mou = sel && sel.value ? State.findById('mous', sel.value) : null;
+    if (!mou) { box.innerHTML = ''; return; }
+    const from = UI.escapeHtml(mou.code || mou.id || 'the MOU');
+    const rows = State.mouContactsOf ? State.mouContactsOf(mou) : [];
+    if (!rows.length) { box.innerHTML = '<p class="hint mou-link-contact-none">No contact on the MOU yet · from ' + from + '</p>'; return; }
+    const v = (x) => UI.escapeHtml(x || '—');
+    box.innerHTML = rows.map((c, i) => `<div class="contact-box view-contact-box mou-link-contact">
+        <p class="contact-box-title">MOU contact${rows.length > 1 ? ' ' + (i + 1) : ''} <span class="hint">· from ${from}</span></p>
+        <div class="view-qa-row"><div class="detail-field"><p class="d-label">Name</p><p class="d-value">${v(c.name)}</p></div><div class="detail-field"><p class="d-label">Designation</p><p class="d-value">${v(c.designation)}</p></div></div>
+        <div class="view-qa-row"><div class="detail-field"><p class="d-label">Email</p><p class="d-value">${v(c.email)}</p></div><div class="detail-field"><p class="d-label">Phone</p><p class="d-value num">${v(c.phone)}</p></div></div>
+      </div>`).join('');
+  }
+
   function renderMouContext() {
     const ctx = document.getElementById('mouContext');
     const block = document.getElementById('mouBlock');
@@ -472,31 +586,71 @@
       ctx.innerHTML = `<div class="form-field" style="margin-bottom:0;">
         <label for="fMouLink">Link to an MOU</label>
         <select class="field-select" id="fMouLink">${activeMouOptionsHtml()}</select>
-      </div>`;
+      </div>
+      <div id="mouLinkContact" class="mou-link-contact-wrap"></div>`;
+      document.getElementById('fMouLink').addEventListener('change', renderMouLinkContact);
     } else {
-      ctx.innerHTML = `<div class="info-notice" style="margin:0;">Project approval is subject to MOU approval.</div>`;
+      ctx.innerHTML = '';
     }
+    const box = document.getElementById('mouNewBox');
+    if (box) box.hidden = mouHasActive !== 'no';
+    if (mouHasActive === 'no') syncMouStart();
   }
 
   function isSeedLike() {
     return currentType === 'internal';
   }
 
-  /* Ethics checkboxes (AJ review 2026-11-20): A and B can both be ticked; "none of the above" (C) is the default and
-     is unticked + greyed out while A or B is ticked. A or B ticked = clearance needed (ethicsProposalType "A", "B" or
-     "A + B"); the declaration line under the boxes says submitting starts it. */
+  /* Ethics by committee (PRJ-12, PRJ-13, 2026-12-10, user): tick any combination. Each board option shows its status
+     (Not initiated · In process · Received) on the right of its row; Received → Link document. Chemicals or radiation
+     needs only an acknowledgement. "None of these" is exclusive. A notice names each board to apply to and links its page. */
+  function ethicsOpts() { return (MyIITB.State.ethicsOptions || []); }
+  function renderEthicsRows() {
+    const host = document.getElementById('ethicsChecks');
+    if (!host || host.dataset.drawn) return;
+    const esc = MyIITB.UI.escapeHtml;
+    const st = MyIITB.State.ethicsStatusLabel || {};
+    host.innerHTML = ethicsOpts().map((o) => `<div class="ethics-row" data-key="${o.key}">
+        <label class="radio-option"><input type="checkbox" name="fEthics" value="${o.key}"> <span><strong>${esc(o.name)}</strong> <span class="hint">· ${esc(o.examples)}</span></span></label>
+        ${o.board ? `<div class="ethics-side" hidden>
+          <select class="field-select ethics-status" aria-label="${esc(o.board)} clearance status">${['none', 'review', 'received'].map((v) => '<option value="' + v + '">' + esc(st[v] || v) + '</option>').join('')}</select>
+          <button type="button" class="link-btn ethics-doc" hidden>Link document</button>
+        </div>` : ''}
+      </div>`).join('') + `<div class="ethics-row" data-key="none">
+        <label class="radio-option"><input type="checkbox" name="fEthics" value="none"> <span><strong>None of these</strong></span></label>
+      </div>`;
+    host.dataset.drawn = '1';
+    host.querySelectorAll('input[name="fEthics"]').forEach((b) => b.addEventListener('change', renderEthicsContext));
+    host.querySelectorAll('.ethics-status').forEach((s) => s.addEventListener('change', () => {
+      const k = s.closest('.ethics-row').dataset.key;
+      ethicsBoards[k] = Object.assign({}, ethicsBoards[k], { status: s.value });
+      syncEthicsStatus();
+    }));
+    // Prototype: Link document takes a dummy file named after the board.
+    host.querySelectorAll('.ethics-doc').forEach((b) => b.addEventListener('click', () => {
+      const k = b.closest('.ethics-row').dataset.key;
+      const o = ethicsOpts().find((x) => x.key === k) || {};
+      ethicsBoards[k] = Object.assign({}, ethicsBoards[k], { doc: (o.board || 'Ethics') + '_clearance.pdf' });
+      syncEthicsStatus();
+    }));
+  }
+
   function renderEthicsContext() {
+    renderEthicsRows();
     const boxes = Array.from(document.querySelectorAll('input[name="fEthics"]'));
     if (!boxes.length) return;
-    const none = boxes.find((b) => b.value === 'C');
-    const picked = boxes.filter((b) => b.value !== 'C' && b.checked).map((b) => b.value);
+    const none = boxes.find((b) => b.value === 'none');
+    const picked = boxes.filter((b) => b.value !== 'none' && b.checked).map((b) => b.value);
     const any = picked.length > 0;
-    // No default tick (AJ B12, 2026-11-24): the PI picks A / B or the declaration; A or B still clears the declaration.
     if (any) none.checked = false;
     none.disabled = any;
     none.closest('.radio-option').classList.toggle('is-soon', any);
+    const next = {};
+    picked.forEach((k) => { if (k !== 'chem') next[k] = ethicsBoards[k] || { status: 'none', doc: '' }; });
+    ethicsBoards = next;
+    ethicsSafety = picked.indexOf('chem') !== -1;
     ethicsNeededChoice = any ? 'yes' : none.checked ? 'no' : '';
-    ethicsProposalType = picked.join(' + ');
+    ethicsProposalType = ethicsOpts().filter((o) => picked.indexOf(o.key) !== -1).map((o) => o.board || o.name).join(' · ');
     ethicsHasExisting = '';
     const meta = document.getElementById('ethicsMeta');
     if (meta) meta.hidden = !any;
@@ -504,44 +658,52 @@
   }
 
   function syncEthicsStatus() {
-    const picked = document.querySelector('input[name="fEthicsStatus"]:checked');
-    ethicsStatus = picked ? picked.value : 'none';
-    const received = ethicsStatus === 'received';
-    const docField = document.getElementById('ethicsDocField');
-    if (docField) docField.hidden = !received;
+    const keys = Object.keys(ethicsBoards);
+    const sts = keys.map((k) => ethicsBoards[k].status || 'none');
+    // Overall, for older readers (ethicsClearanceInfo): received only when all are; review when any is in process.
+    ethicsStatus = !keys.length ? 'none' : sts.every((s) => s === 'received') ? 'received' : sts.some((s) => s !== 'none') ? 'review' : 'none';
+    ethicsDoc = (keys.map((k) => ethicsBoards[k].doc).filter(Boolean)[0]) || '';
+    document.querySelectorAll('#ethicsChecks .ethics-row').forEach((row) => {
+      const k = row.dataset.key;
+      const side = row.querySelector('.ethics-side');
+      if (!side) return;
+      const b = ethicsBoards[k];
+      side.hidden = !b;
+      if (!b) return;
+      const sel = side.querySelector('.ethics-status');
+      if (sel.value !== (b.status || 'none')) sel.value = b.status || 'none';
+      const doc = side.querySelector('.ethics-doc');
+      doc.hidden = b.status !== 'received';
+      doc.textContent = b.doc || 'Link document';
+      doc.classList.toggle('has-file', !!b.doc);
+    });
+    const esc = MyIITB.UI.escapeHtml;
+    const where = document.getElementById('ethicsWhere');
+    if (where) {
+      const lines = ethicsOpts().filter((o) => ethicsBoards[o.key]).map((o) =>
+        `<p>Get approval from the <a href="${o.url}" target="_blank" rel="noopener">${esc(o.board)} — ${esc(o.boardName)}</a> (${esc(o.what)}).</p>`);
+      if (ethicsSafety) lines.push('<p>Chemicals or radiation: no committee approval. Follow the institute\'s safety guidelines for chemicals and radiation.</p>');
+      where.innerHTML = lines.join('');
+      where.hidden = !lines.length;
+    }
+    const pending = keys.some((k) => ethicsBoards[k].status !== 'received');
     const declRow = document.getElementById('ethicsDeclRow');
-    if (declRow) declRow.hidden = received;
+    if (declRow) declRow.hidden = !pending;
     const decl = document.getElementById('fEthicsDecl');
     if (decl) ethicsDeclared = decl.checked;
-    // Warning follows the status (2026-11-24, user — active, like the MOU one): apply → upload; under review → upload; received → none.
-    const warn = document.getElementById('ethicsWarn');
-    if (warn) {
-      warn.hidden = received;
-      warn.textContent = ethicsStatus === 'review'
-        ? 'Your clearance is under review. Upload it here once you receive it.'
-        : 'This project needs ethics / biosafety clearance. Apply for it, and upload it here once you receive it.';
-    }
+    const ackRow = document.getElementById('ethicsSafetyAckRow');
+    if (ackRow) ackRow.hidden = !ethicsSafety;
+    const ack = document.getElementById('fEthicsSafetyAck');
+    if (ack) ethicsSafetyAck = ack.checked;
     const apply = document.getElementById('ethicsApplyBtn');
-    if (apply) apply.hidden = ethicsStatus !== 'none';
-    const name = document.getElementById('ethicsDocName');
-    if (name) { name.textContent = ethicsDoc || 'Upload the clearance'; name.classList.toggle('has-file', !!ethicsDoc); }
+    if (apply) apply.hidden = !keys.some((k) => ethicsBoards[k].status === 'none');
   }
 
   function wireEthicsStatus() {
-    document.querySelectorAll('input[name="fEthicsStatus"]').forEach((r) => r.addEventListener('change', syncEthicsStatus));
     const decl = document.getElementById('fEthicsDecl');
     if (decl) decl.addEventListener('change', syncEthicsStatus);
-    const zone = document.getElementById('ethicsDocDrop');
-    if (!zone) return;
-    // Prototype: clicking takes a dummy file (no picker); a dropped file keeps its name.
-    zone.addEventListener('click', () => { ethicsDoc = 'Ethics_clearance.pdf'; syncEthicsStatus(); });
-    zone.addEventListener('dragover', (e) => e.preventDefault());
-    zone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      ethicsDoc = f ? f.name : 'Ethics_clearance.pdf';
-      syncEthicsStatus();
-    });
+    const ack = document.getElementById('fEthicsSafetyAck');
+    if (ack) ack.addEventListener('change', syncEthicsStatus);
   }
 
   function updateAgreementState() {
@@ -618,6 +780,7 @@
   function applyDepartmentDefault() {
     const sel = document.getElementById('fDepartment');
     if (!sel) return;
+    populateDepartmentSelect();
     if (currentType !== 'internal') {
       sel.disabled = false;
       sel.value = sessionCtx.dept || 'Industrial Design Centre';
@@ -651,7 +814,7 @@
     const keptTotal = isSeedLike() ? 0 : stackSum();
     currentType = (document.querySelector('input[name="fType"]:checked') || {}).value || 'sponsored';
     const seedLike = isSeedLike();
-    document.getElementById('fInternalType').style.visibility = currentType === 'internal' ? 'visible' : 'hidden';
+    document.getElementById('fInternalType').hidden = currentType !== 'internal'; // inline reveal under the types (UI-60)
     applyClientLockState(seedLike);
     applyAgreementLockState(seedLike);
     applyDepartmentDefault();
@@ -660,15 +823,11 @@
     const approverNote = document.getElementById('typeApprover');
     if (approverNote) approverNote.classList.toggle('is-empty', !document.querySelector('input[name="fType"]:checked'));
     applyCoPiVisibility();
-    document.getElementById('hoursField').style.display = currentType === 'consultancy' ? 'flex' : 'none';
-    document.getElementById('durationHint').textContent = currentType === 'consultancy'
-      ? "You've logged 6 hrs on consultancy work this month." : '';
     budgetRowData = JSON.parse(JSON.stringify(TYPE_CONFIG[seedLike ? 'sponsored' : currentType].baseHeads));
     resetFinanceState();
     document.getElementById('fDurationYears').value = seedLike ? '5' : '1';
     document.getElementById('fDurationMonths').value = '0';
     document.getElementById('fDurationDays').value = '0';
-    document.getElementById('fDurationHours').value = '0';
     endDateFromDuration();
 
     // Funds open in the same card as soon as a type is picked (2026-11-17, user).
@@ -748,8 +907,9 @@
   /* Co-PIs and their RDF shares (2026-11-19, user) — a table, not chips: the PI's row first (share = what is
      left), then one row per co-PI with a share box and a remove ×. Rule 14 cells: name, code · designation under. */
   function shareWarning() {
-    const sum = coPiShareSum();
-    if (sum >= 100) return 'The co-PIs’ shares add up to ' + sum + '%, which leaves the PI none.';
+    const total = shareTotal();
+    if (selectedCoPis.length && total !== 100) return 'The shares add up to ' + total + '%. They must add up to 100%.';
+    if (selectedCoPis.length && !(piShare() > 0)) return 'The PI has no share.';
     if (selectedCoPis.some((f) => !(Number(f.share) > 0))) return 'A co-PI with 0% gets no share of the overheads.';
     return '';
   }
@@ -757,19 +917,31 @@
      table; 'total' = a Total row at the end of the table carrying that line as its meta (and the warning).
      The on-page toggle was removed (user, 2026-11-19): the note is the default; ?shares=total shows the Total row. */
   const SHARE_NOTE = 'Of the overheads, 15% goes to the PIs and 15% to their departments, by these shares. The PI’s share counts for the project’s department; each co-PI’s for their own.';
+  const SHARE_NOTE_CONSULT = 'The departments’ share (DDF) splits by these shares. The PI’s share counts for the project’s department; each co-PI’s for their own.';
   const shareLayoutParam = (new URLSearchParams(location.search).get('shares') || '').toLowerCase();
-  const shareLayout = shareLayoutParam === 'total' ? 'total' : 'note';
+  const shareLayout = 'total'; // Total row always (PRJ-4, 2026-12-08); ?shares= is kept only so old links still load
   function paintShareTotals(box) {
     const piCell = box.querySelector('[data-pi-share]');
     if (piCell) piCell.textContent = piShare() + '%';
+    const piInput = box.querySelector('input[data-share="pi"]');
+    if (piInput && document.activeElement !== piInput) piInput.value = piShare();
+    box.querySelectorAll('[data-delta]').forEach((el) => {
+      const k = el.dataset.delta;
+      el.textContent = shareDelta(k === 'pi' ? piShare() : (selectedCoPis[Number(k)] || {}).share);
+    });
+    const off = selectedCoPis.length > 0 && shareTotal() !== 100;
+    const card = box.querySelector('.table-card');
+    if (card) card.classList.toggle('is-share-off', off);
     const text = shareWarning();
     const warn = box.querySelector('.copi-share-warn');
     if (warn) { warn.textContent = text; warn.hidden = !text; }
     const totalCell = box.querySelector('[data-total-share]');
-    if (totalCell) totalCell.textContent = (piShare() + coPiShareSum()) + '%';
+    if (totalCell) totalCell.textContent = shareTotal() + '%';
     const totalMeta = box.querySelector('.copi-total-meta');
     if (totalMeta) {
-      totalMeta.textContent = text || SHARE_NOTE;
+      const own = sessionCtx.dept || '';
+      const parentLine = parentDdfShown() ? ' Your own department (' + own + ') gets ' + (ddfParentPct == null ? 'the % you enter under Overheads' : ddfParentPct + '%') + ' of the departments’ part first.' : '';
+      totalMeta.textContent = text || (currentType === 'consultancy' ? SHARE_NOTE_CONSULT : SHARE_NOTE) + parentLine;
       totalMeta.classList.toggle('cell-meta-warn', !!text);
     }
   }
@@ -790,32 +962,48 @@
     const esc = UI.escapeHtml;
     const personCell = (name, code, sub) => `<div class="copi-name">${esc(name)}</div>` +
       `<div class="cell-meta">${esc([code, sub].filter(Boolean).join(' · '))}</div>`;
+    // Consultancy days (PRJ-47, 10 Dec, user): expected involvement in days per person, never hours. Under the box:
+    // "N available · M days awaiting approval" (State.consultancyDays); red "More than available" when over — no block.
+    const days = currentType === 'consultancy';
+    const daysCell = (key, val, person) => {
+      if (!days) return '';
+      return `<td class="num copi-days-cell"><span class="copi-days-input"><input class="field-input" type="number" min="0" step="0.5" inputmode="decimal" ` +
+        `data-days="${key}" value="${esc(val == null ? '' : String(val))}" placeholder="0" aria-label="Days on this project for ${esc(person.name)}"></span>` +
+        `<div class="cell-meta copi-days-meta" data-days-meta="${key}" data-code="${esc(person.code || '')}" data-name="${esc(person.name || '')}"></div></td>`;
+    };
     const piRow = `<tr class="copi-pi-row"><td>${personCell(sessionCtx.name || 'You', 'PI', '')}</td>` +
       `<td>${esc(projectDept())}<div class="cell-meta">Project department</div></td>` +
-      `<td class="num"><span class="copi-share-fixed" data-pi-share>${piShare()}%</span></td><td></td></tr>`;
+      `<td class="num">${withCoPis ? shareInput('pi', piShare(), 'your RDF share') : `<span class="copi-share-fixed" data-pi-share>${piShare()}%</span>`}</td>` +
+      daysCell('pi', piDays, { name: sessionCtx.name || 'You', code: sessionCtx.code }) + `<td></td></tr>`;
     // Declaration sits just outside the table, under it (2026-11-23, user — was part of the PI row). Needed only while
     // there is no co-PI; adding one unticks and greys it.
     const declareHtml = `<div class="copi-declare"><label class="radio-option${withCoPis ? ' is-soon' : ''}">` +
       `<input type="checkbox" id="fNoCoPiDeclare"${noCoPiDeclared ? ' checked' : ''}${withCoPis ? ' disabled' : ''}> ` +
       `<span>${esc(NO_COPI_DECLARATION)}</span></label></div>`;
+    // Share box + the grey +/− from the even split beside it (PRJ-4, 2026-12-08, user; form only).
+    function shareInput(key, val, label) {
+      return `<span class="copi-share-delta" data-delta="${key}"></span><span class="copi-share-input"><input class="field-input" type="number" min="0" max="100" step="1" inputmode="numeric" ` +
+        `data-share="${key}" value="${Number(val) || 0}" aria-label="${esc(label)}">%</span>`;
+    }
     const rows = selectedCoPis.map((f, i) => `<tr><td>${personCell(f.name, f.code || '—', f.designation || '')}</td>` +
       `<td>${esc(f.dept || '—')}</td>` +
-      `<td class="num"><span class="copi-share-input"><input class="field-input" type="number" min="0" max="100" step="1" inputmode="numeric" ` +
-      `data-share="${i}" value="${Number(f.share) || 0}" aria-label="RDF share of ${esc(f.name)}">%</span></td>` +
+      `<td class="num">${shareInput(i, f.share, 'RDF share of ' + f.name)}</td>` + daysCell(i, f.days, f) +
       `<td class="center"><button type="button" class="copi-remove" data-i="${i}" aria-label="Remove ${esc(f.name)}" title="Remove"><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg></button></td></tr>`).join('');
     const totalLayout = shareLayout === 'total';
-    const totalRow = totalLayout ? `<tr class="copi-total-row"><td colspan="2"><div class="copi-name">Total</div><div class="cell-meta copi-total-meta"></div></td>` +
-      `<td class="num"><span class="copi-share-fixed" data-total-share>100%</span></td><td></td></tr>` : '';
+    const totalRow = totalLayout && withCoPis ? `<tr class="copi-total-row"><td colspan="2"><div class="copi-name">Total</div><div class="cell-meta copi-total-meta"></div></td>` +
+      `<td class="num"><span class="copi-share-fixed" data-total-share>100%</span></td>${days ? '<td></td>' : ''}<td></td></tr>` : '';
     // The title is a form question above the table, like the department question (2026-11-22, user).
     box.innerHTML = `<div class="form-field copi-question"><label for="coPiSearch">Co-PIs and RDF shares</label></div><div class="table-card">` +
-      `<table class="data-table copi-share-table"><colgroup><col class="copi-col-name"><col class="copi-col-dept"><col class="copi-col-share"><col class="copi-col-remove"></colgroup><thead><tr><th>Name</th><th>Department</th><th class="num">RDF share</th><th aria-label="Remove"></th></tr></thead>` +
-      `<tbody>${piRow}${rows}<tr class="copi-add-row"><td colspan="4" data-copi-search></td></tr>${totalRow}</tbody></table></div>` + declareHtml +
+      `<table class="data-table copi-share-table"><colgroup><col class="copi-col-name"><col class="copi-col-dept"><col class="copi-col-share">${days ? '<col class="copi-col-days">' : ''}<col class="copi-col-remove"></colgroup><thead><tr><th>Name</th><th>Department</th><th class="num">RDF share</th>${days ? '<th class="num">Days</th>' : ''}<th aria-label="Remove"></th></tr></thead>` +
+      `<tbody>${piRow}${rows}<tr class="copi-add-row"><td colspan="${days ? 5 : 4}" data-copi-search></td></tr>${totalRow}</tbody></table></div>` + declareHtml +
       (totalLayout ? '' : `<p class="notice-line warn copi-share-warn" hidden></p>`); // no overheads hint under the table (2026-11-22, user)
     box.querySelectorAll('input[data-share]').forEach((inp) => {
       inp.addEventListener('input', () => {
+        if (!sharesByHand) piShareHand = piShare(); // the PI's row keeps its even-split value until typed
         sharesByHand = true;
         const v = Math.max(0, Math.min(100, Math.round(Number(inp.value) || 0)));
-        selectedCoPis[Number(inp.dataset.share)].share = v;
+        if (inp.dataset.share === 'pi') piShareHand = v;
+        else selectedCoPis[Number(inp.dataset.share)].share = v;
         paintShareTotals(box);
         renderOhShares();
         scheduleAutosave();
@@ -829,6 +1017,16 @@
         renderCoPiChips();
       });
     });
+    box.querySelectorAll('input[data-days]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const v = inp.value === '' ? '' : Math.max(0, Math.round(Number(inp.value) * 2) / 2);
+        if (inp.dataset.days === 'pi') piDays = v;
+        else selectedCoPis[Number(inp.dataset.days)].days = v;
+        paintDaysMeta(box);
+        scheduleAutosave();
+      });
+    });
+    paintDaysMeta(box);
     const declare = box.querySelector('#fNoCoPiDeclare');
     if (declare) declare.addEventListener('change', () => { noCoPiDeclared = declare.checked; scheduleAutosave(); });
     const slot = box.querySelector('[data-copi-search]');
@@ -839,6 +1037,23 @@
     paintShareTotals(box);
     syncMetadataSidebar();
     renderOhShares();
+    renderApprovalChain(); // co-PIs change the middle tile of the approval strip
+  }
+
+  /** "31 available · 12 days awaiting approval" under each Days box; red "More than available" when the entry is over. */
+  function paintDaysMeta(box) {
+    if (!box) return;
+    box.querySelectorAll('[data-days-meta]').forEach((el) => {
+      const k = el.dataset.daysMeta;
+      const d = MyIITB.State.consultancyDays ? MyIITB.State.consultancyDays({ code: el.dataset.code, name: el.dataset.name }) : null;
+      if (!d) { el.textContent = ''; return; }
+      const fmt = (n) => String(Math.round(n * 10) / 10);
+      const entry = Number(k === 'pi' ? piDays : (selectedCoPis[Number(k)] || {}).days) || 0;
+      const over = entry > d.available;
+      el.innerHTML = MyIITB.UI.escapeHtml(fmt(d.available) + ' available' + (d.awaiting > 0 ? ' · ' + fmt(d.awaiting) + (d.awaiting === 1 ? ' day' : ' days') + ' awaiting approval' : '')) +
+        (over ? '<span class="copi-days-over">More than available</span>' : '');
+      el.classList.toggle('is-over', over);
+    });
   }
 
   function wireTypeahead(inputId, resultsId, getItems, onPick, emptyMsg, opts) {
@@ -898,8 +1113,20 @@
     return Number.isFinite(n) ? n : 0;
   }
 
+  /** Currency (PRJ-17b, 2026-12-07): the budget's currency; seed / internal projects are always INR. */
+  function currencyCode() {
+    if (isSeedLike()) return 'INR';
+    return (document.getElementById('fCurrency') || {}).value || 'INR';
+  }
+
+  /** Amounts in the form: Indian grouping (1,00,000) for INR, else 100,000. */
   function formatInr(n) {
-    return Math.round(Number(n) || 0).toLocaleString('en-IN');
+    return Math.round(Number(n) || 0).toLocaleString(currencyCode() === 'INR' ? 'en-IN' : 'en-US');
+  }
+
+  /** A saved amount with its symbol, e.g. "₹1,00,000" or "$100,000". */
+  function money(n) {
+    return MyIITB.UI.currencySymbol(currencyCode()) + formatInr(n);
   }
 
   function gstRate() {
@@ -1388,6 +1615,12 @@
       ohToggle.dataset.wired = '1';
       ohToggle.addEventListener('click', () => { ohBreakdownOpen = !ohBreakdownOpen; renderOhShares(); });
     }
+    // Currency (PRJ-17b): amounts stay the same numbers; only the grouping (and, on save, the symbol) changes.
+    const cur = document.getElementById('fCurrency');
+    if (cur && !cur.dataset.wired) {
+      cur.dataset.wired = '1';
+      cur.addEventListener('change', () => { syncFinanceFields(); renderInstallmentRows(); });
+    }
     const instCount = document.getElementById('fInstallmentCount');
     if (instCount && !instCount.dataset.wired) {
       instCount.dataset.wired = '1';
@@ -1568,7 +1801,7 @@
     document.querySelectorAll('.field-invalid').forEach((el) => el.classList.remove('field-invalid'));
   }
 
-  function showFormErrors(bannerId, missing) {
+  function showFormErrors(bannerId, missing, heading) {
     const banner = document.getElementById(bannerId);
     if (!banner) return;
     if (!missing.length) {
@@ -1577,7 +1810,7 @@
       return;
     }
     banner.hidden = false;
-    banner.innerHTML = '<strong>This project can\'t be submitted until these fields are filled:</strong><ul>' +
+    banner.innerHTML = '<strong>' + (heading || 'This project can\'t be submitted until these fields are filled:') + '</strong><ul>' +
       missing.map((m) => '<li>' + m.label + '</li>').join('') + '</ul>';
     clearFieldInvalid();
     missing.forEach((m) => {
@@ -1635,8 +1868,12 @@
 
     if (coPiTableOn() && !hasCoPi() && !noCoPiDeclared) {
       missing.push({ label: 'Add a co-PI, or tick the declaration under your name', el: document.getElementById('fNoCoPiDeclare') || document.getElementById('coPiSearch') });
-    } else if (hasCoPi() && coPiShareSum() >= 100) {
-      missing.push({ label: 'RDF shares (the co-PIs’ shares must leave the PI some)', el: document.querySelector('#coPiChips input[data-share]') });
+    } else if (hasCoPi() && (shareTotal() !== 100 || !(piShare() > 0))) {
+      missing.push({ label: 'RDF shares (they must add up to 100%, with some for the PI)', el: document.querySelector('#coPiChips input[data-share]') });
+    }
+
+    if (parentDdfShown() && ddfParentPct == null) {
+      missing.push({ label: 'Enter the PI’s department share of the DDF', el: document.getElementById('ddfParentPct') || document.getElementById('ohBreakdown') });
     }
 
     if (ohRateChanged() && !document.getElementById('fOhReason').value.trim()) {
@@ -1653,24 +1890,27 @@
     if (years + months + days <= 0) {
       missing.push({ label: 'Project Duration (at least one of years / months / days)', el: document.getElementById('fDurationYears') });
     }
-    if (!document.getElementById('fProjectEndDate').value) {
-      missing.push({ label: 'Project End Date', el: document.getElementById('fProjectEndDate') });
+    if (false) { // no end date on the form (PRJ-8, 2026-12-10)
     }
     if (!ethicsNeededChoice) {
       missing.push({ label: 'Institute ethics / biosafety clearance', el: document.getElementById('ethicsChecks') });
     }
 
-    if (ethicsNeededChoice === 'yes' && ethicsStatus === 'received' && !ethicsDoc) {
-      missing.push({ label: 'Ethics / biosafety clearance document', el: document.getElementById('ethicsDocDrop') });
-    }
-    if (ethicsNeededChoice === 'yes' && ethicsStatus !== 'received' && !ethicsDeclared) {
+    Object.keys(ethicsBoards).forEach((k) => {
+      const o = ethicsOpts().find((x) => x.key === k) || {};
+      if (ethicsBoards[k].status === 'received' && !ethicsBoards[k].doc) {
+        missing.push({ label: (o.board || 'Ethics') + ' clearance document', el: document.querySelector('#ethicsChecks .ethics-row[data-key="' + k + '"]') });
+      }
+    });
+    if (Object.keys(ethicsBoards).some((k) => ethicsBoards[k].status !== 'received') && !ethicsDeclared) {
       missing.push({ label: 'Ethics / biosafety clearance declaration', el: document.getElementById('ethicsDeclRow') });
     }
-    if (ethicsNeededChoice === 'yes' && !ethicsProposalType) {
-      missing.push({ label: 'Ethics Proposal Type (A / B / C)', el: document.getElementById('ethicsProposalRadios') || document.getElementById('ethicsDetailPanel') });
+    if (ethicsSafety && !ethicsSafetyAck) {
+      missing.push({ label: 'Chemicals or radiation acknowledgement', el: document.getElementById('ethicsSafetyAckRow') });
     }
 
-    return missing;
+
+    return missing.concat(mouStartMissing());
   }
 
   function collectStep2Missing() {
@@ -1724,20 +1964,291 @@
     }
   }
 
-  /** Who approves (2026-11-17, user): the PI's Head, the chosen department's Head when it is a
-   *  different one, then the Dean R&D. Office of Dean R&D adds nothing. Active voice, no instruction. */
+  /* ---------- The MOU, in step 2 (PRJ-10, PRJ-33, 10 Dec, user — step 3 folded in) ----------
+     Master / Specific agreement and "Is there already an MOU?" No → "Do you have the client's draft?": Yes → upload it
+     (which client, with several); Not yet → the IITB templates to download and share. On project submit the MOU is
+     created as the PI's **Draft** (not submitted, not in the MOU team's queue, no clock) and the PI gets the To Do
+     "Submit the MOU". With the draft the PI marks whether it is on the IITB template (MOU-20, user 10 Dec). Nothing else
+     is asked: parties and contact come from the clients above, the document type from the agreement type, scope ·
+     duration · outlay from the project. */
+  let msFileName = '';
+  // Drafted by on "upload now" (MOU-9, PRJ-10, user 9 Dec): the first draft is always a client's; with several clients
+  // the PI picks which one sent it.
+  let msDraftedBy = '';
+  const msClients = () => [(document.getElementById('fClientName') || {}).value].concat(readAdditionalClients().map((c) => c.name)).map((n) => String(n || '').trim()).filter(Boolean);
+  function renderMsDrafted() {
+    const field = document.getElementById('msDraftedField'), box = document.getElementById('msDraftedGroup');
+    if (!field || !box) return;
+    const cs = msClients();
+    if (cs.indexOf(msDraftedBy) < 0) msDraftedBy = '';
+    field.hidden = cs.length < 2;
+    const key = JSON.stringify([cs, msDraftedBy]);
+    if (box.dataset.key === key) return;
+    box.dataset.key = key;
+    box.innerHTML = cs.map((n, i) => '<label class="radio-option"><input type="radio" name="msDraftedPick" value="' + i + '"' +
+      (n === msDraftedBy ? ' checked' : '') + '> <span>' + MyIITB.UI.escapeHtml(n) + '</span></label>').join('');
+  }
+  /** Document type from the agreement type (Master → MOU, Specific → Agreement). */
+  function mouDocType() { return getAgreementType() === 'master' ? 'mou' : 'agreement'; }
+  function syncMouStart() {
+    const d = (document.querySelector('input[name="msDraft"]:checked') || {}).value || '';
+    document.getElementById('msUploadRow').hidden = d !== 'upload';
+    document.getElementById('msTemplateRow').hidden = d !== 'template';
+    renderMsDrafted();
+    // The IITB templates (PRJ-10, user 9 Dec): the same links as New MOU's "No draft", the document type's match first.
+    const list = document.getElementById('msTemplateList');
+    const S = MyIITB.State;
+    if (list && S && S.mouTemplatesFirst) {
+      const first = mouStepTemplate();
+      if (list.dataset.first !== first || !list.innerHTML) {
+        list.dataset.first = first;
+        list.innerHTML = S.mouTemplatesFirst(first).map((t) => '<a class="doc-link" href="../document/?doc=' + MyIITB.UI.escapeHtml(t.id) +
+          '" target="_blank" rel="noopener">' + MyIITB.UI.escapeHtml(t.name) + '</a>').join('');
+      }
+    }
+  }
+  /** The IITB template that fits the document type and the project type. */
+  function mouStepTemplate() {
+    return mouDocType() === 'mou' ? 'General MOU template'
+      : currentType === 'consultancy' ? 'Consultancy template' : 'Project Specific Agreement template';
+  }
+  function wireMouStart() {
+    const card = document.getElementById('mouNewBox');
+    if (!card) return;
+    card.addEventListener('change', (e) => {
+      const r = e.target.closest && e.target.closest('input[name="msDraftedPick"]');
+      if (r) { msDraftedBy = msClients()[Number(r.value)] || ''; document.getElementById('msDraftedGroup').classList.remove('field-invalid'); scheduleAutosave(); }
+      if (e.target.name === 'msIitbTpl') document.getElementById('msIitbTplGroup').classList.remove('field-invalid');
+      syncMouStart();
+    });
+    // Clients added or renamed above change the Drafted by choices.
+    document.getElementById('newProjectRoot').addEventListener('change', (e) => {
+      if (!card.hidden && e.target.closest && e.target.closest('#clientSection, #additionalInstitutions')) renderMsDrafted();
+    });
+    document.getElementById('msFileBtn').addEventListener('click', () => document.getElementById('msFile').click());
+    document.getElementById('msFile').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      msFileName = f ? f.name : '';
+      document.getElementById('msFileName').textContent = msFileName || 'Upload the draft';
+      document.getElementById('msFileDrop').classList.remove('field-invalid');
+      scheduleAutosave();
+    });
+  }
+  const msIitbTpl = () => (document.querySelector('input[name="msIitbTpl"]:checked') || {}).value || '';
+  function mouStartMissing() {
+    if (!needsNewMou() || projectMandatesOff()) return [];
+    const missing = [];
+    const d = (document.querySelector('input[name="msDraft"]:checked') || {}).value || '';
+    if (!d) missing.push({ label: 'Do you have the client’s draft?', el: document.getElementById('msDraftGroup') });
+    if (d === 'upload' && !msFileName) missing.push({ label: 'Upload the client’s draft', el: document.getElementById('msFileDrop') });
+    if (d === 'upload' && !msIitbTpl()) missing.push({ label: 'Is this on the IITB template?', el: document.getElementById('msIitbTplGroup') });
+    if (d === 'upload' && msClients().length > 1 && !msDraftedBy) missing.push({ label: 'Drafted by — which client sent the draft', el: document.getElementById('msDraftedGroup') });
+    return missing;
+  }
+  /** After the project is saved: the MOU as the PI's Draft, linked to it (same record shape as New MOU). */
+  function createMouFromStep(project) {
+    if (!needsNewMou() || !project) return null;
+    const d = (document.querySelector('input[name="msDraft"]:checked') || {}).value || '';
+    if (d !== 'upload' && d !== 'template') return null;
+    const State = MyIITB.State;
+    const val = (id) => ((document.getElementById(id) || {}).value || '').trim();
+    const docType = mouDocType();
+    // Legal contact = the client contact from step 2 (MOU-8); the address from the client directory (blank for a new client).
+    const same = true;
+    const contact = { name: val('fContactName'), designation: val('fContactDesignation'), email: val('fContactEmail'), phone: val('fContactPhone') };
+    const dir = (MyIITB.CLIENT_DIRECTORY || []).find((c) => c.name === val('fClientName'));
+    const yr = new Date().getFullYear();
+    const lastNo = (State.list('mous') || []).reduce((m, x) => {
+      const k = String(x.code || '').split('/');
+      return k[0] === 'MOU' && k[1] === String(yr) && /^\d+$/.test(k[2] || '') ? Math.max(m, +k[2]) : m;
+    }, 0);
+    const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    const at = today + ', ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
+    const review = d === 'upload';
+    const cat = docType === 'mou' ? 'General MOU' : currentType === 'consultancy' ? 'Consultancy agreement' : 'Project specific agreement';
+    const others = readAdditionalClients();
+    // Either way the MOU is the PI's Draft (PRJ-10, MOU-12, 10 Dec): Version 1 is the client's draft, or "Draft
+    // initiated" while the PI makes it with the client from a template. The PI submits it from the MOU page.
+    const holder = State.MOU_STATUS && State.MOU_STATUS.draft ? State.MOU_STATUS.draft : 'Draft';
+    const v1 = review
+      ? { n: 1, by: msDraftedBy || project.clientName || 'Client', byRole: 'client', uploadedBy: project.pi, uploadedRole: 'pi', at, file: msFileName,
+          template: '', noTemplate: false, iitbTemplate: msIitbTpl(), comment: '', kind: 'draft',
+          withKey: 'pi', withName: project.pi, withRole: 'pi' }
+      : { n: 1, kind: 'initiated', file: '', template: '', by: project.pi, byRole: 'pi', uploadedBy: project.pi, uploadedRole: 'pi', at,
+          withKey: 'pi', withName: project.pi, withRole: 'pi', comment: '' };
+    const finalTotal = money(stackSum());
+    const mou = {
+      id: 'mou-' + Date.now(),
+      code: 'MOU/' + yr + '/' + String(lastNo + 1).padStart(3, '0'),
+      codePending: true,
+      title: project.title,
+      docType,
+      // Scope · duration · outlay come from the project (MOU-3, MOU-7, 10 Dec): shown, not asked.
+      purpose: val('fBrief'),
+      durationText: project.duration || '',
+      mouPurpose: currentType === 'consultancy' ? 'Consultancy Project' : 'Sponsored Project',
+      category: cat, mouCategory: cat, mouType: cat,
+      agreementMode: review ? 'review' : 'create',
+      party: project.clientName || 'New Party',
+      partyType: project.clientType || '—',
+      partyAddress: (dir && dir.address) || '',
+      partyCountry: project.nationality === 'Indian' ? 'India' : '',
+      contactName: contact.name || '—', email: contact.email || '—', phone: contact.phone || '—',
+      mouContactSame: same, mouContact: same ? null : contact,
+      // The legal contact, as New MOU saves it (MOU-8, PRJ-10, 10 Dec): the MOU page's Legal contact card reads this.
+      legalContacts: contact.name || contact.email || contact.phone ? [Object.assign({}, contact, { sameAsProject: same })] : [],
+      hasExistingProject: 'yes',
+      openToMoreProjects: false,
+      projectCode: project.code, projectTitle: project.title,
+      project: '(' + project.code + ') ' + project.title,
+      linkedProjects: [project.code],
+      otherParties: others.map((o) => o.name),
+      otherPartyDetails: others.map((o) => ({ name: o.name, type: o.kind, contactName: o.contactName, contactEmail: o.contactEmail, contactPhone: o.contactPhone })),
+      coPis: hasCoPi() ? selectedCoPis.map((f) => f.name) : [],
+      outlay: finalTotal, financialOutlay: finalTotal,
+      piCode: project.piCode, pi: project.pi,
+      duration: project.duration || '', validity: project.duration || '—', endDate: '',
+      iitbTemplate: review ? msIitbTpl() : '',
+      signingDate: '', value: '—', supportingDocs: [],
+      attachments: review && msFileName ? [msFileName] : [],
+      versions: [v1],
+      trackChanges: [], remarks: '',
+      mouMember: null,
+      status: holder, statusLabel: holder,
+      pendingWith: 'pi',
+      submittedBy: { name: project.pi, role: 'pi', email: '' },
+      createdAt: today,
+      fromProjectForm: true,
+      history: [review ? 'Draft started with project ' + project.code + ' — the client’s draft is in; submit it to the MOU team'
+        : 'Draft started with project ' + project.code + ' — get the client’s draft, then submit it to the MOU team']
+    };
+    State.upsert('mous', mou);
+    // Not submitted yet: the project's MOU line says so, and no "MOU needed" To Do (the "Submit the MOU" one instead).
+    const saved = State.findById('projects', project.id || project.code);
+    if (saved) State.upsert('projects', Object.assign({}, saved, { mouStatus: 'Not submitted (' + mou.code + ')' }));
+    return mou;
+  }
+
+  /* ---------- Step form (PRJ-2, 2026-12-08, user) ----------
+     One page, one step at a time. Each section carries data-step; the root's .is-stepped class hides every step but
+     the current one. Three steps: 1 Project and people · 2 Client and agreement (with the MOU, 10 Dec) · Budget (kept
+     as data-step 4, so older drafts on step 3 or 4 reopen on Budget). Next checks the current step's * fields only;
+     Submit checks all and jumps to the first step with a gap. */
+  const STEP_LABELS = { 1: 'Project and people', 2: 'Client and agreement', 4: 'Budget' };
+  let currentStep = 1;
+  let maxStepSeen = 1;
+  /** A new MOU starts with the project: Master / Specific agreement and no MOU to link. */
+  function needsNewMou() {
+    return !isSeedLike() && getAgreementType() !== 'standard' && mouHasActive !== 'yes';
+  }
+  function stepList() { return [1, 2, 4]; }
+  function stepOf(el) {
+    const host = el && el.closest ? el.closest('[data-step]') : null;
+    return host ? Number(host.dataset.step) : 0;
+  }
+  function renderStepper() {
+    const ol = document.getElementById('projStepper');
+    if (!ol) return;
+    const list = stepList();
+    ol.innerHTML = list.map((n, i) => {
+      const st = n === currentStep ? 'current' : n < currentStep ? 'done' : 'todo';
+      const can = n !== currentStep && n <= maxStepSeen;
+      const node = st === 'done' ? '<svg aria-hidden="true"><use href="#icon-check"></use></svg>' : String(i + 1);
+      return '<li class="fs-step is-' + st + '"><button type="button" class="fs-btn" data-go="' + n + '"' + (can ? '' : ' disabled') +
+        (st === 'current' ? ' aria-current="step"' : '') + '><span class="fs-node">' + node + '</span><span class="fs-label">' +
+        STEP_LABELS[n] + '</span></button></li>';
+    }).join('');
+  }
+  function showStep(n, opts) {
+    const list = stepList();
+    if (list.indexOf(n) === -1) n = list.find((x) => x > n) || 4;
+    currentStep = n;
+    maxStepSeen = Math.max(maxStepSeen, n);
+    const root = document.getElementById('newProjectRoot');
+    root.classList.add('is-stepped');
+    root.querySelectorAll('[data-step]').forEach((el) => el.classList.toggle('is-step-on', Number(el.dataset.step) === n));
+    if (n === 4) revealFinancialSection();
+    const nav = document.getElementById('stepNav');
+    if (nav) nav.hidden = n === 4;
+    const back = document.getElementById('stepBackBtn');
+    if (back) back.hidden = n === list[0];
+    const errs = document.getElementById('stepErrors');
+    if (errs && !(opts && opts.keepErrors)) { errs.hidden = true; errs.innerHTML = ''; }
+    renderStepper();
+    if (!(opts && opts.noScroll)) {
+      const top = document.getElementById('projStepper');
+      if (top) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (!restoring) scheduleAutosave();
+  }
+  function stepMissing(n) {
+    return collectStep1Missing().filter((m) => !m.el || stepOf(m.el) === n || (n === 1 && stepOf(m.el) === 0));
+  }
+  function nextStep() {
+    const missing = stepMissing(currentStep);
+    if (missing.length) {
+      showFormErrors('stepErrors', missing, 'Fill these before going on:');
+      return;
+    }
+    const list = stepList();
+    showStep(list[list.indexOf(currentStep) + 1] || 4);
+  }
+  function prevStep() {
+    const list = stepList();
+    const i = list.indexOf(currentStep);
+    if (i > 0) showStep(list[i - 1]);
+  }
+  function wireSteps() {
+    document.getElementById('stepNextBtn').addEventListener('click', nextStep);
+    document.getElementById('stepBackBtn').addEventListener('click', prevStep);
+    const sb = document.getElementById('submitBackBtn');
+    if (sb) sb.addEventListener('click', prevStep);
+    document.getElementById('projStepper').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-go]');
+      if (b && !b.disabled) showStep(Number(b.dataset.go));
+    });
+  }
+
+  /** Who approves — threads (PRJ-3, 2026-12-07, user — AJ's sketch): at the end of the form, above Submit.
+   *  Project: You (PI) → co-PIs (one step, stacked) → Heads (one step, stacked: the PI's Head and the chosen
+   *  department's Head when different) → Dean R&D (Associate Dean R&D for Consultancy) → Accounts.
+   *  Co-PIs first, then the Heads, then the Dean (10 Dec, user). MOU thread (a new agreement is needed) joins just
+   *  before the Dean; Ethics thread (A or B ticked) ends at the committee. Office of Dean R&D adds no Head. */
   function renderApprovalChain() {
     const el = document.getElementById('approvalChain');
     if (!el) return;
+    const UI = MyIITB.UI;
+    const State = MyIITB.State;
+    const short = (d) => (d && UI.deptShort ? UI.deptShort(d) : d || '');
     const own = sessionCtx.dept || '';
     const pick = (document.getElementById('fDepartment') || {}).value || '';
-    const other = pick && pick !== own && !/dean r&d/i.test(pick);
-    // Wording (2026-11-19, user): only the Heads, "review and approve" — the Dean R&D isn't named here.
-    el.textContent = other
-      ? 'The Heads of ' + own + ' and ' + pick + ' will review and approve this project.'
-      : 'The Head of ' + own + ' will review and approve this project.';
+    const depts = [own, pick].filter((d, i, arr) => d && !/dean r&d/i.test(d) && arr.indexOf(d) === i);
+    const hod = (State.findRole && State.findRole('hod')) || {};
+    const heads = depts.map((d) => ({ name: hod.name && hod.dept === d ? hod.name : 'Head of ' + short(d), role: 'Head · ' + short(d) }));
+    const coPis = hasCoPi() ? selectedCoPis.map((f) => ({ name: f.name, role: 'Co-PI' + (f.dept ? ' · ' + short(f.dept) : '') })) : [];
+    const typeNow = (document.querySelector('input[name="fType"]:checked') || {}).value || currentType || '';
+    const deanId = /consult/i.test(typeNow) ? 'adean' : 'dean';
+    const dean = (State.findRole && State.findRole(deanId)) || {};
+    const stages = [{ state: 'current', people: [{ name: 'You', role: 'PI' + (own ? ' · ' + short(own) : '') }] }];
+    if (coPis.length) stages.push({ people: coPis });
+    if (heads.length) stages.push({ people: heads });
+    const deanAt = stages.length;
+    stages.push({ people: [{ name: dean.name || (deanId === 'adean' ? 'Associate Dean R&D' : 'Dean R&D'), role: deanId === 'adean' ? 'Associate Dean R&D' : 'Dean R&D' }] });
+    stages.push({ people: [{ name: 'Accounts', role: 'IRCC Accounts' }] });
+    const seedLike = isSeedLike();
+    const needsMou = !seedLike && getAgreementType() !== 'standard' && mouHasActive !== 'yes';
+    const needsEthics = Object.keys(ethicsBoards).length > 0; // a board option ticked; Chemicals or radiation needs no committee
+    const notes = [];
+    notes.push(coPis.length ? 'Co-PIs first, then the Heads, then the Dean.' : 'The Heads first, then the Dean.');
+    if (needsMou) notes.push('The MOU runs alongside: submit it to the MOU team from its page. The project moves on once the MOU is signed.');
+    if (needsEthics) notes.push('Ethics clearance runs on its own and does not hold the approval.');
+    el.innerHTML = UI.approvalThreadsHtml({
+      label: 'Who approves this project', stages, joinAt: deanAt,
+      mou: needsMou ? { name: 'MOU', role: 'You start it' } : null,
+      ethics: needsEthics ? { name: ethicsOpts().filter((o) => ethicsBoards[o.key]).map((o) => o.board).join(' · '), role: 'You apply', end: 'Ethics committee' } : null,
+      note: notes.join(' ')
+    });
   }
-
   function openFinancialSection() {
     currentType = (document.querySelector('input[name="fType"]:checked') || {}).value || currentType;
     const missing = collectStep1Missing();
@@ -1774,6 +2285,13 @@
     // One card now (2026-11-17): Submit checks the project details and the funds together.
     const missing = collectStep1Missing().concat(collectStep2Missing());
     document.getElementById('step1Errors').hidden = true;
+    const earlier = missing.map((m) => stepOf(m.el) || 1).filter((n) => n < 4);
+    if (earlier.length) {
+      const n = Math.min(...earlier);
+      showStep(n, { keepErrors: true });
+      showFormErrors('stepErrors', missing.filter((m) => (stepOf(m.el) || 1) === n), 'Fill these before you submit:');
+      return;
+    }
     showFormErrors('step2Errors', missing);
     if (missing.length) return;
 
@@ -1786,7 +2304,7 @@
 
     const total = isSeedLike()
       ? document.getElementById('seedGrandTotal').textContent
-      : ('₹' +formatInr(stackSum()));
+      : (money(stackSum()));
 
     const agreementMap = {
       standard: 'Standard Terms & Conditions',
@@ -1804,38 +2322,38 @@
 
     const budgetLines = isSeedLike()
       ? [
-          ...seedBase.map((r) => ({ label: 'Base — ' + r.label, amount: '₹' +formatInr(r.amount) })),
-          ...seedExt.map((r) => ({ label: 'Extended — ' + r.label, amount: '₹' +formatInr(r.amount) })),
+          ...seedBase.map((r) => ({ label: 'Base — ' + r.label, amount: money(r.amount) })),
+          ...seedExt.map((r) => ({ label: 'Extended — ' + r.label, amount: money(r.amount) })),
           { label: 'Total (no overheads / GST)', amount: document.getElementById('seedGrandTotal').textContent }
         ]
       : budgetRowData.reduce((acc, r) => {
           const filled = (r.subHeads || []).filter((sh) => sh.label);
           if (filled.length) {
             filled.forEach((sh) => {
-              acc.push({ label: r.label + ' — ' + sh.label, amount: '₹' + formatInr(sh.amount) });
+              acc.push({ label: r.label + ' — ' + sh.label, amount: money(sh.amount) });
             });
-            acc.push({ label: r.label + ' (subtotal)', amount: '₹' + formatInr(r.amount) });
+            acc.push({ label: r.label + ' (subtotal)', amount: money(r.amount) });
           } else {
-            acc.push({ label: r.label, amount: '₹' + formatInr(r.amount), note: r.meta || '' });
+            acc.push({ label: r.label, amount: money(r.amount), note: r.meta || '' });
           }
           return acc;
         }, []);
     if (!isSeedLike()) {
       budgetLines.push({
         label: 'Overheads @ ' + ohPctValue() + '%',
-        amount: '₹' +formatInr(frozenOh),
+        amount: money(frozenOh),
         note: [
           // The share rows are shown under Overheads in View now (sponsored and consultancy), so no share text here.
           isGovtClient() ? 'GST not applicable — Government client.' : ''
         ].filter(Boolean).join(' · ')
       });
       if (!isGovtClient()) {
-        budgetLines.push({ label: 'GST 18%', amount: '₹' +formatInr(frozenGst) });
+        budgetLines.push({ label: 'GST 18%', amount: money(frozenGst) });
       }
-      budgetLines.push({ label: 'Final total', amount: '₹' +formatInr(stackSum()) });
+      budgetLines.push({ label: 'Final total', amount: money(stackSum()) });
       if (installmentCount > 1) {
         installmentAmounts.forEach((amt, i) => {
-          budgetLines.push({ label: 'Installment ' + (i + 1), amount: '₹' +formatInr(amt) });
+          budgetLines.push({ label: 'Installment ' + (i + 1), amount: money(amt) });
         });
       }
     }
@@ -1850,8 +2368,9 @@
     let ethicsLabel = 'Not answered';
     if (ethicsNeededChoice === 'no') ethicsLabel = 'Not Required';
     else if (ethicsNeededChoice === 'yes') {
-      // One line per box ticked; the clearance is started on submit.
-      ethicsLabel = ethicsProposalType.split(' + ').map((k) => ethicsProposalLabels[k] || k).join('; ');
+      // One item per option ticked (PRJ-12, 2026-12-10): "People (IRB); Chemicals or radiation".
+      ethicsLabel = ethicsOpts().filter((o) => ethicsBoards[o.key] || (o.key === 'chem' && ethicsSafety))
+        .map((o) => o.name + (o.board ? ' (' + o.board + ')' : '')).join('; ');
     }
 
     let mouStatus = 'Not required';
@@ -1872,9 +2391,10 @@
 
     const org = clientOrgMeta();
     const coPiPicks = hasCoPi() ? selectedCoPis : [];
-    // Co-PIs accept before the Head sees it (2026-11-22, user — Drona story 2.1).
+    // Co-PIs first, then the Heads, then the Dean (PRJ-3, PRJ-23, 10 Dec, user).
     const firstStage = coPiPicks.length ? 'awaiting-copi' : 'pending';
     const stageLabels = (state.statuses && state.statuses.projects) || {};
+    const consult = currentType === 'consultancy';
 
     State.upsert('projects', {
       id,
@@ -1882,8 +2402,8 @@
       title,
       typeLabel,
       status: firstStage,
-      statusLabel: stageLabels[firstStage] || (coPiPicks.length ? 'Waiting for Co-PI approval' : "Waiting for Head's approval"),
-      statusNote: coPiPicks.length ? 'Submitted just now · waiting for co-PIs to accept' : 'Submitted just now · awaiting Head',
+      statusLabel: stageLabels[firstStage] || (coPiPicks.length ? 'Waiting for co-PIs' : "Waiting for Head's approval"),
+      statusNote: coPiPicks.length ? 'With the co-PIs' : 'Submitted just now · with the Heads',
       pi: sessionCtx.name || 'Anirudha Joshi',
       piCode: sessionCtx.code || 'A4J7O2',
       dept: document.getElementById('fDepartment').value || sessionCtx.dept || 'Industrial Design Centre',
@@ -1900,6 +2420,8 @@
       ].filter(Boolean).join(', ') || '—',
       contactPhone: document.getElementById('fContactPhone').value.trim() || '',
       contactEmail: document.getElementById('fContactEmail').value.trim() || '',
+      clientEmail: isSeedLike() ? '' : (document.getElementById('fClientEmail').value.trim() || ''),
+      contacts: isSeedLike() ? [] : readContacts('main'),
       agreementType: isSeedLike() ? 'Standard Terms & Conditions' : (agreementMap[agreementKey] || '—'),
       stdTermsAgreed: !isSeedLike() && agreementKey === 'standard' ? !!(document.getElementById('fStdTerms') || {}).checked : undefined,
       mouRequired,
@@ -1916,13 +2438,18 @@
       ohPct: isSeedLike() ? null : ohPctValue(),
       ohReason: ohRateChanged() ? document.getElementById('fOhReason').value.trim() : '',
       ohShares: isSeedLike() || currentType === 'consultancy' ? null : ohShareList(frozenOh), // consultancy: View works it out (State.consultancyShares)
-      ddfDepts: currentType === 'consultancy' ? projectDeptsForDdf() : null,
+      ddfDepts: consult ? projectDeptsForDdf() : null,
+      piDays: consult && piDays !== '' ? Number(piDays) : null, // PRJ-47
       instituteResources: readInstituteResources(),
       ethics: ethicsLabel,
       ethicsProposalType: ethicsNeededChoice === 'yes' ? ethicsProposalType : '',
       ethicsClearance: ethicsNeededChoice === 'yes' ? ethicsStatus : '',
       ethicsClearanceDoc: ethicsNeededChoice === 'yes' && ethicsStatus === 'received' ? ethicsDoc : '',
       ethicsDeclared: ethicsNeededChoice === 'yes' && ethicsStatus !== 'received' ? ethicsDeclared : null,
+      ethicsClearances: ethicsOpts().filter((o) => ethicsBoards[o.key]).map((o) => ({ key: o.key, status: ethicsBoards[o.key].status || 'none',
+        doc: ethicsBoards[o.key].status === 'received' ? (ethicsBoards[o.key].doc || '') : '' })), // PRJ-13
+      ethicsSafety: ethicsNeededChoice === 'yes' && ethicsSafety,
+      ethicsSafetyAck: ethicsNeededChoice === 'yes' && ethicsSafety ? ethicsSafetyAck : null,
       brief: document.getElementById('fBrief').value.trim() || '—',
       coPis: coPiPicks.map((f) => f.name + (f.dept ? ' — ' + f.dept : '')),
       coPiInvites: coPiPicks.map((f) => ({
@@ -1930,12 +2457,16 @@
         name: f.name,
         dept: f.dept || '',
         share: Number(f.share) || 0,
+        days: consult && f.days !== '' && f.days != null ? Number(f.days) : null, // PRJ-47
         status: 'invited'
       })),
       // RDF shares (2026-11-19, user): who gets what share of the PIs' and departments' halves of the overheads.
-      rdfShares: currentType === 'sponsored' && !isSeedLike() ? rdfPeople().map((p) => ({ name: p.name, code: p.code, role: p.role, dept: p.dept, share: p.share })) : null,
+      piDept: sessionCtx.dept || '', // parent department for the DDF split (PRJ-20)
+      ddfParentPct: parentDdfShown() ? ddfParentPct : null, // its share of the DDF part, % (PRJ-20)
+      rdfShares: (currentType === 'sponsored' || consult) && !isSeedLike() ? rdfPeople().map((p) => ({ name: p.name, code: p.code, role: p.role, dept: p.dept, share: p.share })) : null,
       coi: coiVal === 'yes' ? 'Yes' : 'No',
       coiReason: coiVal === 'yes' ? (document.getElementById('fCoiReason').value || '').trim() : '',
+      currency: currencyCode(), // PRJ-17b; older projects have none = INR
       total,
       balance: total,
       allotted: total,
@@ -1955,6 +2486,7 @@
 
     const created = State.findById('projects', id);
     if (created) State.notifyCoPiInvites(created);
+    if (created) createMouFromStep(created); // the MOU as the PI's Draft, linked (PRJ-10)
 
     // Submitted — the draft is gone and can no longer be deleted by its owner.
     clearTimeout(autosaveTimer);
@@ -1991,6 +2523,8 @@
       if (el.id) out.values[el.id] = el.value;
     });
     out.institutions = Array.from(root.querySelectorAll('.additional-institution')).map((b) => Number(b.dataset.inst));
+    out.contactBoxes = Array.from(root.querySelectorAll('.contact-boxes .contact-box')).map((b) => ({ owner: b.closest('.contact-boxes').dataset.owner, k: Number(b.dataset.k) || 0 }))
+      .filter((x) => x.k > 0);
     return out;
   }
 
@@ -1998,9 +2532,9 @@
     return {
       fields: formFieldsSnapshot(),
       vars: {
-        currentType, budgetRowData, mouHasActive, ethicsNeededChoice, ethicsHasExisting, ethicsProposalType, ethicsStatus, ethicsDoc, ethicsDeclared,
-        selectedCoPis, sharesByHand, noCoPiDeclared, supportDocs, seedBase, seedExt, lastEditedKey, frozenOh, frozenGst,
-        financeTrickled, installmentCount, installmentAmounts, installmentsCustom, institutionCount,
+        currentType, budgetRowData, mouHasActive, ethicsNeededChoice, ethicsHasExisting, ethicsProposalType, ethicsStatus, ethicsDoc, ethicsDeclared, ethicsBoards, ethicsSafety, ethicsSafetyAck,
+        selectedCoPis, sharesByHand, piShareHand, msFileName, msDraftedBy, noCoPiDeclared, piDays, supportDocs, seedBase, seedExt, lastEditedKey, frozenOh, frozenGst,
+        financeTrickled, installmentCount, installmentAmounts, installmentsCustom, institutionCount, currentStep, maxStepSeen, ddfParentPct,
         financialOpen: isFinancialOpen()
       }
     };
@@ -2105,6 +2639,7 @@
     applyTypeUi();
     // 2. Re-create additional institution blocks under their original numbers.
     (f.institutions || []).forEach((n) => addClientBlock(n));
+    (f.contactBoxes || []).forEach((x) => addContactBox(x.owner, x.k));
     institutionCount = v.institutionCount || institutionCount;
     // 3. Plain fields and radio groups (financial inputs are re-derived below).
     ['fAgreementType', 'fClientKind', 'fCoi'].forEach(setRadio);
@@ -2117,6 +2652,13 @@
     // 4. JS-held answers and chips.
     selectedCoPis = v.selectedCoPis || [];
     sharesByHand = !!v.sharesByHand;
+    piShareHand = v.piShareHand == null ? null : Number(v.piShareHand);
+    msFileName = v.msFileName || '';
+    msDraftedBy = v.msDraftedBy || '';
+    if (msFileName) document.getElementById('msFileName').textContent = msFileName;
+    piDays = v.piDays == null ? '' : v.piDays;
+    setRadio('msDraft');
+    setRadio('msIitbTpl');
     noCoPiDeclared = v.noCoPiDeclared === true; // older drafts: the default (unticked)
     renderCoPiChips();
     applyCoPiAnswer();
@@ -2127,16 +2669,20 @@
     if (facEl && !facEl.value && Array.isArray(v.selectedFacilities)) facEl.value = v.selectedFacilities.join(', ');
     mouHasActive = v.mouHasActive || '';
     updateAgreementState();
-    if (mouHasActive) { setYesNo('mouToggle', mouHasActive); renderMouContext(); setVal('fMouLink'); }
+    if (mouHasActive) { setYesNo('mouToggle', mouHasActive); renderMouContext(); setVal('fMouLink'); renderMouLinkContact(); }
     const coiYes = toggleActiveVal('coiToggle') === 'yes';
     document.getElementById('coiReasonField').hidden = !coiYes;
-    // Ethics checkboxes (2026-11-20): tick what the draft had, then let renderEthicsContext settle "none of the above".
-    const ethicsPicked = v.ethicsNeededChoice === 'yes' ? String(v.ethicsProposalType || '').split(' + ') : [];
-    document.querySelectorAll('input[name="fEthics"]').forEach((b) => { b.checked = b.value === 'C' ? v.ethicsNeededChoice === 'no' : ethicsPicked.indexOf(b.value) !== -1; });
-    ethicsDoc = v.ethicsDoc || '';
-    document.querySelectorAll('input[name="fEthicsStatus"]').forEach((r) => { r.checked = r.value === (v.ethicsStatus || 'none'); });
+    // Ethics by committee (PRJ-13, 2026-12-10): tick what the draft had (older A / B drafts reopen unanswered).
+    renderEthicsRows();
+    ethicsBoards = (v.ethicsBoards && typeof v.ethicsBoards === 'object') ? JSON.parse(JSON.stringify(v.ethicsBoards)) : {};
+    ethicsSafety = !!v.ethicsSafety;
+    document.querySelectorAll('input[name="fEthics"]').forEach((b) => {
+      b.checked = b.value === 'none' ? v.ethicsNeededChoice === 'no' : b.value === 'chem' ? ethicsSafety : !!ethicsBoards[b.value];
+    });
     const declBox = document.getElementById('fEthicsDecl');
     if (declBox) declBox.checked = !!v.ethicsDeclared;
+    const ackBox = document.getElementById('fEthicsSafetyAck');
+    if (ackBox) ackBox.checked = !!v.ethicsSafetyAck;
     renderEthicsContext();
     syncSidebarTitle();
     // 5. Financial state, then open the step if it was open.
@@ -2150,6 +2696,7 @@
     installmentCount = Number(v.installmentCount) || 1;
     installmentAmounts = Array.isArray(v.installmentAmounts) ? v.installmentAmounts : [];
     installmentsCustom = !!v.installmentsCustom;
+    ddfParentPct = v.ddfParentPct == null || v.ddfParentPct === '' ? null : Number(v.ddfParentPct) || 0;
     setVal('ohPctInput');
     setVal('fOhReason');
     syncOhReason();
@@ -2196,6 +2743,8 @@
       });
       document.getElementById('fDepartment').addEventListener('change', renderCoPiChips);
       document.getElementById('fDepartment').addEventListener('change', renderApprovalChain);
+      // Threads follow the agreement, MOU and ethics answers too (PRJ-3, 2026-12-07).
+      document.getElementById('newProjectRoot').addEventListener('change', renderApprovalChain);
       applyCoPiAnswer(); // the co-PI table is always on (2026-11-22) — draw it once at load
       wireClientLookup(null);
       document.getElementById('additionalInstitutions').addEventListener('change', (e) => {
@@ -2208,18 +2757,18 @@
       fillSelect(document.getElementById('fDurationYears'), 10, 'Year', 1);
       fillSelect(document.getElementById('fDurationMonths'), 11, 'Month', 0);
       fillSelect(document.getElementById('fDurationDays'), 30, 'Day', 0);
-      fillSelect(document.getElementById('fDurationHours'), 23, 'Hr', 0);
+
 
       ['fDurationYears', 'fDurationMonths', 'fDurationDays'].forEach((id) => {
         document.getElementById(id).addEventListener('change', endDateFromDuration);
       });
-      document.getElementById('fProjectEndDate').addEventListener('change', durationFromEndDate);
+
       endDateFromDuration();
 
       // Remark appears (and is required) only on Yes (UI rule 1).
       wireYesNo('coiToggle', (v) => { document.getElementById('coiReasonField').hidden = v !== 'yes'; });
       ethicsNeededChoice = 'no';
-      document.querySelectorAll('input[name="fEthics"]').forEach((b) => b.addEventListener('change', renderEthicsContext));
+      renderEthicsRows(); // draws the options and wires their changes
       wireEthicsStatus();
       renderEthicsContext();
       syncMetadataSidebar();
@@ -2312,6 +2861,9 @@
         recalcSeed();
       });
 
+      wireContactBoxes();
+      wireSteps();
+      wireMouStart();
       document.getElementById('addInstitutionBtn').addEventListener('click', () => {
         institutionCount += 1;
         addClientBlock(institutionCount);
@@ -2332,6 +2884,11 @@
       if (draft && (!draft.piCode || draft.piCode === sessionCtx.code)) restoreDraft(draft);
       if (document.querySelector('input[name="fType"]:checked') && !isFinancialOpen()) revealFinancialSection();
       renderApprovalChain();
+      const sv = draft && draft.form && draft.form.vars;
+      maxStepSeen = (sv && sv.maxStepSeen) || 1;
+      restoring = true; // opening a step is not an edit
+      showStep((sv && sv.currentStep) || 1, { noScroll: true });
+      restoring = false;
       wireDraftBar();
     });
   }

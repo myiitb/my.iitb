@@ -5,27 +5,6 @@
  * seedData.js mirrors data/initial_state.json). Include as the very first tag
  * inside <body> so symbols exist before any <use> below it is parsed. */
 
-/* Font checker (2026-11-25, user): ?typo=check on any page loads the type checker
-   (standalone/Typography trial/tt-inspector.js) for this tab; ?typo=off closes it. Nothing loads without it.
-   Pradumna's type scale itself now lives in css/tokens.css (--role-*, UI-3). */
-(function () {
-  try {
-    var q = new URLSearchParams(location.search).get('typo');
-    if (q === 'new') q = 'check';          // old trial links
-    if (q === 'v3') q = 'off';
-    if (q === 'check' || q === 'off') sessionStorage.setItem('myiitb_typo', q);
-    if (sessionStorage.getItem('myiitb_typo') !== 'check') return;
-    var me = document.currentScript && document.currentScript.src;
-    var dir = (me ? me.replace(/js\/iconSprite\.js(\?.*)?$/, '') : '') + 'standalone/Typography%20trial/';
-    document.documentElement.classList.add('type-new'); // the checker's own changes are scoped to this class
-    document.addEventListener('DOMContentLoaded', function () {
-      var s = document.createElement('script');
-      s.src = dir + 'tt-inspector.js?v=' + Date.now();
-      document.body.appendChild(s);
-    });
-  } catch (e) { /* storage blocked: leave the page as it is */ }
-})();
-
 (function () {
   var SPRITE_HTML = '<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>'
     + '<symbol id="icon-back" viewBox="0 0 34 34" fill="currentColor"><path d="M21.5611 26.3351C21.6578 26.4319 21.7346 26.5467 21.7869 26.6731C21.8393 26.7995 21.8662 26.935 21.8662 27.0718C21.8662 27.2086 21.8393 27.3441 21.7869 27.4705C21.7346 27.5969 21.6578 27.7117 21.5611 27.8085C21.4644 27.9052 21.3495 27.982 21.2231 28.0343C21.0967 28.0867 20.9613 28.1136 20.8244 28.1136C20.6876 28.1136 20.5522 28.0867 20.4258 28.0343C20.2994 27.982 20.1845 27.9052 20.0878 27.8085L9.67555 17.3963C9.57875 17.2996 9.50195 17.1847 9.44955 17.0583C9.39715 16.9319 9.37018 16.7964 9.37018 16.6596C9.37018 16.5228 9.39715 16.3873 9.44955 16.2609C9.50195 16.1345 9.57875 16.0196 9.67555 15.9229L20.0878 5.5107C20.2832 5.31533 20.5481 5.20557 20.8244 5.20557C21.1007 5.20557 21.3657 5.31533 21.5611 5.5107C21.7565 5.70608 21.8662 5.97106 21.8662 6.24737C21.8662 6.52367 21.7565 6.78866 21.5611 6.98403L11.8842 16.6596L21.5611 26.3351Z"/></symbol>'

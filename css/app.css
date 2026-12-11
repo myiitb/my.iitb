@@ -1,13 +1,13 @@
 /* MyIITB V3 — the one stylesheet every page links. It pulls in the rest in this order; later files win ties.
    tokens → base → layouts → components → features. Bump ?v= here (and on the page links) after a CSS change. */
-@import url("tokens.css?v=20261127css2");
-@import url("base.css?v=20261127css2");
-@import url("layouts.css?v=20261127css4");
-@import url("components.css?v=20261127css2");
-@import url("features/records.css?v=20261127css2");
-@import url("features/hiring.css?v=20261127css4");
-@import url("features/attendance.css?v=20261127css2");
-@import url("features/claim-funds.css?v=20261127css2");
-@import url("features/faculty-portal.css?v=20261127css2");
-@import url("features/careers.css?v=20261127css2");
-@import url("features/landing.css?v=20261127css2");
+@import url("tokens.css?v=20261211rem");
+@import url("base.css?v=20261211rem");
+@import url("layouts.css?v=20261211rem");
+@import url("components.css?v=20261211rem");
+@import url("features/records.css?v=20261210abh3");
+@import url("features/hiring.css?v=20261210abh3");
+@import url("features/attendance.css?v=20261211rem");
+@import url("features/claim-funds.css?v=20261209chips");
+@import url("features/faculty-portal.css?v=20261210top24");
+@import url("features/careers.css?v=20261210abh3");
+@import url("features/landing.css?v=20261211rem");

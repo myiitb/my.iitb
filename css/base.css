@@ -92,3 +92,9 @@ textarea {
   position: absolute !important; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; margin: -1px;
 }
+
+/* Fluid scale (UI-2, user 11 Dec): pages are laid out for 1470 px, the smallest Mac (13" MacBook Air). From 1470 to
+   1920 px — a 1920 screen at 100 % — js/core/fitZoom.js sets the root font size to 16 px × width ÷ 1470, so every rem
+   size (type, spacing, widths) grows with it (1536 ×1.04, 1920 ×1.31); above 1920 it stays ×1.31 and the extra width is
+   room; 1470 and narrower keep 16 px. A root font size, not CSS zoom: element positions stay true, so the browser's
+   own selection and inspect boxes line up, and vh / vw / breakpoints need no correction. Borders and hairlines are px. */

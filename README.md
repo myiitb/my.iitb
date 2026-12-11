@@ -1,14 +1,13 @@
-# MyIITB — UX demo
+# MyIITB — Faculty Portal demo
 
-Clickable prototype of IIT Bombay's MyIITB intranet redesign and **DRONA**, its research-administration app
-(projects, MOUs, IPR, staff hiring).
+Clickable prototype of the **Faculty Portal** in IIT Bombay's MyIITB intranet redesign: a faculty member's profile,
+teaching, student guidance, projects, research outputs, services, outreach and annual reports.
 
 **Live:** https://myiitb.github.io/my.iitb/
 
 Static HTML, CSS and JavaScript. There is no backend: the data is sample data, kept in each visitor's own browser
-(`localStorage`). Pick a role on the sign-in page; open several roles in separate tabs to walk a scenario between them.
-
-Phone numbers and extensions are made up (extensions starting with 0 are not real IITB lines).
+(`localStorage`). Personal details in the sample are masked: IDs, dates of birth, students, interns, amounts and
+report text are placeholders.
 
 ## Run locally
 

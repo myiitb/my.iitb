@@ -3,11 +3,11 @@
   Entry: my.iitb landing > Employee tab > "Faculty Portal" applet (renamed 2026-11-16). Opens on Profile (?view=profile).
 
   IA from the reverse card sort + interviews (2026-11-13, "Final IA" sheet in
-  Reference Material/FSA Intervieqws/reverse card sorting.xlsx):
-    Left nav = the 7 headings, ONE PAGE PER HEADING. The portal OPENS ON PROFILE.
-    No Dashboard page (2026-11-17, user): its parts sit on Profile — profile card · Your CV · "Check this newly found
-    information about you" (only while there is some; Reject · Edit · Approve) · Academic record · Professional
-    experience (IITB promotions folded in) · Awards · Previous year reports (View → document viewer).
+  Reference Material/FSA Intervieqws/FSA/reverse card sorting.xlsx):
+    Left nav = the 7 headings + Annual reports (10 Dec), ONE PAGE PER HEADING. The portal OPENS ON PROFILE.
+    No Dashboard page (2026-11-17, user): its parts sit on Profile — profile card · "Check this newly found
+    information about you" (only while there is some; Reject · Edit · Approve) · Your CV section (Upload / Download,
+    then Academic record · Professional experience (IITB promotions folded in) · Awards). Order: LIST-28.
     2026-11-19 (user): Teaching, Student guidance, Projects, Services, Outreach = ONE table each with checkbox chips and
     no heading; Research outputs = one scrolling page with its tables as left-nav sub-items (Invited talks moved here);
     Publications has type chips. Community services + Events organised are part of Outreach (CEP).
@@ -72,8 +72,12 @@
           return tag(/trademark/i.test(t) ? 'trademark' : /copyright/i.test(t) ? 'copyright' : /design/i.test(t) ? 'design'
             : /know/i.test(t) ? 'knowhow' : 'patent', r, r.cells);
         }) }),
-      B('Products developed', 'Manual', ['Product', 'Target industry', 'Phase', 'Associated IP', 'Status']),
-      B('Commercialisation', 'IRCC', ['Name', 'Type', 'Role', 'With', 'Revenue or equity', 'Year'], { rowsFn: () => commercialRows() }),
+      // Translation (2026-12-02, user; heading renamed from Products developed the same day) = products developed +
+      // commercialisation in one table: translation is a product developed;
+      // commercialisation is the same product, commercialised. Chips split the two.
+      B('Translation', 'IRCC + Manual', ['Product', 'Type', 'Role', 'With', 'Phase', 'Revenue or equity', 'Year'], {
+        sources: ['products-developed', 'commercialisation'],
+        chips: [C('comm', 'Commercialised'), C('notcomm', 'Not commercialised')], rowsFn: () => productRows() }),
       B('Research labs and facilities', 'IRCC', ['Lab or facility', 'Used by', 'Funding', 'Established', 'Status'])
     ]},
     { id: 'services', label: 'Services', icon: null, blocks: [
@@ -88,7 +92,10 @@
         sources: ['educational-outreach', 'community-services', 'events-organised'],
         chips: [C('cep', 'CEP courses'), C('online', 'NPTEL and MOOC'), C('community', 'Community'), C('event', 'Events'), C('other', 'Other')],
         rowsFn: () => outreachRows() })
-    ]}
+    ]},
+    // Annual reports (AJ review 10 Dec, user): the yearly reports with plans and contributions (LIST-23) left Profile
+    // for their own page, last in the nav — a list everyone needs, not part of the profile. Rendered by reportsBlockHtml.
+    { id: 'reports', label: 'Annual reports', icon: 'file-text', blocks: [] }
   ];
 
   // The line under each section table (rule 22, 2026-11-19, user): "List of all … . Data is from … ." and,
@@ -102,8 +109,7 @@
     'Publications': 'List of all your journal and conference papers, books and chapters. Data is from Scopus and Google Scholar. Please add any not found in the list, or correct an entry.',
     'Invited talks': "List of all invited talks, keynotes, plenary talks and seminars you've given. Data is from your CV. Please add any not found in the list.",
     'IPR': 'List of all your patents, trademarks, copyrights, designs and know-how. Data is from IRCC.',
-    'Products developed': "List of all products, software tools and systems you've developed from your research that aren't commercially available yet. Please add any new ones.",
-    'Commercialisation': "List of all technologies you've transferred or licensed to industry, and startups you've founded. Data is from IRCC.",
+    'Translation': "List of all products, software and technologies from your research: commercialised ones (transferred, licensed or through a startup) and those not commercialised yet. Commercialised data is from IRCC. Please add any products not found in the list.",
     'Research labs and facilities': "List of all research labs, pilot plants and other facilities you've set up or upgraded. Data is from IRCC.",
     'All services': 'List of all your institutional, departmental and outside-IIT Bombay roles. Data is from the Dean FA Office, Registrar Office, ASC and your CV. Please add any not found in the list.',
     'All outreach': 'List of all your CEP, QIP, NPTEL and MOOC courses, community work and events. Courses are from the Education Outreach office, events from your CV. Please add any not found in the list.'
@@ -123,7 +129,7 @@
   const DEFAULT_VIEW = 'profile';
   // Links written for the old single-sheet page
   const OLD_VIEW = { report: 'profile', overview: 'profile', dashboard: 'profile' };
-  const OLD_HASH = { 'courses-taught': 'teaching', 'faculty-advising': 'services', 'to-the-institute': 'services', 'to-the-profession': 'services' };
+  const OLD_HASH = { 'previous-reports': 'reports', 'courses-taught': 'teaching', 'faculty-advising': 'services', 'to-the-institute': 'services', 'to-the-profession': 'services' };
 
   // Icons come from our sprite (assets/icons/sprite.svg, mirrored in js/iconSprite.js). A name the sprite
   // doesn't have shows a plain square, so a missing icon is visible rather than blank (user, 2026-11-13).
@@ -187,7 +193,7 @@
 
   // One table cell (UI-RULES rule 14): reference line above, the main value, up to 3 meta lines below.
   // Status cells are centred chips with their meta under the chip; counts and amounts right-aligned in mono;
-  // dates in mono, a range stacked on two lines.
+  // dates in DM Sans, a range stacked on two lines (mono only for numbers compared down a column — user, 10 Dec).
   // Count columns sit centred under their heading (Strength, 2026-11-19, user — the other counts follow it);
   // amounts stay right-aligned (rule 4).
   const CENTER_COLS = ['Strength', 'Credits', 'Citations', 'Participants', 'Feedback'];
@@ -200,11 +206,12 @@
       const chip = (MyIITB.UI && MyIITB.UI.statusBadge) ? MyIITB.UI.statusBadge(c.main) : esc(c.main);
       return `<td class="col-status">${chip}${meta}</td>`;
     }
-    if (c.num) return `<td class="num${c.center || CENTER_COLS.includes(col) ? ' is-center' : ''}">${esc(c.main)}</td>`;
+    // A number may carry meta lines (Feedback: "by 20%", 2026-12-02) and a hover title.
+    if (c.num) return `<td class="num${c.center || CENTER_COLS.includes(col) ? ' is-center' : ''}"${c.title ? ` title="${esc(c.title)}"` : ''}>${esc(c.main)}${meta}</td>`;
     if (c.html != null) return `<td>${c.html}</td>`;   // trusted html built in this file
     // Equal facts (contact): plain stacked lines in one style, no main value (rule 14).
     if (c.stack) return `<td>${c.stack.length ? c.stack.map((l) => `<p class="fsa-stack" title="${esc(l)}">${esc(l)}</p>`).join('') : '—'}</td>`;
-    if (c.mono) return `<td${RIGHT_COLS.includes(col) ? ' class="is-right"' : ''}><span class="num fsa-date">${(c.lines || [c.main]).map(esc).join('<br>')}</span></td>`;
+    if (c.mono) return `<td${RIGHT_COLS.includes(col) ? ' class="is-right"' : ''}><span class="fsa-date">${(c.lines || [c.main]).map(esc).join('<br>')}</span></td>`;
     const ref = c.ref ? `<p class="cell-meta cell-ref" title="${esc(c.ref)}">${esc(c.ref)}</p>` : '';
     // Meta line with a tag (2026-11-20, user — Figma Drona template): plain meta text, then the tag in teal, same size.
     const tl = c.tagLine && (c.tagLine.text || c.tagLine.tag)
@@ -230,6 +237,8 @@
   const colBlocks = (c, i) => (i === 0 || TWO_BLOCK_COLS.includes(c) ? 2 : 1);
   function colgroupHtml(cols, extraHead) {
     const w = cols.map(colBlocks).concat(extraHead != null ? [1] : []);
+    // A row adds up to 8 blocks at most: over that, 2-block columns after the first drop to 1, from the right.
+    for (let i = w.length - 1; i > 0 && w.reduce((x, y) => x + y, 0) > 8; i--) if (w[i] === 2) w[i] = 1;
     const total = w.reduce((x, y) => x + y, 0);
     return `<colgroup>${w.map((x) => `<col style="width:${(x / total * 100).toFixed(2)}%">`).join('')}</colgroup>`;
   }
@@ -281,8 +290,15 @@
       : `<button type="button" class="fsa-own-add" data-introduced="${esc(code)}">+ ${what}</button>`;
     return Object.assign({}, r.cells[0], { ref, extra });
   }
-  // Feedback = the course feedback score from ASC, as it comes through (2026-11-19, user — the quote idea was dropped).
-  const feedbackCell = (r) => r.cells[3];
+  // Feedback = the course feedback score from ASC, with how much of the class has answered so far under it:
+  // "4.6 / by 20%" (2026-12-02, user). r.responded is a PLACEHOLDER count (fsaSampleData.js) until ASC shares it.
+  const respPct = (r) => { const n = Number(cellText(r.cells[2])) || 0; return r.responded != null && n ? Math.round(r.responded / n * 100) : null; };
+  const feedbackCell = (r) => {
+    const c = r.cells[3];
+    const pct = respPct(r);
+    if (pct == null || !(Number(cellText(c)) > 0)) return c;
+    return Object.assign({}, c, { meta: [`by ${pct}%`], title: `${r.responded} of ${cellText(r.cells[2])} students have given feedback so far` });
+  };
   // ── Column distribution (2026-11-19, user): facts people scan down a table get their own column (credits,
   // contact, citations, revenue); identifiers and context stay on the reference / meta lines; the period sits
   // under the status chip instead of a Period column next to it.
@@ -399,6 +415,39 @@
       return Object.assign({}, r, { cells: [{ main: c.main, ref: '', meta }, typeLabel, role, r.cells[1], r.cells[2], r.cells[3]] });
     });
   }
+  // Products developed (2026-12-02, user): products + commercialisation in one table.
+  // Product · Type · Role · With · Phase · Revenue or equity · Year.
+  // Not commercialised = the v7 Products Developed rows (With = target industry; associated IP and status go under the
+  // name). Commercialised = the IRCC rows (transfers, licences, startups). Where one product sits in both v7 tables it
+  // shows once, as the commercialised row carrying the product's details (PRODUCT_DEAL: deal name -> product name).
+  const PRODUCT_DEAL = { 'APC software module': 'APC Software Suite', 'Biosensor kit IP': 'Portable Biosensor Kit' };
+  function productRows() {
+    const NONE = '—';
+    const products = rowsOf('products-developed');
+    const byName = (n) => products.find((p) => mainOf(p.cells[0]) === n);
+    const merged = new Set(Object.values(PRODUCT_DEAL));
+    const productMeta = (p) => [...((p.cells[0] || {}).meta || []).slice(0, 1), p.cells[3], mainOf(p.cells[4])].filter((x) => x && x !== NONE);
+    const phaseOf = (p) => (p ? p.cells[2] : NONE);
+    const out = commercialRows().map((r, i) => {
+      const raw = rowsOf('commercialisation')[i];
+      const [name, type, role, withCell, money, year] = r.cells;
+      if (type === 'Startup') {
+        // Startup: the startup is the product; its line of work and stage go under the name, stage = phase.
+        const meta = (raw.cells[0].meta || []);
+        const stage = (meta[0] || '').split(' · ')[1] || NONE;
+        return tag('comm', r, [{ main: name.main, ref: '', meta: [mainOf(withCell), ...meta.slice(1)].filter(Boolean) }, type, role, NONE, stage, money, year]);
+      }
+      const p = byName(PRODUCT_DEAL[name.main]);
+      const cell = p ? { main: mainOf(p.cells[0]), ref: '', meta: [...productMeta(p), ...(name.meta || [])] } : name;
+      return tag('comm', r, [cell, type, role, withCell, p ? phaseOf(p) : NONE, money, year]);
+    });
+    products.filter((p) => !merged.has(mainOf(p.cells[0]))).forEach((p) => {
+      const c = p.cells[0] || {};
+      out.push(tag('notcomm', p, [{ main: c.main, ref: '', meta: productMeta(p) }, 'Product', c.ref || NONE, p.cells[1] || NONE,
+        phaseOf(p), NONE, p.from != null ? { mono: true, main: String(p.from) } : NONE]));
+    });
+    return newestFirst(out);
+  }
   // On screen publications stay together, newest first (2026-11-19, user). The priority order from the FSA
   // interviews — journals, conference papers, books, chapters, the rest, each its own list, "journal and conference
   // cannot mix" — is for the CV export (Your CV › Export), not this table. PUB_ORDER is kept for that export.
@@ -498,10 +547,11 @@
   // Sabbatical = still IITB staff, on leave to work elsewhere; On lien = a job elsewhere while IITB holds the post.
   // Rows from v7's "Sabbatical / Lien History" (pa-sabbatical): "<position> — <organisation>".
   const SERVICE_TAGS = { sabbatical: 'Sabbatical', lien: 'On lien' };
+  // Sample rows (2026-12-10): the place names were Sharad's; now generic, since Anirudha Joshi's service record is not public.
   const SERVICE_ROWS = [
-    { from: 2015, to: 2016, service: 'sabbatical', cells: ['University of Delaware, USA', 'Research visit', { mono: true, main: '01 Jul 2015' }, { mono: true, main: '30 Jun 2016' }] },
+    { from: 2015, to: 2016, service: 'sabbatical', cells: ['A university abroad', 'Research visit', { mono: true, main: '01 Jul 2015' }, { mono: true, main: '30 Jun 2016' }] },
     { from: 2019, to: 2021, service: 'lien', cells: ['A national research laboratory', 'Deputation', { mono: true, main: '01 Aug 2019' }, { mono: true, main: '31 Jul 2021' }] },
-    { from: 2023, to: 2023, service: 'sabbatical', cells: ['TU Delft, Netherlands', 'Visiting Professor', { mono: true, main: '01 Jan 2023' }, { mono: true, main: '30 Jun 2023' }] }
+    { from: 2017, to: 2017, service: 'sabbatical', cells: ['A design school abroad', 'Visiting Professor', { mono: true, main: '01 Jan 2017' }, { mono: true, main: '30 Jun 2017' }] }
   ];
   // Days where the date comes from a record that has one (2026-11-19, user): promotion orders and the SAP
   // sabbatical / lien dates carry "01 Oct 2012"; what the faculty typed stays "Oct 2012".
@@ -544,7 +594,7 @@
     'students-guided': ['intern'],          // only external interns — the rest comes from ASC
     'publications': ['journal', 'conference', 'book', 'chapter', 'other'],
     'invited-talks': null,
-    'products-developed': null,
+    'translation': ['notcomm'],      // commercialised records come from IRCC
     'all-services': ['inst', 'dept', 'outside'],
     'all-outreach': ['cep', 'online', 'community', 'event', 'other'],
     'awards-and-recognitions': ['academic', 'professional', 'government']
@@ -558,10 +608,11 @@
     const typePick = kinds && kinds.length > 1
       ? `<select class="field-input fsa-inline-input fsa-add-type" data-add-type aria-label="Type">${kinds.map((k) =>
         `<option value="${k}">${esc(b.chips.find((c) => c.key === k).label)}</option>`).join('')}</select>` : '';
-    const noun = kinds && kinds.length === 1 ? b.chips.find((c) => c.key === kinds[0]).label.replace(/s$/, '').toLowerCase() : '';
+    const noun = id === 'translation' ? 'product'
+      : kinds && kinds.length === 1 ? b.chips.find((c) => c.key === kinds[0]).label.replace(/s$/, '').toLowerCase() : '';
     const cells = b.cols.map((col, i) => {
       if (col === 'Status') return '<td class="col-status"></td>';
-      const ph = i === 0 ? `Add ${noun ? 'an ' + noun : col.toLowerCase()}` : DATE_COLS.includes(col) ? (col === 'Period' ? 'Jul 2024 – Present' : 'Year') : col;
+      const ph = i === 0 ? `Add ${noun ? (/^[aeiou]/.test(noun) ? 'an ' : 'a ') + noun : col.toLowerCase()}` : DATE_COLS.includes(col) ? (col === 'Period' ? 'Jul 2024 – Present' : 'Year') : col;
       const input = `<input class="field-input fsa-inline-input${i === 0 ? ' is-main' : ''}" type="text" data-add-cell="${i}" placeholder="${esc(ph)}" aria-label="${esc(col)}">`;
       const last = i === b.cols.length - 1 || (i === b.cols.length - 2 && b.cols[b.cols.length - 1] === 'Status');
       return `<td${i === 0 ? ' class="fsa-add-first"' : ''}>${i === 0 ? typePick : ''}${last
@@ -584,8 +635,9 @@
       const v = val(i);
       if (i === 0) return id === 'students-guided' ? { main: v, ref: '', meta: [] }
         : id === 'publications' ? { main: v, ref: '', meta: [], tagLine: { text: '', tag: label.charAt(0) + label.slice(1).toLowerCase() } }
-        : { main: v, ref: label, meta: [] };   // Programme is its own column there
+        : { main: v, ref: id === 'translation' ? '' : label, meta: [] };   // Programme is its own column there
       if (col === 'Status') return { status: true, main: 'Added by you', meta: [] };
+      if (!v && id === 'translation' && col === 'Type') return 'Product';
       if (!v) return '—';
       if (col === 'Period') { const [a, z] = v.split(/\s+[–-]\s+/); return { mono: true, lines: [a, z || 'Present'] }; }
       if (DATE_COLS.includes(col)) return { mono: true, main: v };
@@ -627,14 +679,65 @@
     }).join('')}</div>`;
   }
 
+  // Pages (user, 10 Dec; UI-63): a table with more than 25 rows shows 25 at a time, with a bar under it —
+  // "1–25 of 98", Rows per page 25 / 50 / 100 / All, Previous · page numbers · Next. Chips, Current year / Overall
+  // and a jump from the Profile go back to page 1. Rows per page stays per table until the tab closes.
+  // Download still saves every row the filters show.
+  const PAGE_MIN = 25;
+  const PAGE_SIZES = [25, 50, 100, 0];   // 0 = All
+  const PAGE = {};
+  const SIZE_KEY = 'fsa_page_sizes';
+  const SIZES = (() => { try { return JSON.parse(sessionStorage.getItem(SIZE_KEY)) || {}; } catch (e) { return {}; } })();
+  const sizeOf = (id) => (id in SIZES ? SIZES[id] : PAGE_MIN);
+  function setPageSize(id, size) {
+    SIZES[id] = size;
+    try { sessionStorage.setItem(SIZE_KEY, JSON.stringify(SIZES)); } catch (e) { /* private mode: keep it for this page */ }
+    PAGE[id] = 1;
+  }
+  function pageNumbers(page, pages) {   // all of them up to 7; else 1 … around the current one … last
+    if (pages <= 7) return Array.from({ length: pages }, (_, i) => i + 1);
+    const out = [1];
+    const lo = Math.max(2, Math.min(page - 1, pages - 4));
+    const hi = Math.min(pages - 1, Math.max(page + 1, 5));
+    if (lo > 2) out.push('…');
+    for (let i = lo; i <= hi; i++) out.push(i);
+    if (hi < pages - 1) out.push('…');
+    out.push(pages);
+    return out;
+  }
+  function pagerHtml(id, page, pages, total, size) {
+    const first = size ? (page - 1) * size + 1 : 1;
+    const last = size ? Math.min(page * size, total) : total;
+    const opts = PAGE_SIZES.map((n) => `<option value="${n}"${n === size ? ' selected' : ''}>${n || 'All'}</option>`).join('');
+    const nums = pages > 1 ? pageNumbers(page, pages).map((n) => (n === '…'
+      ? '<span class="table-pager-gap" aria-hidden="true">…</span>'
+      : `<button type="button" class="table-pager-btn${n === page ? ' is-current' : ''}" data-page-go="${n}"${n === page ? ' aria-current="page"' : ''} aria-label="Page ${n}">${n}</button>`)).join('') : '';
+    const step = (to, label, off) => `<button type="button" class="table-pager-btn" data-page-go="${to}"${off ? ' disabled' : ''}>${label}</button>`;
+    return `<div class="table-pager" data-pager="${id}">
+      <p class="table-pager-info">${first}–${last} of ${total}</p>
+      <label class="table-pager-size">Rows per page <select class="field-select" data-page-size>${opts}</select></label>
+      ${pages > 1 ? `<nav class="table-pager-pages" aria-label="Pages">${step(page - 1, '‹ Previous', page === 1)}${nums}${step(page + 1, 'Next ›', page === pages)}</nav>` : ''}
+    </div>`;
+  }
+
   function blockTableHtml(b) {
-    const rows = blockRows(b);
-    const base = b.rowsFn ? b.rowsFn() : (DATA[slug(b.title)] || []);
+    const id = slug(b.title);
+    let rows = blockRows(b);
+    const base = b.rowsFn ? b.rowsFn() : (DATA[id] || []);
     const msg = !base.length ? 'No records yet.'
       : !modeRows(b).length ? 'Nothing in ' + CURRENT_YEAR + '. Switch to Overall to see earlier records.'
       : 'Nothing of the ticked types. Tick another type above.';
+    let pager = '';
+    if (rows.length > PAGE_MIN) {
+      const size = sizeOf(id);
+      const pages = size ? Math.ceil(rows.length / size) : 1;
+      const page = Math.min(Math.max(PAGE[id] || 1, 1), pages);
+      PAGE[id] = page;
+      pager = pagerHtml(id, page, pages, rows.length, size);
+      if (size) rows = rows.slice((page - 1) * size, page * size);
+    }
     const html = tableHtml(b.cols, rows, msg);
-    return slug(b.title) in MANUAL ? html.replace('<tbody>', '<tbody>' + addRowHtml(b)) : html;
+    return (id in MANUAL ? html.replace('<tbody>', '<tbody>' + addRowHtml(b)) : html) + pager;
   }
 
   // ── Profile card (format agreed in Oct 2026, rounds 7–8; restored 2026-11-17 with v7's field names) ─────────
@@ -650,9 +753,12 @@
   const FIELDS = [
     'Full name', 'Date of birth', 'Employee ID (SAP)', 'Employee ID (legacy)', 'Institutional email', 'Department email',
     'Personal email', 'Phone', 'Present post', 'Date of joining the present post', 'Date of joining IIT Bombay', 'Academic unit',
-    'Present residential address', 'Area of specialization', 'Scopus Author ID', 'ORCID iD', 'Google Scholar', 'LinkedIn',
+    'Present residential address', 'Area of specialization', 'Scopus Author ID', 'ORCID iD', 'Google Scholar', 'DBLP', 'LDAP ID', 'LinkedIn',
     'Website', 'GitHub', 'YouTube', 'X (Twitter)', 'Instagram', 'Behance'
   ].map((l) => [l, profileVal('personal-details', l) || profileVal('scopus-google-scholar-and-orcid', l)]);
+  const photoHtml = (cls, initials) => SAMPLE.photo
+    ? `<div class="fsa-photo has-img${cls}"><img src="${esc(MyIITB.ROOT + SAMPLE.photo)}" alt="Profile photo of ${esc(fv('Full name'))}"></div>`
+    : `<div class="fsa-photo${cls}" role="img" aria-label="Profile photo"><span>${esc(initials)}</span></div>`;
   const fv = (label) => { const hit = FIELDS.find(([l]) => l === label); return hit && hit[1] ? hit[1] : ''; };
   const WIDE_FIELDS = ['Present residential address', 'Area of specialization', 'Academic unit'];
 
@@ -699,7 +805,7 @@
     const dl = (rows, cls) => `<dl class="fsa-profile-contact ${cls}">${rows.filter(([l, v]) => ALWAYS.includes(l) || has(v)).map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${esc(v || '—')}</dd></div>`).join('')}</dl>`;
     return `
       <div class="fsa-profile-side">
-        <div class="fsa-photo" role="img" aria-label="Profile photo"><span>${esc(initials)}</span></div>
+        ${photoHtml('', initials)}
         ${profileLinksHtml()}
       </div>
       <div class="fsa-profile-main">
@@ -711,49 +817,62 @@
       ${dl([['Email', fv('Institutional email')], ['Department email', fv('Department email')], ['Personal email', fv('Personal email')], ['Phone', fv('Phone')]], 'fsa-profile-reach')}`;
   }
 
-  // Profile cards (agreed 2026-11-20, user — replaces v7's grouped cards): six same-size cards in one row, no group
-  // headings, our card style. Course feedback · Students taught · New courses introduced · Interns hosted ·
-  // Publications · RDF balance. Counted live from the tables, except the FICTIONAL placeholders below (department /
-  // institute feedback averages, responses, RDF balance) — flagged on the card until ASC / IRCC data comes in.
+  // Profile cards (2026-12-02, user — replaces the 20 Nov set): six same-size cards in one row, no group headings.
+  // Course feedback (the response rate is the big number) · PhD students · RDF · Publications · h-index · Active projects.
+  // Students taught, New courses introduced and Interns hosted dropped ("not as useful to me as the others").
+  // Counted live from the tables (h-index / i10 from v7), except the PLACEHOLDERS below and the per-course response
+  // counts (fsaSampleData.js), flagged on the card until ASC / IRCC data comes in.
   const rowsOf = (id) => DATA[id] || [];
-  const lakhCr = (n) => (!n ? '—' : n >= 1e7 ? `₹${(n / 1e7).toFixed(1)} Cr` : `₹${(n / 1e5).toFixed(1)} L`);
-  const DUMMY = { deptAvg: '4.1', instiAvg: '3.9', responses: 214, rdf: 840000, rdfAsOf: '20 Nov 2026' };
+  const lakhCr = (n) => (!n ? "—" : n >= 1e7 ? `₹${(n / 1e7).toFixed(1)} Cr` : `₹${(n / 1e5).toFixed(1)} L`);
+  const DUMMY = { deptAvg: "4.1", instiAvg: "3.9", rdf: 840000, rdfThisYear: 210000, rdfAsOf: "20 Nov 2026" };
+  // Anirudha Joshi's Scopus author page (Scopus ID 55437052100), read 10 Dec 2026 — the header shows these, not counts
+  // from the sample tables. Scopus gives no i10-index.
+  const SCOPUS = { docs: 103, citations: 868, hIndex: 16, i10: null, asOf: '10 Dec 2026' };
+  // His Google Scholar profile (user AEqjoC0AAAAJ), figures sent by the user 10 Dec 2026 (Scholar blocks automated reads).
+  // The header and the h-index card use these; Publications stays Scopus (Scholar gives no paper count).
+  const SCHOLAR = { citations: 1479, hIndex: 19, i10: 42, since: 2021, citationsSince: 731, hIndexSince: 14, i10Since: 26, asOf: '10 Dec 2026' };
   function profileStats() {
-    const pubs = rowsOf('publications');
-    const teach = rowsOf('courses').concat(rowsOf('labs'));
-    // Own feedback: mean of the course scores of the last two years.
-    const recent = rowsOf('courses').filter((r) => (r.from || 0) >= CURRENT_YEAR - 2).map((r) => Number(cellText(r.cells[3]))).filter((n) => n > 0);
-    const own = recent.length ? (recent.reduce((a, b) => a + b, 0) / recent.length).toFixed(1) : '—';
-    // Interns hosted, all years: Internal (IITB / IRCC sponsored) vs External (zero parts dropped).
-    const interns = rowsOf('interns');
-    const internIn = interns.filter((r) => /^Internal/i.test(cellText(r.cells[1]))).length;
-    const internSplit = [['Internal', internIn], ['External', interns.length - internIn]].filter(([, n]) => n).map(([l, n]) => `${l} ${n}`).join(' · ');
-    // Students taught split by course level (UG / PG from the course's reference line) — ASC gives the level per course,
-    // not each student's programme, so UG / PG is as fine as it goes (2026-11-20, user). Zero parts are dropped.
-    const strength = (r) => Number(cellText(r.cells[2])) || 0;
-    const lvl = (re) => teach.filter((r) => re.test(r.cells[0].ref || '')).reduce((n, r) => n + strength(r), 0);
-    const ug = lvl(/· UG ·/), pg = lvl(/· PG ·/), allTaught = teach.reduce((n, r) => n + strength(r), 0);
-    const teachSplit = [['UG', ug], ['PG', pg], ['Other', allTaught - ug - pg]].filter(([, n]) => n).map(([l, n]) => `${l} ${n.toLocaleString('en-IN')}`).join(' · ');
+    const pubs = rowsOf("publications");
+    // Course feedback, last two years, courses with a score: share of students who answered (big) · mean score.
+    const recent = rowsOf("courses").concat(rowsOf("labs")).filter((r) => (r.from || 0) >= CURRENT_YEAR - 2 && Number(cellText(r.cells[3])) > 0);
+    const scores = recent.map((r) => Number(cellText(r.cells[3])));
+    const own = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : "—";
+    const asked = recent.filter((r) => r.responded != null).reduce((n, r) => n + (Number(cellText(r.cells[2])) || 0), 0);
+    const answered = recent.reduce((n, r) => n + (r.responded || 0), 0);
+    const rate = asked ? Math.round(answered / asked * 100) + "%" : "—";
+    // PhD students: ongoing (big) · graduated · other programmes ongoing (zero parts dropped).
+    const sup = rowsOf("student-supervision");
+    const prog = (r) => cellText(r.cells[1]);
+    const stat = (r) => cellText(r.cells[3]);
+    const phdOn = sup.filter((r) => /PhD/i.test(prog(r)) && /Ongoing/i.test(stat(r))).length;
+    const phdDone = sup.filter((r) => /PhD/i.test(prog(r)) && /Completed/i.test(stat(r))).length;
+    const otherOn = sup.filter((r) => !/PhD/i.test(prog(r)) && /Ongoing/i.test(stat(r)));
+    const otherSplit = Object.entries(otherOn.reduce((m, r) => { m[prog(r)] = (m[prog(r)] || 0) + 1; return m; }, {})).map(([k, n]) => `${k} ${n} ongoing`);
+    // Active projects (status Ongoing): count (big) · sponsored / consultancy split.
+    const ongoing = (id) => rowsOf(id).filter((r) => /Ongoing/i.test(cellText(r.cells[r.cells.length - 1]))).length;
+    const sp = ongoing("sponsored-projects"), co = ongoing("consultancy-projects");
+    const projSplit = [["Sponsored", sp], ["Consultancy", co]].filter(([, n]) => n).map(([l, n]) => `${l} ${n}`).join(" · ");
     // Publications by type, all years (zero types dropped).
-    const pubType = (r) => { const t = (r.cells[0].ref || '').split(' · ')[0];
-      return /^Journal/.test(t) ? 'Journal' : /^Conference/.test(t) ? 'Conference' : /Chapter/.test(t) ? 'Chapter' : /Book|Monograph/.test(t) ? 'Book' : 'Other'; };
-    const pubSplit = ['Journal', 'Conference', 'Book', 'Chapter', 'Other'].map((k) => [k, pubs.filter((r) => pubType(r) === k).length])
-      .filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(' · ');
-    // [group, tone, [[label, value, jump-to block, meta lines[], dummy?]]]
+    const pubType = (r) => { const t = (r.cells[0].ref || "").split(" · ")[0];
+      return /^Journal/.test(t) ? "Journal" : /^Conference/.test(t) ? "Conference" : /Chapter/.test(t) ? "Chapter" : /Book|Monograph/.test(t) ? "Book" : "Other"; };
+    const pubSplit = ["Journal", "Conference", "Book", "Chapter", "Other"].map((k) => [k, pubs.filter((r) => pubType(r) === k).length])
+      .filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(" · ");
+    // [group, tone, [[label, value, jump-to block, meta lines[], dummy?, hover]]]
     return [
-      ['Teaching', 'blue', [
-        // One short line; the period and response count move to the hover text (2026-11-20, user: too much text).
-        ['Course feedback', own, 'courses', [`Dept average ${DUMMY.deptAvg}`, `Insti average ${DUMMY.instiAvg}`], true,
-          `Your average over the last 2 years (${DUMMY.responses} responses). Dept / Insti average = all courses in your department / the institute over the same years.`],
-        ['Students taught', teach.reduce((s, r) => s + (Number(cellText(r.cells[2])) || 0), 0).toLocaleString('en-IN'), 'courses', [teachSplit]],
-        ['New courses introduced', String(newCourseCount()), 'courses', ['All years']]]],
-      // Students graduated, Citations, Active projects dropped; Currently guiding swapped for New courses + Interns (2026-11-20, user).
-      ['Guidance', 'green', [
-        ['Interns hosted', String(interns.length), 'interns', [internSplit]]]],
-      ['Research', 'teal', [
-        ['Publications', String(pubs.length), 'publications', [pubSplit]]]],
-      ['Funds', 'amber', [
-        ['RDF balance', lakhCr(DUMMY.rdf), null, [`As of ${DUMMY.rdfAsOf} across all your RDF accounts`], true]]]
+      ["Teaching", "blue", [
+        ["Students who gave feedback", rate, "courses", [`Score ${own} · Dept ${DUMMY.deptAvg} · Insti ${DUMMY.instiAvg}`], true,
+          `${answered} of ${asked} students in your courses of the last 2 years have given feedback. Score = your average; Dept / Insti = all courses in your department / the institute over the same years.`]]],
+      ["Guidance", "green", [
+        ["PhD students", String(phdOn), "students-guided", [[phdDone ? `${phdDone} graduated` : "", ...otherSplit].filter(Boolean).join(" · ")], false,
+          "PhD students you guide now. Graduated and other programmes are under it."]]],
+      ["Funds", "amber", [
+        ["RDF balance", lakhCr(DUMMY.rdf), null, [`${lakhCr(DUMMY.rdfThisYear)} credited this year`], true,
+          `Total across all your RDF accounts as of ${DUMMY.rdfAsOf}; the line under it is what came in this year.`]]],
+      ["Research", "teal", [
+        ["Publications", String(pubs.length), "publications", [pubSplit]],
+        ["h-index", String(SCHOLAR.hIndex), null, [`i10-index ${SCHOLAR.i10} · Google Scholar`], false,
+          "Higher is better for both. h-index: h papers with at least h citations each. i10-index: papers with at least 10 citations."],
+        ["Active projects", String(sp + co), "all-projects", [projSplit]]]]
     ];
   }
 
@@ -769,6 +888,225 @@
     return profileStats().flatMap(([, , items]) => items).map(card).join('');
   }
 
+  // ── Profile home, draft 2026-12-08 (AJ 7 Dec + Jake 8 Dec — recordings/AJ on faculty portal home 2026-12-07 - notes.md).
+  // Not a rule yet. Header in three parts: IITB info · research IDs and figures · leadership and translation (zeros
+  // never shown; when that part is empty, the research figures move into it). Then two cards, each as wide as three of
+  // the old six stat cards: a list (≤3 rows) on top and the totals under it as linked figures (round 3), no heading.
+  // ?profile=old shows the 2 Dec six-card version for comparison.
+  const OLD_PROFILE = /[?&]profile=old\b/.test(location.search);
+  const sumRupees = (rows, i) => rows.reduce((n, r) => n + (Number(String(cellText(r.cells[i])).replace(/[^\d]/g, '')) || 0), 0);
+  // A figure = big number over a small label. With `goto` it is a link to the table it counts (round 3, 10 Dec): the
+  // number is the door, so a strip needs no "View all" — one View all under figures of different things was ambiguous.
+  const fig = (value, label, title, goto) => {
+    const tip = title ? ` title="${esc(title)}"` : '';
+    return goto
+      ? `<a class="fsa-fig is-link" href="#${esc(goto)}" data-goto="${esc(goto)}"${tip}><span class="fsa-fig-value">${esc(value)}</span><span class="fsa-fig-label">${esc(label)}</span></a>`   // label in link colour, underlined (AJ review 10 Dec) — no ›
+      : `<div class="fsa-fig"${tip}><span class="fsa-fig-value">${esc(value)}</span><span class="fsa-fig-label">${esc(label)}</span></div>`;
+  };
+  // 10 Dec (Jake): research links and figures follow the SAP / Legacy / LDAP rule — label column, values start at the
+  // same place (one grid, `researchHtml`). Links are teal (they are links); figures plain. Source of a figure on hover.
+  function researchFigRows() {
+    const sc = `From Scopus, ${SCOPUS.asOf}`;
+    const gs = (since) => `From Google Scholar, ${SCHOLAR.asOf} · ${since} since ${SCHOLAR.since}`;
+    // h-index, Citations, Publications, then a gap and the IDs (user, 10 Dec).
+    return [['h-index', String(SCHOLAR.hIndex), gs(SCHOLAR.hIndexSince)], ['Citations', SCHOLAR.citations.toLocaleString('en-IN'), gs(SCHOLAR.citationsSince)],
+      ['Publications', SCOPUS.docs.toLocaleString('en-IN'), sc]]   // i10-index dropped from the header (10 Dec, Jake)
+      .map(([l, v, tip]) => `<dt title="${esc(tip)}">${esc(l)}</dt><dd title="${esc(tip)}">${esc(v)}</dd>`).join('');
+  }
+  function sundryCounts() {
+    const ipr = rowsOf('ipr').map((r) => cellText(r.cells[1]));
+    const comm = rowsOf('commercialisation').map((r) => r.cells[0].ref || '');
+    const pubType = (re) => rowsOf('publications').filter((r) => re.test((r.cells[0].ref || '').split(' · ')[0])).length;
+    return [
+      // [label, count, the table it opens — header counts are links (user, 10 Dec)]
+      ['Leadership positions now', rowsOf('administrative-positions').filter((r) => r.to == null).length, 'administrative-positions'],
+      ['Patents', ipr.filter((t) => /patent/i.test(t)).length, 'ipr'],
+      ['Copyrights', ipr.filter((t) => /copyright/i.test(t)).length, 'ipr'],
+      ['Design registrations', ipr.filter((t) => /design/i.test(t)).length, 'ipr'],
+      ['Trademarks', ipr.filter((t) => /trademark/i.test(t)).length, 'ipr'],
+      ['Products developed', rowsOf('products-developed').length, 'products-developed'],
+      ['Tech transfers and licences', comm.filter((t) => !/startup/i.test(t)).length, 'commercialisation'],
+      ['Startups', comm.filter((t) => /startup/i.test(t)).length, 'commercialisation'],
+      ['Books', pubType(/^(Book|Monograph)(?!.*Chapter)/i), 'publications'],
+      ['Book chapters', pubType(/Chapter/i), 'publications']
+    ].filter(([, n]) => n > 0);
+  }
+  // 10 Dec (Jake): profile links show their address, as X, LinkedIn and browsers do — no https:// and no www., the domain
+  // first, the end cut with "…" at the column edge (Chromium URL display guidelines: keep the registrable domain, truncating
+  // the end is harmless); the full address is in the link and on hover. Scopus ID and ORCID show the ID itself: people
+  // quote them. The ORCID iD shows in full and sets the column's width; the addresses are cut where it ends (user, 10 Dec).
+  const displayUrl = (u) => String(u).replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '');
+  function researchLinkRows() {
+    const L = [['Scopus ID', fv('Scopus Author ID'), (v) => `https://www.scopus.com/authid/detail.uri?authorId=${encodeURIComponent(v)}`, true],
+      ['ORCID', fv('ORCID iD'), (v) => `https://orcid.org/${encodeURIComponent(v)}`, true],
+      ['Google Scholar', fv('Google Scholar'), asUrl], ['DBLP', fv('DBLP'), asUrl]];   // Website moved to the contact lines (user, 10 Dec)
+    return L.map(([label, v, href, isId], k) => `<dt${k ? '' : ' class="is-gap"'}>${esc(label)}</dt>${v
+      ? `<dd class="${isId ? (k ? 'is-id' : 'is-gap') : 'is-url'}"><a href="${esc(href(v))}" target="_blank" rel="noopener" title="${esc(href(v))}">${esc(isId ? v : displayUrl(href(v)))}</a></dd>`
+      : `<dd class="is-missing${k ? '' : ' is-gap'}" title="Not added yet — use the pencil to add it">Not added</dd>`}`).join('');
+  }
+  const researchHtml = () => `<dl class="fsa-home-ids fsa-home-research">${researchFigRows()}${researchLinkRows()}</dl>`;
+  // Round 2 (Jake, 8 Dec, "follow AJ on most"): no since line; IDs one per line; current roles by name; the sundry
+  // counts only the highest few (SUNDRY_MAX); pencil beside the name. 10 Dec (Jake): research links and sundry counts
+  // one per line — side by side they wrapped mid-item ("6 tech transfers and / licences").
+  const SUNDRY_MAX = 4;
+  function homeHeaderHtml() {
+    const name = fv('Full name') || '—';
+    const initials = name.split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
+    const unit = (fv('Academic unit') || '').split(' · ')[0];
+    const ids = [['SAP', fv('Employee ID (SAP)')], ['Legacy', fv('Employee ID (legacy)')], ['LDAP', fv('LDAP ID')]].filter(([, v]) => v);
+    const reach = [fv('Institutional email'), fv('Phone')].filter(Boolean).map(esc);
+    // Website under email and phone (user, 10 Dec), not with the research IDs.
+    if (fv('Website')) reach.push(`<a class="fsa-home-site" href="${esc(asUrl(fv('Website')))}" target="_blank" rel="noopener" title="${esc(asUrl(fv('Website')))}">${esc(displayUrl(asUrl(fv('Website'))))}</a>`);
+    // Third part: the translation counts in the IDs' label / value layout. No roles here at all (Jake, 10 Dec — the
+    // leadership line came and went the same day); roles stay in their tables.
+    const top = sundryCounts().filter(([l]) => !/^Leadership/.test(l)).sort((a, b) => b[1] - a[1]).slice(0, SUNDRY_MAX);
+    // Past roles (user, 10 Dec): one plain list under the counts, ended roles only, newest first — headships,
+    // society roles (no committee roles, user 10 Dec), each starting with "Former". Active roles stay out of the header.
+    const past = rowsOf('administrative-positions').filter((r) => r.to != null)
+      .map((r) => ({ to: r.to, role: cellText(r.cells[0]), body: cellText(r.cells[1]), years: `${r.from}–${r.to}` }))
+      // Society roles (user, 10 Dec): Associations with other organisations, ended ones only.
+      .concat(rowsOf('associations-with-other-organisations').filter((r) => r.to != null)
+        .map((r) => ({ to: r.to, role: cellText(r.cells[0]), body: cellText(r.cells[1]), years: `${r.from}–${r.to}` })))
+      .sort((a, b) => b.to - a.to);
+    const pastHtml = past.length ? `<div class="fsa-home-past">${past.map((p) => `<span class="fsa-home-past-item"><b>Former ${esc(p.role)}</b>, <span class="fsa-home-past-body">${esc(p.body)}</span> <span class="fsa-home-past-years">(${esc(p.years)})</span></span>`).join('')}</div>` : '';
+    const hasThird = top.length || past.length;
+    const third = `${top.length ? `<dl class="fsa-home-ids fsa-home-counts">${top.map(([l, n, to]) => `<dt><a class="fsa-count-link" href="#${esc(to)}" data-goto="${esc(to)}">${esc(l)}</a></dt><dd>${esc(String(n))}</dd>`).join('')}</dl>` : ''}${pastHtml}`;
+    return `
+      <div class="fsa-home-part fsa-home-iitb">
+        ${photoHtml(' is-small', initials)}
+        <div class="fsa-home-who">
+          <div class="fsa-home-nameline"><p class="fsa-profile-name">${esc(name)}</p>
+            <button type="button" class="fsa-icon-btn fsa-profile-edit" data-profile-edit aria-expanded="false" aria-label="Edit personal details">${icon('edit')}</button></div>
+          <p class="fsa-home-line is-primary">${esc([fv('Present post'), unit].filter(Boolean).join(' · '))}</p>
+          ${ids.length ? `<dl class="fsa-home-ids">${ids.map(([l, v]) => `<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
+        </div>
+        ${reach.length ? `<div class="fsa-home-reach">${reach.map((v) => `<p class="fsa-home-line">${v}</p>`).join('')}</div>` : ''}
+      </div>
+      <div class="fsa-home-part">${researchHtml()}</div>
+      ${hasThird ? `<div class="fsa-home-part">${third}</div>` : ''}`;
+  }
+
+  // Academics: up to 3 courses of the latest two semesters in a grey box (score out of 100, AJ's scale), then the totals.
+  // Round 3 (10 Dec): totals are a strip of figures, each a link (see `fig`); ?cards=line keeps round 2's dotted lines with
+  // View all, ?cards=top puts the strip above the box. At most 2 courses per semester (biggest classes first) so both
+  // semesters show — before, a semester with 3 courses filled the box and the last semester's heading never appeared.
+  const HOME_ROWS = 3;
+  const PER_SEM = 2;
+  const CARD_LOOK = (location.search.match(/[?&]cards=(line|top)\b/) || [])[1] || 'strip';
+  const moreLink = (goto, label) => `<a class="fsa-home-more" href="#${esc(goto)}" data-goto="${esc(goto)}">${esc(label || 'View all')}</a>`;
+  const sumLine = (parts, goto) => `<p class="fsa-home-sum">${parts.filter(Boolean).map((p) => `<span>${p}</span>`).join('<span class="fsa-dot"> · </span>')}${goto ? moreLink(goto) : ''}</p>`;
+  const nb = (n) => `<span class="fsa-sundry-n">${esc(n)}</span>`;
+  // The page a figure opens, for its tooltip ("Open Teaching").
+  const destOf = (goto) => { const o = ownerOf(goto); const p = o && pageOf(slug(o.title)); return p ? p.label : ''; };
+  // items: { n, show, label, goto, title } — zeros are never shown; the rest share the width.
+  const figStrip = (items) => {
+    const shown = items.filter((it) => it.n > 0);
+    return shown.length ? `<div class="fsa-figs fsa-home-figs">${shown.map((it) =>
+      fig(it.show || String(it.n), it.label, it.title || `Open ${destOf(it.goto)}`, it.goto)).join('')}</div>` : '';
+  };
+  // A group heading in the box gets its own "View all ›" only when no figure in the strip already opens that table
+  // (Jake, 10 Dec) — once per table per card; never in the ?cards=line look, whose lines carry View all.
+  const groupHead = (label, goto, items, used) => {
+    // 10 Dec (AJ review, user): group headings carry no link; each card has one link under its list instead (cardMore).
+    used.add(goto);
+    return `<p class="fsa-home-group">${esc(label)}</p>`;
+  };
+  // One link under each card's list (AJ review 10 Dec, user): "View all courses" (Academics → Teaching), "View more
+  // details" (Projects → Projects). The ?cards=line look keeps its own View all on the lines.
+  const cardMore = (goto, label) => (CARD_LOOK === 'line' ? '' : `<p class="fsa-home-foot">${moreLink(goto, label)}</p>`);
+  // Box + totals in the order the look asks for.
+  const homeCard = (box, strip, line) => `<div class="fsa-home-card">${CARD_LOOK === 'line' ? box + line
+    : CARD_LOOK === 'top' ? strip + box : box + strip}</div>`;
+  // A course row has a course code ("CL 102"); the "New Pedagogy" rows in the same table are not courses.
+  const isCourse = (r) => /^[A-Z]{2,3}\s?\d{2,4}/.test((r.cells[0].ref || '').split(' · ')[0]);
+  function academicsCardHtml() {
+    const courses = rowsOf('courses').filter((r) => / · (Odd|Even|Summer)$/.test(cellText(r.cells[1])));
+    const semKey = (r) => { const m = cellText(r.cells[1]).match(/^(\d{4}) · (\w+)$/); return m ? Number(m[1]) * 10 + ({ Even: 1, Summer: 2, Odd: 3 }[m[2]] || 0) : 0; };
+    const sems = [...new Set(courses.map(semKey))].sort((a, b) => b - a).slice(0, 2);
+    const size = (r) => Number(cellText(r.cells[2])) || 0;
+    const all = rowsOf('courses').filter(isCourse);
+    const students = all.reduce((n, r) => n + size(r), 0);
+    const phd = (st) => rowsOf('student-supervision').filter((r) => /PhD/i.test(cellText(r.cells[1])) && st.test(cellText(r.cells[3]))).length;
+    const on = phd(/Ongoing/i), done = phd(/Completed/i);
+    // Names follow the Field Catalog v1.5 chips (PhD ongoing / PhD graduated). Courses open Teaching with only Courses ticked.
+    const items = [
+      { n: all.length, label: 'Courses taught', goto: 'courses' },
+      { n: students, show: students.toLocaleString('en-IN'), label: 'Students taught', goto: 'courses' },
+      { n: on, label: 'PhD ongoing', goto: 'students-guided' },
+      { n: done, label: 'PhD graduated', goto: 'students-guided' }];
+    const used = new Set();
+    let left = HOME_ROWS;
+    const groups = sems.map((k) => {
+      const rows = courses.filter((r) => semKey(r) === k).sort((a, b) => size(b) - size(a))
+        .slice(0, Math.min(left, sems.length > 1 ? PER_SEM : HOME_ROWS));
+      left -= rows.length;
+      const [y, s] = semName(cellText(rows[0] ? rows[0].cells[1] : '')).split(' ');
+      return rows.length ? `${groupHead(`${s} ${y}`, 'courses', items, used)}${rows.map((r) => {
+        const code = (r.cells[0].ref || '').split(' · ')[0];
+        const sc = Number(cellText(r.cells[3]));
+        return `<div class="fsa-home-row"><span class="fsa-home-code">${esc(code)}</span><span class="fsa-home-name" title="${esc(r.cells[0].main)}">${esc(r.cells[0].main)}</span><span class="fsa-home-num" title="Course feedback score, out of 100">${sc > 0 ? Math.round(sc * 20) : ''}</span></div>`;
+      }).join('')}` : '';
+    }).join('');
+    const line = sumLine([`${nb(all.length)} courses taught`, students ? `${nb(students.toLocaleString('en-IN'))} students` : ''], 'courses-and-labs')
+      + (on || done ? sumLine([on ? `${nb(on)} active PhD students` : '', done ? `${nb(done)} graduated so far` : ''], 'students-guided') : '');
+    return homeCard(`<div class="fsa-home-box">${groups}${cardMore('courses', 'View all courses')}</div>`, figStrip(items), line);
+  }
+  // Projects: in the grey box, Funds (RDF + running projects) and Education outreach (latest EO course), each under its
+  // own heading — the same shape as the two semesters in Academics (round 3, 10 Dec). Totals as for Academics.
+  function projectsCardHtml() {
+    const row = (name, meta, amt, title) => `<div class="fsa-home-row is-two"><span class="fsa-home-name" title="${esc(name)}">${esc(name)}${meta ? `<span class="fsa-home-meta">${esc(meta)}</span>` : ''}</span><span class="fsa-home-num"${title ? ` title="${esc(title)}"` : ''}>${esc(amt)}</span></div>`;
+    const running = [...rowsOf('sponsored-projects').map((r) => ['Sponsored', r]), ...rowsOf('consultancy-projects').map((r) => ['Consultancy', r])]
+      .filter(([, r]) => /Ongoing/i.test(cellText(r.cells[r.cells.length - 1]))).sort((a, b) => (b[1].from || 0) - (a[1].from || 0));
+    const eo = rowsOf('educational-outreach').slice().sort((a, b) => (b.from || 0) - (a.from || 0));
+    const rev = (r) => ((r.cells[0].meta || []).find((m) => /^Revenue/.test(m)) || '').replace(/^Revenue\s*/, '');
+    const funds = [row('RDF', '', lakhCr(DUMMY.rdf), `All your RDF accounts as of ${DUMMY.rdfAsOf} — placeholder until IRCC shares RDF balances`),
+      ...running.slice(0, eo.length ? HOME_ROWS - 2 : HOME_ROWS - 1).map(([k, r]) => row(r.cells[0].main, `${k} · ${cellText(r.cells[1])}`, lakhCr(sumRupees([r], 2)), 'Sanctioned amount — the balance needs IRCC data'))].join('');
+    const outreach = eo.slice(0, 1).map((r) => row(r.cells[0].main, cellText(r.cells[1]), rev(r) ? lakhCr(Number(rev(r).replace(/[^\d]/g, ''))) : '', rev(r) ? 'Revenue' : '')).join('');
+    const sp = rowsOf('sponsored-projects'), co = rowsOf('consultancy-projects');
+    const liveCount = (rows) => rows.filter((r) => /Ongoing/i.test(cellText(r.cells[r.cells.length - 1]))).length;
+    const got = sumRupees(sp, 2) + sumRupees(co, 2);
+    const items = [
+      // Career totals, every status (10 Dec, Jake: "is it active or total?") — the running ones are the Funds rows.
+      // "All …" / "Total received": the longest label that fits one line at 1280 (97 px a figure).
+      { n: sp.length, label: 'All sponsored', goto: 'sponsored-projects', title: `All your sponsored projects, ${liveCount(sp)} running — open Projects` },
+      { n: co.length, label: 'All consultancy', goto: 'consultancy-projects', title: `All your consultancy projects, ${liveCount(co)} running — open Projects` },
+      { n: eo.length, label: 'All EO courses', goto: 'educational-outreach' },
+      { n: got, show: lakhCr(got), label: 'Total received', goto: 'all-projects', title: 'Sanctioned amounts of all your sponsored and consultancy projects — open Projects' }];
+    const used = new Set();
+    const box = `<div class="fsa-home-box">${groupHead('Funds', 'all-projects', items, used)}${funds}${outreach ? `${groupHead('Education outreach', 'educational-outreach', items, used)}${outreach}` : ''}${cardMore('all-projects', 'View more details')}</div>`;
+    const line = sumLine([sp.length ? `${nb(sp.length)} sponsored in all` : '', co.length ? `${nb(co.length)} consultancy in all` : '', eo.length ? `${nb(eo.length)} EO courses in all` : '',
+      got ? `${nb(lakhCr(got))} received in all` : ''], 'all-projects');
+    return homeCard(box, figStrip(items), line);
+  }
+  const homeCardsHtml = () => academicsCardHtml() + projectsCardHtml();
+
+  // ── Apply for chair professorship (LIST-27; AJ 7 Dec, AJ review 10 Dec, user). AJ is a Professor, so his application
+  // is for a chair professorship, not a promotion. One button right under the Academics / Projects cards while the
+  // window is open; it is a deep link into the Pragati portal, where the application is made — no download / upload
+  // form and no status here (AJ: "It has to go to the Pragati portal… There's a deep link available"). Opens in a new
+  // tab. PRAGATI_APPLY_URL is a placeholder until we have the real deep link: the button says so on hover and does
+  // nothing. ?promotion=closed hides it for a demo.
+  const PROMO_CLOSES = '15 January 2027';   // month in full here (user, 10 Dec), over UI-22's short month
+  const PRAGATI_APPLY_URL = 'https://pragati.iitb.ac.in/b/mlauth/';   // Pragati sign-in (user, 10 Dec); the deep link to the form itself isn't known
+  const promoParam = (new URLSearchParams(location.search).get('promotion') || '').toLowerCase();
+  function promotionHtml() {
+    if (promoParam === 'closed') return '';
+    const href = PRAGATI_APPLY_URL
+      ? `href="${esc(PRAGATI_APPLY_URL)}" target="_blank" rel="noopener" title="Opens the Pragati portal in a new tab"`
+      : 'href="#" data-pragati-placeholder title="Opens the Pragati portal — link to come"';
+    return `<div class="fsa-promo-wrap" id="apply-promotion">
+        <span class="fsa-promo-note">You can apply for Chair Professorship till ${PROMO_CLOSES}</span>
+        <a class="btn-accept fsa-promo-btn" ${href}>Apply</a>
+      </div>`;
+  }
+
+  // Click handling (called from the #fsaMain listener): only the placeholder link needs it.
+  function promotionClick(e) {
+    if (!e.target.closest('[data-pragati-placeholder]')) return false;
+    e.preventDefault();
+    return true;
+  }
+
   function profileCardHtml(b) {
     const inputs = FIELDS.map(([label], i) => `
       <label class="fsa-field${WIDE_FIELDS.includes(label) ? ' is-wide' : ''}">
@@ -779,20 +1117,51 @@
       <h3 class="sr-only">${esc(b.title)}</h3>
       <div class="fsa-fields-card" data-profile-card>
         <div class="fsa-profile-card">
-          <div class="fsa-profile-header" data-profile-header>${profileHeaderHtml()}</div>
-          <button type="button" class="fsa-icon-btn fsa-profile-edit" data-profile-edit aria-expanded="false" aria-label="Edit personal details">${icon('edit')}</button>
+          <div class="${OLD_PROFILE ? 'fsa-profile-header' : 'fsa-home-header'}" data-profile-header>${OLD_PROFILE ? profileHeaderHtml() : homeHeaderHtml()}</div>
+          ${OLD_PROFILE ? `<button type="button" class="fsa-icon-btn fsa-profile-edit" data-profile-edit aria-expanded="false" aria-label="Edit personal details">${icon('edit')}</button>` : ''}
         </div>
-        <div class="fsa-profile-stats is-new" data-profile-stats>${profileStatsHtml()}</div>
+        ${OLD_PROFILE ? `<div class="fsa-profile-stats is-new" data-profile-stats>${profileStatsHtml()}</div>` : ''}
         <div class="fsa-fields-panel" data-fields-panel hidden><div class="fsa-fields-grid">${inputs}</div></div>
       </div>
+      ${OLD_PROFILE ? '' : `<div class="fsa-home-cards" data-home-cards>${homeCardsHtml()}</div>`}
+      ${promotionHtml()}
     </div>`;
   }
 
   function refreshProfile() {
     const h = document.querySelector('[data-profile-header]');
     const s = document.querySelector('[data-profile-stats]');
-    if (h) h.innerHTML = profileHeaderHtml();
+    const c = document.querySelector('[data-home-cards]');
+    if (h) h.innerHTML = OLD_PROFILE ? profileHeaderHtml() : homeHeaderHtml();
     if (s) s.innerHTML = profileStatsHtml();
+    if (c) c.innerHTML = homeCardsHtml();
+    requestAnimationFrame(markCutUrls);
+  }
+
+  // Cut profile addresses end together (user, 10 Dec): the browser's own ellipsis stopped each one at a different
+  // place, Google Scholar's past DBLP's. Each cut address is shortened at a whole letter with "…" so that none ends
+  // later than the shortest cut one (DBLP for the sample). The full address stays in the link and on hover.
+  // Measured only while Profile shows.
+  function markCutUrls() {
+    const dds = [...document.querySelectorAll('.fsa-home-research dd.is-url')];
+    if (!dds.length || !dds[0].clientWidth) return;
+    const links = dds.map((dd) => dd.querySelector('a')).filter(Boolean);
+    links.forEach((a) => { if (!a.dataset.full) a.dataset.full = a.textContent; a.textContent = a.dataset.full; });
+    const width = (a) => a.getBoundingClientRect().width;
+    const fit = (a, limit) => {   // longest prefix + "…" no wider than limit; returns its width
+      const full = a.dataset.full;
+      let lo = 0, hi = full.length;
+      while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); a.textContent = full.slice(0, mid) + '…'; if (width(a) <= limit) lo = mid; else hi = mid - 1; }
+      a.textContent = full.slice(0, lo) + '…';
+      return width(a);
+    };
+    // Every address ends where the ORCID iD ends (user, 10 Dec) — the full iD sets the width.
+    const orcid = document.querySelector('.fsa-home-research dd.is-id a');
+    const avail = Math.min(dds[0].clientWidth, orcid ? width(orcid) : Infinity);
+    const cut = links.filter((a) => width(a) > avail + 0.5);
+    if (!cut.length) return;
+    const limit = Math.min(...cut.map((a) => fit(a, avail)));
+    cut.forEach((a) => fit(a, limit));
   }
   function setProfileEdit(open, save) {
     const card = document.querySelector('[data-profile-card]');
@@ -863,7 +1232,9 @@
     || (src === 'iitb-promotion-history' ? blockById('professional-experience') : null);
   // Which chips a profile number ticks when it jumps into a merged table.
   const SRC_CHIPS = { courses: ['course'], labs: ['lab'], 'student-supervision': ['postdoc', 'phd', 'pg', 'ug'], interns: ['intern'],
-    'sponsored-projects': ['sponsored'], 'consultancy-projects': ['consultancy'] };
+    'sponsored-projects': ['sponsored'], 'consultancy-projects': ['consultancy'],
+    'students-guided': ['phd'],     // PhD students card (2026-12-02) → Students guided with only PhD ticked
+    'educational-outreach': ['cep', 'online', 'other'] };   // EO courses figure (round 3) → Outreach without community / events
   const pageOf = (blockId) => PAGES.find((p) => p.blocks.some((b) => slug(b.title) === blockId));
 
   function refreshBlock(id) {
@@ -974,13 +1345,19 @@
     approve([pid]);
   }
 
-  // Profile (2026-11-19, user). Order:
-  //   profile card · Your CV · newly found information (only while there is some) · Academic record … Awards · Previous year reports
+  // Profile (AJ review 10 Dec, user — LIST-28). Order:
+  //   header card · Academics / Projects cards · Apply button (LIST-27) · Your CV section = heading, a container with
+  //   Upload CV / Download CV, the newly found information (only while there is some), then Academic record ·
+  //   Professional experience · Awards. Annual reports have their own page (LIST-23).
   function pageHtml(p) {
     let body;
     if (p.id === 'profile') {
       const [card, ...rest] = p.blocks;
-      body = blockHtml(card) + cvBlockHtml() + foundBlockHtml() + rest.map(blockHtml).join('') + reportsBlockHtml();
+      // The newly found information sits inside Your CV, after Upload / Download and before the CV's tables (user, 10 Dec).
+      body = blockHtml(card)
+        + `<div class="fsa-cv-section" id="cv-section">${cvBlockHtml()}${foundBlockHtml()}${rest.map(blockHtml).join('')}</div>`;
+    } else if (p.id === 'reports') {
+      body = reportsBlockHtml();
     } else {
       body = p.blocks.map(blockHtml).join('');
     }
@@ -1005,10 +1382,12 @@
   }
 
   // Your CV (2026-11-19, user): one line each — the button first, its instruction after it; buttons one width.
+  // 10 Dec (AJ review, user): "Your CV" is a section heading; the two lines sit in a white container under it (they sat
+  // on the page tint — AJ's low-contrast grey area), and the CV's tables follow in the same section.
   function cvBlockHtml() {
     return `<div class="fsa-block" id="your-cv">
-        <div class="fsa-block-head"><div class="fsa-block-title"><h3 class="fsa-block-heading">Your CV</h3></div></div>
-        <div class="fsa-cv-lines">
+        <h2 class="fsa-cv-heading">Your CV</h2>
+        <div class="fsa-cv-lines fsa-cv-card">
           <div class="fsa-cv-line">
             <button type="button" class="btn-outline fsa-dl-btn fsa-cv-btn">Upload CV</button>
             <p class="fsa-desc">Upload your CV. We will pull data not available in your Faculty Profile for review.</p>
@@ -1031,30 +1410,218 @@
 
   // Past FSA reports. View opens the report in the document viewer in a new tab; download from there (rule 19).
   // No Status column (2026-11-19, user): every past report is released, so Year · Submitted · View only.
+  // ── Previous year reports with plans (2026-12-02, user; LIST-23). One row per year: Year · Plan and contribution ·
+  // Status · Actions. The report for year Y, its contribution and the plan for Y+1 are written in December of Y. Top
+  // row = next year (Y+1): its plan in an open text box, saved as you type; Edit once submitted. Year Y: its plan, then
+  // a Contribution box (2026-12-10) · In progress · View · Submit (greyed until both texts are in). Earlier years: plan
+  // and contribution · Submitted + date · View · Download.
+  // Data: SAMPLE.reports / SAMPLE.cycle; what is written here lives in localStorage myiitb_v3_fsa_plans.
+  const PLAN_KEY = 'myiitb_v3_fsa_plans';
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const todayLabel = () => { const d = new Date(); return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); };
+  const planStore = () => { try { return JSON.parse(localStorage.getItem(PLAN_KEY)) || {}; } catch (e) { return {}; } };
+  const planSave = (s) => { try { localStorage.setItem(PLAN_KEY, JSON.stringify(s)); } catch (e) { /* private window */ } };
+  let planEditing = false;
+
+  function reportRows() {
+    const cyc = SAMPLE.cycle || {};
+    const cur = Number(cyc.current) || new Date().getFullYear();
+    const st = planStore();
+    const next = { year: cur + 1, next: true, plan: st.nextPlan && st.nextPlan.text ? st.nextPlan : null };
+    const rows = (SAMPLE.reports || []).map((r) => Object.assign({}, r));
+    const curRow = rows.find((r) => r.year === cur);
+    if (curRow) {
+      curRow.current = true;
+      if (st.submitted) curRow.submitted = st.submitted;
+      if (st.contribution && st.contribution.text) curRow.contribution = st.contribution;
+    }
+    return { cur, submitted: !!(curRow && curRow.submitted), rows: [next].concat(rows) };
+  }
+
+  // One row's text is a short dated thread (LIST-23, 2026-12-10): the plan (written the December before), then the
+  // contribution (what was done against it, written with the report). Each entry clamps to 2 lines with "… more".
+  const entryHtml = (label, e) => `<div class="disc-post fsa-plan"><p class="disc-text"><span class="disc-who">${esc(label)}, ${esc(e.at)}:</span> ${esc(e.text)}</p>
+      <button type="button" class="disc-more" hidden>… more</button></div>`;
+
+  function planCellHtml(r, submitted) {
+    if (r.next && (!submitted || planEditing)) {
+      const txt = r.plan ? r.plan.text : '';
+      return `<textarea class="field-textarea fsa-plan-input" rows="2" data-plan-input aria-label="Plan for ${r.year}"
+          placeholder="Write your plan for ${r.year}">${esc(txt)}</textarea>` +
+        (submitted ? `<div class="fsa-plan-edit-actions"><button type="button" class="btn-accept fsa-dl-btn" data-plan-save>Save</button>
+          <button type="button" class="btn-outline fsa-dl-btn" data-plan-cancel>Cancel</button></div>` : '');
+    }
+    const plan = r.plan ? entryHtml('Plan', r.plan) : '';
+    // This year, before Submit: the contribution is an open box under the plan, saved as you type.
+    const contrib = r.current && !r.submitted
+      ? `<textarea class="field-textarea fsa-plan-input" rows="2" data-contrib-input aria-label="Contribution for ${r.year}"
+          placeholder="What you did in ${r.year}, against this plan">${esc(r.contribution ? r.contribution.text : '')}</textarea>`
+      : r.contribution ? entryHtml('Contribution', r.contribution) : '';
+    return plan || contrib ? `<div class="fsa-thread">${plan}${contrib}</div>` : '—';
+  }
+
+  // Submit (this year's row) needs this year's contribution and next year's plan; the tooltip names what is missing.
+  function submitBlocker(cur) {
+    const st = planStore();
+    const miss = [];
+    if (!(st.contribution && st.contribution.text)) miss.push('your contribution for ' + cur);
+    if (!(st.nextPlan && st.nextPlan.text)) miss.push('your plan for ' + (cur + 1));
+    return miss.length ? 'Write ' + miss.join(' and ') + ' first' : '';
+  }
+
+  function reportRowHtml(r, ctx) {
+    const y = String(r.year);
+    const doc = `${MyIITB.ROOT}drona/document/?doc=fsa.${encodeURIComponent(y)}`;
+    const view = `<a class="btn-accept fsa-dl-btn fsa-report-icon" href="${doc}" target="_blank" rel="noopener" aria-label="View the ${y} report" title="View">${icon('eye')}</a>`;
+    let status = '';
+    let actions = '';
+    if (r.next) {
+      actions = ctx.submitted && !planEditing ? `<button type="button" class="btn-outline fsa-dl-btn fsa-report-icon" data-plan-edit aria-label="Edit the plan for ${y}" title="Edit">${icon('edit')}</button>` : '';
+    } else if (!r.submitted) {
+      status = MyIITB.UI.chipHtml('pending', 'In progress', '', '', true);
+      const why = submitBlocker(ctx.cur);
+      actions = view + `<button type="button" class="btn-accept fsa-dl-btn" data-report-submit${why ? ' disabled title="' + esc(why) + '"' : ''}>Submit</button>`;
+    } else {
+      status = MyIITB.UI.chipHtml('active', 'Submitted') + `<div class="fsa-date fsa-status-date">${esc(r.submitted)}</div>`;
+      actions = view + `<button type="button" class="btn-outline fsa-dl-btn fsa-report-icon" data-report-dl="${y}" aria-label="Download the ${y} report" title="Download">${icon('download')}</button>`;
+    }
+    return `<tr${r.next ? ' class="fsa-plan-next"' : ''}><td><span class="fsa-date">${y}</span></td><td>${planCellHtml(r, ctx.submitted)}</td>
+      <td class="col-status">${status}</td><td><div class="fsa-report-actions">${actions}</div></td></tr>`;
+  }
+
+  function reportsTableHtml() {
+    const ctx = reportRows();
+    const w = [1, 4, 1, 2]; // 8 blocks (LIST-21): Year · Plan and contribution · Status · Actions
+    return `<div class="table-card"><table class="data-table fsa-table is-fixed"><colgroup>${w.map((x) => `<col style="width:${x / 8 * 100}%">`).join('')}</colgroup>
+      <thead><tr><th>Year</th><th>Plan and contribution</th><th class="col-status">Status</th><th>Actions</th></tr></thead>
+      <tbody>${ctx.rows.map((r) => reportRowHtml(r, ctx)).join('')}</tbody></table></div>`;
+  }
+
+  // Its own page since 10 Dec (AJ review): the page's only table, so no heading — one line above it (rule 22).
   function reportsBlockHtml() {
-    return `<div class="fsa-block" id="previous-reports">
-        <div class="fsa-block-head"><div class="fsa-block-title"><h3 class="fsa-block-heading">Previous year reports</h3></div></div>
-        ${tableHtml(['Year', 'Submitted'], (SAMPLE.overview || []).map((r) => ({ cells: [r.cells[0], r.cells[2]] })), 'No reports yet.', '<span class="sr-only">Actions</span>',
-          (r) => `<td class="fsa-dl-col"><a class="btn-outline fsa-dl-btn" href="${MyIITB.ROOT}drona/document/?doc=fsa.${encodeURIComponent(mainOf(r.cells[0]))}" target="_blank" rel="noopener">View</a></td>`)}
+    return `<div class="fsa-block is-bare" id="annual-reports">
+        <p class="fsa-desc fsa-bare-desc">Your Faculty Self Assessment report for each year: your plan for the year and what you did against it. Write this year's contribution and next year's plan, then submit.</p>
+        <div class="fsa-table-slot" data-reports-slot>${reportsTableHtml()}</div>
       </div>`;
   }
 
+  // "… more" only on plans past 2 lines (UI-44 look); opening shows the plan in full.
+  function checkPlanMore() {
+    document.querySelectorAll('#annual-reports .fsa-plan').forEach((li) => {
+      const t = li.querySelector('.disc-text');
+      const more = li.querySelector('.disc-more');
+      if (more && !li.classList.contains('is-open')) more.hidden = !(t.scrollHeight > t.clientHeight + 1);
+    });
+  }
+
+  function redrawReports(focusSel) {
+    const slot = document.querySelector('[data-reports-slot]');
+    if (!slot) return;
+    slot.innerHTML = reportsTableHtml();
+    requestAnimationFrame(checkPlanMore);
+    const f = focusSel && slot.querySelector(focusSel);
+    if (f) { f.focus(); if (f.setSelectionRange) f.setSelectionRange(f.value.length, f.value.length); }
+  }
+
+  function bindReports() {
+    const block = document.getElementById('annual-reports');
+    if (!block) return;
+    // Next year's plan saves as you type (before Submit); Submit turns on once it has text.
+    block.addEventListener('input', (e) => {
+      const isPlan = e.target.matches('[data-plan-input]');
+      if (!(isPlan || e.target.matches('[data-contrib-input]')) || (isPlan && planEditing)) return;
+      const st = planStore();
+      const text = e.target.value.trim();
+      st[isPlan ? 'nextPlan' : 'contribution'] = text ? { at: todayLabel(), text } : null;
+      planSave(st);
+      const sub = block.querySelector('[data-report-submit]');
+      if (sub) {
+        const why = submitBlocker(reportRows().cur);
+        sub.disabled = !!why;
+        if (why) sub.title = why; else sub.removeAttribute('title');
+      }
+    });
+    block.addEventListener('click', (e) => {
+      const more = e.target.closest('.disc-more');
+      if (more) { more.closest('.fsa-plan').classList.add('is-open'); more.hidden = true; return; }
+      if (e.target.closest('[data-report-submit]')) {
+        if (submitBlocker(reportRows().cur)) return;
+        const st = planStore();
+        st.submitted = todayLabel();
+        planSave(st);
+        redrawReports();
+        return;
+      }
+      if (e.target.closest('[data-plan-edit]')) { planEditing = true; redrawReports('[data-plan-input]'); return; }
+      if (e.target.closest('[data-plan-cancel]')) { planEditing = false; redrawReports('[data-plan-edit]'); return; }
+      if (e.target.closest('[data-plan-save]')) {
+        const input = block.querySelector('[data-plan-input]');
+        const text = input ? input.value.trim() : '';
+        if (!text) { if (input) input.focus(); return; }
+        const st = planStore();
+        st.nextPlan = { at: todayLabel(), text };
+        planSave(st);
+        planEditing = false;
+        redrawReports('[data-plan-edit]');
+        return;
+      }
+      const dl = e.target.closest('[data-report-dl]');
+      if (dl) {
+        const y = dl.dataset.reportDl;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['Placeholder for FSA report ' + y + '\nFaculty Self Assessment ' + y + '\n'], { type: 'text/plain' }));
+        a.download = 'FSA report ' + y + '.pdf';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+    });
+    block.addEventListener('keydown', (e) => {
+      if (!planEditing || !e.target.matches('[data-plan-input]')) return;
+      if (e.key === 'Escape') { planEditing = false; redrawReports('[data-plan-edit]'); }
+    });
+    window.addEventListener('resize', checkPlanMore);
+    window.addEventListener('resize', markCutUrls);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(markCutUrls);   // widths are wrong before the web font loads
+    requestAnimationFrame(checkPlanMore);
+  }
+
+  // Research outputs' sub-items can be folded away with the chevron at the item's right; open by default, the choice
+  // kept for this tab (user, 10 Dec; NAV-26).
+  const NAV_FOLD_KEY = 'myiitb_v3_fsa_nav_folded';
+  const navFolded = () => { try { return JSON.parse(sessionStorage.getItem(NAV_FOLD_KEY)) || []; } catch (e) { return []; } };
   function navHtml() {
     const item = (view, label, ic) =>
       `<a class="nav-item" href="?view=${view}" data-view="${view}">${icon(ic)}${esc(label)}</a>`;
+    const folded = navFolded();
     let html = '';
     PAGES.forEach((p) => {
-      html += item(p.id, p.label, p.icon);
-      if (p.subnav) {
-        html += `<div class="nav-sub nav-tree" data-sub="${p.id}" hidden>${p.blocks.map((b) =>
-          `<a class="nav-item nav-sub-item" href="?view=${p.id}#${slug(b.title)}" data-view="${p.id}" data-jump="${slug(b.title)}">${esc(b.title)}</a>`).join('')}</div>`;
-      }
+      if (!p.subnav) { html += item(p.id, p.label, p.icon); return; }
+      const open = folded.indexOf(p.id) === -1;
+      html += `<div class="nav-row">${item(p.id, p.label, p.icon)}<button type="button" class="nav-sub-toggle" data-sub-toggle="${p.id}" aria-expanded="${open}" aria-controls="navSub-${p.id}" aria-label="${open ? 'Hide' : 'Show'} ${esc(p.label)} items">${icon('chevron-down')}</button></div>`;
+      html += `<div class="nav-sub nav-tree" id="navSub-${p.id}" data-sub="${p.id}"${open ? '' : ' hidden'}>${p.blocks.map((b) =>
+        `<a class="nav-item nav-sub-item" href="?view=${p.id}#${slug(b.title)}" data-view="${p.id}" data-jump="${slug(b.title)}">${esc(b.title)}</a>`).join('')}</div>`;
     });
     return html;
   }
 
+  function toggleNavSub(btn) {
+    const id = btn.dataset.subToggle;
+    const sub = document.getElementById('navSub-' + id);
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    sub.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    const label = (PAGES.find((p) => p.id === id) || {}).label || '';
+    btn.setAttribute('aria-label', (open ? 'Hide ' : 'Show ') + label + ' items');
+    const folded = navFolded().filter((v) => v !== id);
+    if (!open) folded.push(id);
+    try { sessionStorage.setItem(NAV_FOLD_KEY, JSON.stringify(folded)); } catch (e) { /* private window */ }
+    const page = document.querySelector('.fsa-page:not([hidden])');
+    if (page) lightNav(page.dataset.panel, location.hash.slice(1));
+  }
+
   function currentView() {
     const q = (new URLSearchParams(location.search).get('view') || '').toLowerCase();
+    if (location.hash === '#previous-reports') return 'reports';   // old Profile anchor (before 10 Dec)
     if (VIEWS.includes(q)) return q;
     if (OLD_VIEW[q]) return OLD_VIEW[q];
     const h = location.hash.slice(1);
@@ -1062,15 +1629,23 @@
     return DEFAULT_VIEW;
   }
 
+  // Lights the nav item for a page (and block). A jump to a block with no nav item of its own (#to-the-institute),
+  // or to a sub-item folded away, keeps its page's item lit.
+  function lightNav(next, jump) {
+    const ownItem = jump && document.querySelector('#fsaNav .nav-sub:not([hidden]) .nav-item[data-jump="' + CSS.escape(jump) + '"]');
+    document.querySelectorAll('#fsaNav .nav-item').forEach((a) => {
+      const on = ownItem ? a.dataset.jump === jump : (a.dataset.view === next && !a.dataset.jump);
+      a.classList.toggle('active', on);
+    });
+  }
+
   function setView(view, jump, pushUrl) {
     const next = VIEWS.includes(view) ? view : DEFAULT_VIEW;
     document.querySelectorAll('.fsa-page').forEach((p) => { p.hidden = p.dataset.panel !== next; });
-    // Sub-items open while you are on their page and fold away when you leave (2026-11-20, user).
-    document.querySelectorAll('#fsaNav .nav-sub').forEach((s) => { s.hidden = s.dataset.sub !== next; });
-    document.querySelectorAll('#fsaNav .nav-item').forEach((a) => {
-      const on = jump ? a.dataset.jump === jump : (a.dataset.view === next && !a.dataset.jump);
-      a.classList.toggle('active', on);
-    });
+    // Clamped report text can only be measured once its page shows (Annual reports is its own page, 10 Dec).
+    if (next === 'reports') requestAnimationFrame(checkPlanMore);
+    if (next === 'profile') requestAnimationFrame(markCutUrls);
+    lightNav(next, jump);
     const target = jump && document.getElementById(jump);
     if (target) target.scrollIntoView({ block: 'start' });
     else document.getElementById('fsaMain').scrollTop = 0;
@@ -1084,10 +1659,15 @@
 
   function init() {
     document.getElementById('fsaNav').innerHTML = navHtml();
+    // No Feedback / Helpdesk at the nav foot (AJ review 10 Dec: there is no helpdesk at IITB, and feedback shouldn't
+    // be prominent — NAV-28 dropped).
     // Pages sit straight under .app-main, so the shared rule keeps their heading for screen readers only.
     document.getElementById('bootError').insertAdjacentHTML('beforebegin', PAGES.map(pageHtml).join(''));
+    bindReports();
 
     document.getElementById('fsaNav').addEventListener('click', (e) => {
+      const tog = e.target.closest('[data-sub-toggle]');
+      if (tog) { toggleNavSub(tog); return; }
       const a = e.target.closest('.nav-item');
       if (!a) return;
       e.preventDefault();
@@ -1108,11 +1688,13 @@
         const id = slug(owner.title);
         if (owner.chips) FILTER[id] = new Set(SRC_CHIPS[src] || owner.chips.map((c) => c.key));
         MODE[id] = 'all';
+        PAGE[id] = 1;
         refreshBlock(id);
         const page = pageOf(id);
         if (page) setView(page.id, id, true);
         return;
       }
+      if (promotionClick(e)) return;
       const card = e.target.closest('[data-intern-card]');
       if (card) {
         const who = card.dataset.internCard;
@@ -1150,13 +1732,33 @@
       if (e.target.closest('[data-edit-cancel]')) { EDITING = null; refreshPending(); return; }
       const sv = e.target.closest('[data-edit-save]');
       if (sv) { saveEdit(sv.dataset.editSave); return; }
+      const go2 = e.target.closest('[data-page-go]');
+      if (go2 && !go2.disabled) {
+        const id = go2.closest('[data-pager]').dataset.pager;
+        PAGE[id] = Number(go2.dataset.pageGo);
+        refreshBlock(id);
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' });   // new page starts at its top
+        const cur = document.querySelector(`#${id} .table-pager-btn.is-current`);
+        if (cur) cur.focus({ preventScroll: true });
+        return;
+      }
       const btn = e.target.closest('.seg-toggle button');
       if (!btn) return;
       const block = btn.closest('.fsa-block');
-      if (block) { MODE[block.id] = btn.dataset.mode; refreshBlock(block.id); }
+      if (block) { MODE[block.id] = btn.dataset.mode; PAGE[block.id] = 1; refreshBlock(block.id); }
     });
     // Chip filters (checkboxes): tick / untick a type.
     document.getElementById('fsaMain').addEventListener('change', (e) => {
+      const sizeSel = e.target.closest('[data-page-size]');
+      if (sizeSel) {
+        const id = sizeSel.closest('[data-pager]').dataset.pager;
+        setPageSize(id, Number(sizeSel.value));
+        refreshBlock(id);
+        const again = document.querySelector(`#${id} [data-page-size]`);
+        if (again) again.focus();
+        return;
+      }
       const cb = e.target.closest('[data-chip]');
       if (!cb) return;
       const block = cb.closest('.fsa-block');
@@ -1164,6 +1766,7 @@
       if (!b) return;
       const on = chipsOn(b);
       if (cb.checked) on.add(cb.dataset.chip); else on.delete(cb.dataset.chip);
+      PAGE[block.id] = 1;
       refreshBlock(block.id);
       const again = document.querySelector(`#${block.id} [data-chip="${cb.dataset.chip}"]`);
       if (again) again.focus();
@@ -1187,7 +1790,9 @@
     });
 
     const h = location.hash.slice(1);
-    setView(currentView(), h && !OLD_HASH[h] ? h : null, false);
+    // Old table anchors (2026-12-02): both merged into Translation.
+    const OLD_JUMP = { 'products-developed': 'translation', commercialisation: 'translation' };
+    setView(currentView(), h && !OLD_HASH[h] ? (OLD_JUMP[h] || h) : null, false);
   }
 
   init();

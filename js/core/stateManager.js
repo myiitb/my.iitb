@@ -162,7 +162,7 @@
       people = [{ name, role: 'PI' | 'Co-PI', dept, share }]; shares add up to 100 (the PI keeps the rest).
       Office of Dean R&D has no DDF, so a project run there books the PI's share to the PI's own department
       (`fallbackDept`). Returns rows {kind: 'ircc'|'dept'|'person', label, pct, amount}. */
-  function sponsoredOhShares(oh, people, fallbackDept) {
+  function sponsoredOhShares(oh, people, fallbackDept, parentPct) {
     const total = Math.max(0, Number(oh) || 0);
     const list = (people || []).filter((p) => p && p.name).map((p) => ({
       name: p.name, role: p.role || 'Co-PI', share: Math.max(0, Number(p.share) || 0),
@@ -181,16 +181,46 @@
       if (out.length) out[0] += amount - out.reduce((s, a) => s + a, 0);
       return out;
     };
+    const ddf = ddfSplit(deptPool, list, fallbackDept, parentPct);
+    const personAmts = split(piPool, list.map((p) => p.share));
+    return [{ kind: 'ircc', label: 'IRCC', pct: '70%', amount: ircc }]
+      .concat(ddf.map((d) => Object.assign({}, d, { pct: pctLabel(15 * d.frac) })))
+      .concat(list.map((p, i) => ({ kind: 'person', label: 'RDF · ' + p.name, role: p.role, pct: pctLabel(15 * p.share / sum), amount: personAmts[i] })));
+  }
+
+  /** One DDF splitter for Sponsored and Consultancy (PRJ-20, 10 Dec, user). DDF = Department Development Fund.
+      When the project runs outside the PI's own (parent) department, the parent takes the % the PI types first
+      (`parentPct`: empty until typed — empty counts as 0, `parentEmpty` set); its own row, never merged. The rest splits
+      by RDF share: the PI's share goes to the project's department, each co-PI's to that co-PI's department. Office of
+      Dean R&D has no DDF: the PI's share goes to the PI's own department (`fallbackDept`), and there is no parent row.
+      people = [{ name, role: 'PI' | 'Co-PI', dept, share }]. Returns rows {kind: 'dept', label, dept, frac, amount,
+      parent?, parentPct?, parentEmpty?}; `frac` = the row's part of the DDF amount. */
+  function ddfSplit(amount, people, fallbackDept, parentPct) {
+    const total = Math.max(0, Number(amount) || 0);
+    const list = (people || []).filter((p) => p && p.name).map((p) => ({
+      role: p.role || 'Co-PI', share: Math.max(0, Number(p.share) || 0),
+      dept: (/dean r&d/i.test(p.dept || '') && fallbackDept) ? fallbackDept : (p.dept || fallbackDept || '')
+    }));
+    if (!list.length) return [];
+    const sum = list.reduce((s, p) => s + p.share, 0) || 1;
+    const projDept = (list.find((p) => p.role === 'PI') || list[0]).dept;
+    const parent = fallbackDept && !/dean r&d/i.test(fallbackDept) && fallbackDept !== projDept ? fallbackDept : '';
+    const empty = parentPct == null || parentPct === '' || isNaN(Number(parentPct));
+    const ppct = empty ? 0 : Math.min(100, Math.max(0, Math.round(Number(parentPct))));
+    const cut = parent ? ppct / 100 : 0;
     const depts = [];
     list.forEach((p) => {
       const d = depts.find((x) => x.dept === p.dept);
       if (d) d.share += p.share; else depts.push({ dept: p.dept, share: p.share });
     });
-    const deptAmts = split(deptPool, depts.map((d) => d.share));
-    const personAmts = split(piPool, list.map((p) => p.share));
-    return [{ kind: 'ircc', label: 'IRCC', pct: '70%', amount: ircc }]
-      .concat(depts.map((d, i) => ({ kind: 'dept', label: 'DDF · ' + d.dept, pct: pctLabel(15 * d.share / sum), amount: deptAmts[i] })))
-      .concat(list.map((p, i) => ({ kind: 'person', label: 'RDF · ' + p.name, role: p.role, pct: pctLabel(15 * p.share / sum), amount: personAmts[i] })));
+    const parentAmt = Math.round(total * cut);
+    const rest = total - parentAmt;
+    const amts = depts.map((d) => Math.floor(rest * d.share / sum));
+    if (amts.length) amts[0] += rest - amts.reduce((s, a) => s + a, 0);
+    const parentRow = parent ? [Object.assign({ kind: 'dept', label: 'DDF · ' + parent + ' · parent department', dept: parent,
+      frac: cut, amount: parentAmt, parent: true, parentPct: empty ? null : ppct }, empty ? { parentEmpty: true } : {})] : [];
+    return parentRow.concat(depts.map((d, i) => ({ kind: 'dept', label: 'DDF · ' + d.dept, dept: d.dept,
+      frac: (1 - cut) * d.share / sum, amount: amts[i] })));
   }
 
   /** Consultancy: where the money goes (2026-11-19, user; IRCC CPRN 2023 §15). Total overheads = the 20% overheads
@@ -200,7 +230,7 @@
       involved — the PI's and the project's, split equally when they differ (user, 2026-11-19; `dept` may be a
       name or a list). The 30% is taken from the fees at disbursement, so it is not added
       to the Final total. After it, the PI decides how the remaining 70% of the fees is shared with co-PIs. */
-  function consultancyShares(fees, overheads, dept) {
+  function consultancyShares(fees, overheads, dept, split) {
     const depts = [];
     (Array.isArray(dept) ? dept : [dept]).forEach((d) => { if (d && depts.indexOf(d) === -1) depts.push(d); });
     const f = Math.max(0, Number(fees) || 0);
@@ -214,7 +244,13 @@
     const main = (share - ddf - irccFromShare - director) + (oh - irccFromOh);
     const n = Math.max(1, depts.length);
     const each = Math.floor(ddf / n);
-    const ddfRows = (depts.length ? depts : ['']).map((d, i) => ({
+    // With the RDF shares (`split` {people, piDept, parentPct}, PRJ-20, 10 Dec): the DDF splits as on Sponsored — the
+    // parent department's % first, the rest by RDF share, so co-PI departments get theirs. Older records: equal split.
+    const byRdf = split && Array.isArray(split.people) && split.people.length
+      ? ddfSplit(ddf, split.people, split.piDept || '', split.parentPct) : null;
+    const ddfRows = byRdf ? byRdf.map((r) => Object.assign({}, r, {
+      title: 'Department Development Fund — half of the 30% institute share on fees' + (r.parent ? ', the PI’s department share first' : ', by RDF share')
+    })) : (depts.length ? depts : ['']).map((d, i) => ({
       label: 'DDF' + (d ? ' · ' + d : ''),
       amount: each + (i === 0 ? ddf - each * n : 0),
       title: 'Department Development Fund — half of the 30% institute share on fees' + (n > 1 ? ', split equally between ' + n + ' departments' : '')
@@ -253,6 +289,42 @@
     return ended.test(raw) ? 'rejected' : 'none';
   }
 
+  /** Consultancy days (PRJ-47, 10 Dec, user): a person's expected involvement on consultancy projects, in days.
+      Available = the yearly allowance − days on approved projects (the Dean has approved: dean-accepted onward, not
+      closed); awaiting = days on proposals the Dean hasn't approved yet. The allowance and non-working days are never
+      shown. person = { code, name }; the PI's days are `piDays`, each co-PI's `coPiInvites[].days`. */
+  const CONSULTANCY_DAYS_PER_YEAR = 52; // IRCC demo 22 Nov: 52 days a year
+  function consultancyDays(person) {
+    const p = person || {};
+    const code = String(p.code || '');
+    const name = String(p.name || '').trim().toLowerCase();
+    const login = code ? loginCodeFor(code, p.name) : '';
+    const same = (c, n) => (c && (c === code || c === login)) || (name && String(n || '').trim().toLowerCase() === name);
+    let approved = 0;
+    let awaiting = 0;
+    (list('projects') || []).forEach((x) => {
+      if (!/consult/i.test(x.typeLabel || '')) return;
+      const st = String(x.status || '');
+      const isApproved = /^(dean-accepted|claim-funds|active)$/.test(st);
+      const isWaiting = /^(awaiting-copi|copi-declined|pending|clarification|returned-to-hod|awaiting-dean)$/.test(st);
+      if (!isApproved && !isWaiting) return;
+      let d = 0;
+      if (same(x.piCode, x.pi)) d += Number(x.piDays) || 0;
+      (x.coPiInvites || []).forEach((i) => {
+        if (i.dropped || /rejected|withdrawn/.test(i.status || '')) return;
+        if (same(i.code, i.name)) d += Number(i.days) || 0;
+      });
+      if (isApproved) approved += d; else awaiting += d;
+    });
+    return { available: Math.max(0, CONSULTANCY_DAYS_PER_YEAR - approved), approved, awaiting };
+  }
+
+  /** A project's Final total as saved ("₹12,00,000"), else '' — the MOU's outlay comes from it (MOU-3, 10 Dec). */
+  function projectFinalTotal(p) {
+    if (!p) return '';
+    return ((p.budgetLines || []).find((l) => /^(final\s+)?total$/i.test(String(l.label || '').trim())) || {}).amount || p.finalTotal || p.total || '';
+  }
+
   /** Keep linked project.mouStatus in sync with MOU lifecycle. */
   function syncProjectMouStatus(mou, phase) {
     if (!mou || !mou.projectCode) return;
@@ -261,6 +333,11 @@
     const project = findById('projects', mou.projectCode);
     if (!project) return;
     const code = mou.code || mou.id;
+    // Only the project's own MOU moves its MOU line (MOU-26, 10 Dec): an NDA, amendment or agreement under it leaves a
+    // line that names another live MOU ("Yes — Active (…)" / "In progress (…)") as it is.
+    const own = !mou.docType || mou.docType === 'mou' || !!mou.fromProjectForm;
+    const named = (String(project.mouStatus || '').match(/\(([^)]+)\)\s*$/) || [])[1] || '';
+    if (!own && named && named !== code && /^(yes|in progress|not submitted)/i.test(project.mouStatus || '')) return;
     let mouStatus = project.mouStatus;
     if (phase === 'active') {
       mouStatus = 'Yes — Active (' + code + ')';
@@ -396,7 +473,7 @@
     // Everyone else on the project hears about it as an update (2026-11-24, user): the PI, accepted co-PIs, the Head
     // once it has reached the Head, the Dean once it has reached the Dean.
     const st = project.status || '';
-    const reachedHead = !/^(awaiting-copi|copi-declined|draft)$/.test(st);
+    const reachedHead = !/^(draft|awaiting-copi|copi-declined)$/.test(st); // co-PIs first, then the Heads (PRJ-3)
     const reachedDean = /^(awaiting-dean|dean-accepted|claim-funds|active|closed)$/.test(st) || !!(project.clarify && project.clarify.from === 'dean');
     const pid = project.id || project.code;
     const title = actorName(session) + ' commented on ' + (project.title || 'a project');
@@ -1014,7 +1091,10 @@
    * reads it as "agreed, the parties are signing". The two steps under it stay apart by signingDate \u2014 'dean' (Dean R&D
    * and the client to sign) and 'signed' (the Dean marked it signed; the client's signature and the signed copy follow;
    * uploading the copy makes it Active). The line under the chip says which. */
+  /* Draft (MOU-1, user 10 Dec): an MOU the project form started, with the PI until the PI submits it. Only the PI
+   * (and the PI's delegate) sees it; no clock runs on it. */
   const MOU_STATUS = {
+    draft: 'Draft',
     team: 'With MOU team', client: 'With client', pi: 'With PI', legal: 'With Lawyers',
     dean: 'Awaiting signatures', signed: 'Partially signed', copi: 'With co-PI', active: 'Active'
   };
@@ -1023,14 +1103,45 @@
    * Active. Older records still read "Awaiting signatures" + signingDate as the signed stage. */
   const MOU_LEGACY = { 'Ready for Dean\u2019s signature': 'dean', 'Signed \u2014 copy to upload': 'signed' };
   const MOU_HOLDER = { mou: 'team', client: 'client', pi: 'pi', copi: 'copi', legal: 'legal', dean: 'dean' };
+  /* IITB agreement templates (AJ 3 Dec, user 9 Dec \u2014 MOU-9, PRJ-10): "No draft" on New MOU and on the project form's
+   * step 3 lists them as links to the placeholder document page (drona/document/?doc=<id>). */
+  const MOU_TEMPLATES = [
+    { id: 'iitb.tpl-mou', name: 'General MOU' },
+    { id: 'iitb.tpl-gra', name: 'General Research Agreement' },
+    { id: 'iitb.tpl-psa', name: 'Project Specific Agreement' },
+    { id: 'iitb.tpl-consultancy', name: 'Consultancy' },
+    { id: 'iitb.tpl-nda', name: 'NDA' },
+    { id: 'iitb.tpl-mta', name: 'MTA' },
+    { id: 'iitb.tpl-amendment', name: 'Amendment' }
+  ];
+  /** The templates with the one that matches first ("General MOU" or "General MOU template"); unknown \u2192 as listed. */
+  function mouTemplatesFirst(first) {
+    const hit = MOU_TEMPLATES.find((t) => t.name === first || t.name + ' template' === first);
+    return hit ? [hit].concat(MOU_TEMPLATES.filter((t) => t !== hit)) : MOU_TEMPLATES.slice();
+  }
   function mouStage(m) {
     const s = String((m && m.status) || '');
-    if (s === MOU_STATUS.dean) return m.signingDate ? 'signed' : 'dean';
+    // A signing date the MOU team typed in Terms (C5) is not a signature: only older records read date = signed.
+    if (s === MOU_STATUS.dean) return m.signingDate && !m.signingDateFromTerms ? 'signed' : 'dean';
     if (s === MOU_STATUS.signed) return 'signed';
     if (MOU_LEGACY[s]) return MOU_LEGACY[s];
     const hit = Object.keys(MOU_STATUS).find((k) => MOU_STATUS[k] === s);
     if (hit) return hit;
     return /^active/i.test(s) ? 'active' : 'other';
+  }
+  const mouIsDraft = (m) => String((m && m.status) || '') === MOU_STATUS.draft;
+  /** The PI's side of an MOU: the PI, or the PI's delegate (MOU-1, user 10 Dec). Co-PIs are not on it. */
+  function isMouOwnerSide(mou, roleId) {
+    const session = getSession() || {};
+    const role = roleId || session.role || '';
+    if (!mou) return false;
+    if (role === 'pi') return !mou.piCode || mou.piCode === session.code;
+    const r = findRole(role) || {};
+    return !!(r.delegateOf && r.delegateOf.code && r.delegateOf.code === mou.piCode);
+  }
+  /** A Draft MOU can go to the MOU team once the client's draft is on it (MOU-1, user 10 Dec). */
+  function mouDraftReady(mou) {
+    return mouVersions(mou).some((v) => v.byRole === 'client');
   }
 
   /**
@@ -1059,15 +1170,34 @@
       }
       // Marking it signed moved to the version row (2026-11-23, user): "Signed by Dean R&D" / "Final MOU".
     }
-    // Dean (2026-11-23, user): views the MOU, never uploads; marks it signed with a button at the bottom.
-    if (role === 'dean' && (st === 'dean' || (st === 'signed' && !(mou.signedBy || {}).dean))) {
-      if (st === 'dean') add('clarifyTeam', 'Return to MOU team', 'clarify', true);
-      add('deanSign', 'Mark as signed', 'accept', false);
-    }
+    // The Dean has no actions on an MOU (MOU-22, AJ 3 Dec, user 9 Dec): he signs the paper copy the MOU team brings and
+    // the MOU team marks it in the version row. decideMou keeps 'deanSign' / 'clarifyTeam' so older records still read.
     if ((role === 'pi' || role === 'copi') && st === 'pi' && (!mou.piCode || mou.piCode === session.code)) {
       add('resubmit', 'Reply to the MOU team', 'accept', true);
     }
+    // Submit the Draft (MOU-1, user 10 Dec): once the client's draft is uploaded; the note is optional.
+    if (st === 'draft' && isMouOwnerSide(mou, role)) {
+      add('submitDraft', 'Submit to the MOU team', 'accept', false);
+      const last = out[out.length - 1];
+      if (!mouDraftReady(mou)) { last.disabled = true; last.hint = 'Upload the client’s draft in Versions first.'; }
+    }
     return out;
+  }
+
+  /** The PI submits a Draft MOU (MOU-1, user 10 Dec): With MOU team, the clock starts today. */
+  function submitMouDraft(mouId, note) {
+    const mou = findById('mous', mouId);
+    if (!mou || !mouIsDraft(mou) || !isMouOwnerSide(mou) || !mouDraftReady(mou)) return null;
+    const session = getSession() || {};
+    const today = todayLabel();
+    const text = String(note || '').trim();
+    const extra = { pendingWith: 'mou', firstSubmittedAt: today, submittedAt: today,
+      history: appendMouHistory(mou, 'Submitted to the MOU team' + (text ? ': ' + text : '')) };
+    if (text) extra.commentLog = appendComment(mou, text, session);
+    const next = updateStatus('mous', mouId, MOU_STATUS.team, extra);
+    syncProjectMouStatus(Object.assign({}, mou, extra, { status: MOU_STATUS.team }), 'in-progress');
+    notifyMouSubmitted(next);
+    return findById('mous', mouId);
   }
 
   /**
@@ -1081,8 +1211,9 @@
     if (!mou) return null;
     const session = getSession() || {};
     const role = session.role || '';
-    const allowed = mouActionsFor(mou, role).some((a) => a.action === action);
+    const allowed = mouActionsFor(mou, role).some((a) => a.action === action && !a.disabled);
     if (!allowed) return null;
+    if (action === 'submitDraft') return submitMouDraft(mouId, remarks);
 
     const note = String(remarks || '').trim();
     const map = (getState().statuses && getState().statuses.mous) || {};
@@ -1354,7 +1485,9 @@
     if (role === 'mou') {
       return {
         projects: [],
-        mous: list('mous').filter((m) => m.pendingWith === 'mou'),
+        // An unassigned open MOU stays in the MOU team's queue to assign, even when it starts With client (MOU-17, 2026-12-01).
+        // A Draft is the PI's until submitted (MOU-1, user 10 Dec).
+        mous: list('mous').filter((m) => !mouIsDraft(m) && (m.pendingWith === 'mou' || (mouIsOpen(m) && !/abandon/i.test(m.status || '') && !(m.mouMember && m.mouMember.name)))),
         ipr: [],
         staff: []
       };
@@ -1537,15 +1670,16 @@
   const DECISION_WORD = { approve: 'Approved', reject: 'Rejected', clarify: 'Asked for clarification',
     sendBackToPi: 'Asked the PI', forwardToDean: 'Replied and sent it to the Dean R&D', forwardToHead: 'Replied' };
   function decisionWord(decision, nextStatus, noMou) {
-    if (decision === 'approve' && nextStatus === 'dean-accepted') return 'Approved in principle';
     if (noMou) return 'Approved without waiting for the MOU';
+    if (decision === 'approve' && nextStatus === 'dean-accepted') return 'Approved in principle';
     return DECISION_WORD[decision] || '';
   }
   function decideProject(projectId, decision, remarks) {
     const project = findById('projects', projectId);
     if (!project) return null;
-    // B9 (AJ review, 2026-11-24, user): the Dean can approve without waiting for the MOU (tick + Approve) —
-    // straight to Claim funds. Plain Approve while the MOU is unsigned is "Approve in principle" (→ dean-accepted).
+    // B9 (AJ review, 2026-11-24, user): "Approve without waiting for the MOU" (tick + Approve). Since 10 Dec (user) the
+    // tick is only recorded (`deanAccepted.noMouWait`): both buttons lead to dean-accepted ("Waiting for MOU") and the
+    // project moves on only when the MOU is Active (`autoApproveOnMou`).
     const noMou = decision === 'approveNoMou';
     if (noMou) decision = 'approve';
     const session = getSession() || {};
@@ -1559,17 +1693,19 @@
 
     if (decision === 'approve') {
       if (session.role === 'hod' || project.status === 'pending') {
+        // Co-PIs first, then the Heads, then the Dean (PRJ-3, 10 Dec, user): the Heads see it only once every co-PI
+        // accepted, so a Head approval always goes to the Dean. One Head login's approval stands for both Heads.
         nextStatus = 'awaiting-dean';
         pendingWith = 'dean';
         reminderTitle = 'HoD approved';
         reminderDesc = (project.title || 'Project') + ' — now waiting for Dean.';
-      } else if (!noMou && (session.role === 'dean' || project.status === 'awaiting-dean') && projectWaitsOnMou(project)) {
+      } else if ((session.role === 'dean' || project.status === 'awaiting-dean') && projectWaitsOnMou(project)) {
         // Accept before the MOU is signed (Drona 5.2, 2026-11-22, user): approved now, active once the signed MOU is in.
         ensureProjectStatusLabel('dean-accepted', 'Accepted — waiting for MOU');
         nextStatus = 'dean-accepted';
         pendingWith = null;
         reminderTitle = deanWord(session) + ' R&D accepted — waiting for MOU';
-        reminderDesc = (project.title || 'Project') + ' — it will be approved and active when the signed MOU is uploaded.';
+        reminderDesc = (project.title || 'Project') + (noMou ? ' — approved without waiting for the MOU' : '') + ' — it will be approved and active when the signed MOU is uploaded.';
       } else if (session.role === 'dean' || project.status === 'awaiting-dean') {
         nextStatus = 'claim-funds';
         pendingWith = 'pi';
@@ -1644,7 +1780,9 @@
       pendingWith,
       statusNote: map[nextStatus] || nextStatus,
       ...(decision === 'reject' ? { statusLabel: 'Rejected by ' + (session.role === 'dean' ? deanWord(session) + ' R&D' : 'Head') } : {}),
-      ...(nextStatus === 'dean-accepted' ? { deanAccepted: { by: deanWord(session) + ' R&D', name: session.name || '', at: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) } } : {}),
+      ...(nextStatus === 'dean-accepted' ? { deanAccepted: Object.assign({ by: deanWord(session) + ' R&D', name: session.name || '', at: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) }, noMou ? { noMouWait: true } : {}) } : {}),
+      // A Head reject while co-PIs haven't answered closes their invites (they got it at the same time, PRJ-3).
+      ...(decision === 'reject' && (project.coPiInvites || []).some((i) => i.status === 'invited') ? { coPiInvites: project.coPiInvites.map((i) => (i.status === 'invited' ? Object.assign({}, i, { status: 'withdrawn' }) : i)) } : {}),
       decidedBy: session.label || session.role,
       decidedAt: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
       decisionRemarks: note || null,
@@ -1713,7 +1851,7 @@
     return updated;
   }
 
-  /** Claim funds page (2026-11-19, user — spec specs/claim-funds.md): the PI claims one credit from the list of
+  /** Claim funds page (2026-11-19, user — spec md files/specs/claim-funds.md): the PI claims one credit from the list of
    *  unidentified amounts for one of their projects, with a supporting document (Drona asks for one, plus two
    *  optional) and a note. The credit leaves the list and goes to the project's dealing staff (claim.status 'sent'). */
   function claimCredit(creditId, projectId, docs, note) {
@@ -1840,32 +1978,43 @@
     return updated;
   }
 
-  /* Co-PI approval before the Head (2026-11-22, user — Drona story 2.1). A project with co-PIs starts at
-     'awaiting-copi' and reaches the Head only once every invited co-PI has accepted. A decline sends it back to the
-     PI ('copi-declined'); the PI continues without that co-PI (their RDF share goes back to the PI). There is no
-     PI revisioning, so the PI can't swap in someone else. */
-  const COPI_STAGES = ['awaiting-copi', 'copi-declined'];
+  /* Co-PIs first, then the Heads, then the Dean (PRJ-3, PRJ-23, 10 Dec, user — reverses 7 Dec's "all together").
+     Submit with co-PIs → 'awaiting-copi' (every invited co-PI at once); once every co-PI accepts → 'pending' (the Heads
+     at once); a decline → 'copi-declined', back with the PI, whose Continue drops that co-PI (their RDF share goes back
+     to the PI) and returns it to the co-PIs still to answer, or to the Heads. */
+  const COPI_STAGES = ['pending', 'awaiting-copi', 'copi-declined'];
   function coPiStageFor(project) {
     const live = (project.coPiInvites || []).filter((i) => !i.dropped);
     if (live.some((i) => i.status === 'rejected')) return 'copi-declined';
-    if (live.some((i) => i.status === 'invited')) return 'awaiting-copi';
-    return 'pending';
+    return live.some((i) => i.status === 'invited') ? 'awaiting-copi' : 'pending';
   }
   function setProjectStage(project, next) {
     const map = (getState().statuses && getState().statuses.projects) || {};
+    const accepted = (project.coPiInvites || []).some((i) => !i.dropped && i.status === 'accepted');
     const extra = {
-      pendingWith: next === 'pending' ? 'hod' : next === 'copi-declined' ? 'pi' : 'copi',
+      pendingWith: next === 'pending' ? 'hod' : next === 'awaiting-dean' ? 'dean' : next === 'copi-declined' ? 'pi' : 'copi',
       statusLabel: map[next] || next,
-      statusNote: next === 'pending' ? 'All co-PIs accepted · with Head' : next === 'copi-declined' ? 'A co-PI declined' : 'Waiting for co-PIs to accept'
+      statusNote: next === 'pending' ? (accepted ? 'All co-PIs accepted · with the Heads' : 'With the Heads')
+        : next === 'awaiting-dean' ? 'Head approved'
+        : next === 'copi-declined' ? 'A co-PI declined'
+        : 'With the co-PIs'
     };
     return updateStatus('projects', project.id || project.code, next, extra);
   }
-  /** Moves a project out of the co-PI stage once the invites allow it. Returns the updated project, or null. */
+  /** Moves a project on when the co-PI invites allow it. Returns the updated project, or null. */
   function advanceCoPiStage(project) {
     if (!project || COPI_STAGES.indexOf(project.status) === -1) return null;
     const next = coPiStageFor(project);
-    if (next === project.status) return null;
-    return setProjectStage(project, next); // the PI's reminder comes from decideCoPiInvite
+    if (next === project.status) {
+      if (next === 'pending') return setProjectStage(project, next); // refresh the note as co-PIs answer
+      return null;
+    }
+    const moved = setProjectStage(project, next); // the PI's reminder comes from decideCoPiInvite
+    if (next === 'pending') {
+      addReminder({ forRole: 'hod', projectId: project.id || project.code, title: 'Project ready for approval',
+        desc: (project.title || 'Project') + ' — every co-PI accepted.', action: 'review' });
+    }
+    return moved;
   }
   /* Status groups for the projects list Filter (2026-11-22, user). Each Drona proposal status falls in one:
      Waiting  — WP, WCP, WPDH, WH, WD, WDACR, WHCSIF, WPMOU, FAD, forwarded to the Associate Dean, PDA
@@ -1972,7 +2121,7 @@
       commentLog: appendComment(project, note, session)
     }));
     const saved = findById('projects', project.id || project.code);
-    return setProjectStage(saved, coPiStageFor(saved));
+    return advanceCoPiStage(saved) || saved;
   }
 
   /** Invited co-PI asks the PI a question before deciding (2026-11-17). The invite stays open; the
@@ -2679,7 +2828,7 @@
     } else if (kind === 'mous') {
       // Total running days (2026-11-16): counted from first submission, not reset when the MOU changes hands.
       const stage = mouStage(rec);
-      if (stage === 'active' || stage === 'other') return null;
+      if (stage === 'active' || stage === 'other' || stage === 'draft') return null; // no clock on a Draft (MOU-1)
       label = MOU_LEGACY[rec.status] ? MOU_STATUS.dean : rec.status;
       limit = std.mouDays;
       forMou = true;
@@ -2720,6 +2869,7 @@
     const days = Math.max(1, d0);
     let mine = false;
     let meta = '';
+    let approvedBy = '';
     let withDays = null;
     if (kind === 'projects') {
       // Two counts (B5): initiated (first submission) and with the current person (withSince).
@@ -2729,10 +2879,11 @@
       // Accept before the MOU (2026-11-22, user): the PI's chip is yellow "MOU needed" while no MOU is under way.
       const ss = getSession() || {};
       if (ss.role === 'pi' && projectMouToStart(rec)) { label = 'MOU needed'; mine = true; }
-      meta = 'Approved by ' + ((rec.deanAccepted && rec.deanAccepted.by) || 'Dean R&D') + ' · ' + withDays + (withDays === 1 ? ' day' : ' days');
+      approvedBy = (rec.deanAccepted && rec.deanAccepted.by) || 'Dean R&D';
+      meta = 'Approved by ' + approvedBy + ' · ' + withDays + (withDays === 1 ? ' day' : ' days');
     }
     const dayWord = (n) => n + (n === 1 ? ' day' : ' days');
-    return { label, days, limit, late: days > limit, forMou, mine, meta: meta || undefined,
+    return { label, days, limit, late: days > limit, forMou, mine, meta: meta || undefined, approvedBy: approvedBy || undefined,
       initDays: kind === 'projects' ? days : undefined, withDays: withDays == null ? undefined : withDays,
       at: kind === 'projects' ? PROJECT_WAITING_AT[rec.status] : undefined,
       text: label + ' · ' + dayWord(days) };
@@ -2821,15 +2972,10 @@
     const session = getSession() || {};
     const role = roleId || session.role;
     if (!mouIsOpen(mou)) return false;
-    // Anyone in the MOU process can add a version (2026-11-23, user — MOU team talk 20 Nov).
-    // The Dean keeps the upload row; in the walkthrough he marks it signed from the Decision box (2026-11-23, user).
-    if (role === 'mou' || role === 'dean') return true;
-    if (role === 'pi' || role === 'copi') {
-      if (mou.piCode && mou.piCode === session.code) return true;
-      const me = String(session.name || '').toLowerCase();
-      return mouStakeholders(mou).some((x) => x.role === 'copi' && me && String(x.name).toLowerCase() === me);
-    }
-    return false;
+    // The MOU team, the PI and the PI's delegate upload versions (MOU-20, user 10 Dec); co-PIs and the Dean don't
+    // (MOU-19: the MOU team uploads the copy the Dean signed). A Draft is the PI's alone until submitted.
+    if (role === 'mou') return !mouIsDraft(mou);
+    return isMouOwnerSide(mou, role);
   }
   /** v: { file, comment, at, uploadedBy {name, role}, drafted (stakeholder key), holder (stakeholder key),
    *  deanSigned (only when holder is Dean R&D), final (signed by all → Active) }. */
@@ -2838,12 +2984,22 @@
     const session = getSession() || {};
     if (!mou || !canAddMouVersion(mou)) return null;
     v = v || {};
+    // Only the MOU team marks the final agreed version and the signatures (MOU-20, user 9 Dec).
+    const isTeam = session.role === 'mou';
+    if (!isTeam) v = Object.assign({}, v, { agreed: false, deanSigned: false, clientSigned: false, final: false });
     const people = mouStakeholders(mou);
     const pick = (key) => people.find((x) => x.key === key) || null;
     const versions = mouVersions(mou).slice();
     const who = actorName(session) || session.label || session.role;
     const drafted = pick(v.drafted);
-    const holder = pick(v.holder) || pick(session.role === 'mou' ? 'pi' : 'mou') || pick('mou');
+    // Who has it next (MOU-20, MOU-21, user 10 Dec): an MOU team upload goes to the PI — the final agreed version goes to
+    // Dean R&D to sign on paper, a Dean-signed copy to the PI for the client's signature, a client-signed copy to the
+    // Dean, a copy signed by all to no one. A PI / delegate upload goes to the MOU team (no Send to); on a Draft it
+    // stays with the PI.
+    const draft = mouIsDraft(mou);
+    const holder = isTeam
+      ? (v.final ? null : v.deanSigned ? pick('pi') : v.clientSigned ? pick('dean') : v.agreed ? pick('dean') : pick('pi'))
+      : (draft ? pick('pi') : pick('mou'));
     const final = !!v.final;
     // Signing (2026-11-23, user): "Agreed by all, sending to Dean for signing" → Awaiting signatures; then either side
     // signs first — Dean R&D or client → Partially signed (meta says who); both → Active.
@@ -2863,12 +3019,16 @@
       uploadedRole: session.role || '',
       at: v.at || todayLabel(),
       comment: String(v.comment || '').trim(),
-      withKey: holder ? holder.key : '', withName: holder ? holder.name : '', withRole: holder ? holder.role : '',
+      // The PI's answer on their draft upload (MOU-20, user 10 Dec).
+      iitbTemplate: !isTeam && /^(yes|no)$/.test(String(v.iitbTemplate || '')) ? String(v.iitbTemplate) : '',
+      // An unassigned MOU goes to the team, not to a person (MOU-18, 10 Dec).
+      withKey: holder ? holder.key : '', withRole: holder ? holder.role : '',
+      withName: !holder ? '' : holder.role === 'mou' && !(mou.mouMember && mou.mouMember.name) ? 'MOU team' : holder.name,
       kind: final || bothSigned ? 'signed' : v.deanSigned ? 'dean-signed' : v.clientSigned ? 'client-signed'
         : agreed || (holder && holder.role === 'dean') ? 'final' : 'draft'
     };
     versions.push(row);
-    const extra = { versions, attachments: versions.map((x) => x.file),
+    const extra = { versions, attachments: versions.map((x) => x.file).filter(Boolean), // a "Draft initiated" Version 1 has no file
       history: appendMouHistory(mou, 'Version ' + n + ' uploaded by ' + who) };
     const t = mou.title || mou.code;
     const piRem = (title, desc) => addReminder({ forRole: 'pi', forPiCode: mou.piCode || '', mouId: mou.id || mou.code, title, desc, kind: 'mou-decision' });
@@ -2877,20 +3037,28 @@
     if (v.deanSigned || v.clientSigned || bothSigned) extra.signedBy = signedBy;
     if (final || bothSigned) {
       nextSt = 'Active'; extra.pendingWith = null; phase = 'active';
-      extra.signingDate = mou.signingDate || todayLabel();
+      extra.signingDate = mou.signingDate || todayLabel(); extra.signingDateFromTerms = false;
       extra.history = extra.history.concat(['Final MOU — signed by all parties; Active']);
       piRem('MOU signed — Active', t + ' — the final MOU is on the MOU page.');
     } else if (deanSigned) {
+      // Dean-signed → with the PI to get the client's signature (MOU-21, user 10 Dec).
       const deanDone = !!signedBy.dean;
-      nextSt = MOU_STATUS.signed; extra.pendingWith = deanDone ? 'client' : 'dean';
-      extra.signingDate = mou.signingDate || todayLabel(); extra.signedMarkedBy = who;
-      const line = deanDone ? 'Signed by Dean R&D — the client signs next' : 'Signed by the client — Dean R&D signs next';
+      nextSt = MOU_STATUS.signed; extra.pendingWith = deanDone ? 'pi' : 'dean';
+      extra.signingDate = mou.signingDate || todayLabel(); extra.signingDateFromTerms = false; extra.signedMarkedBy = who;
+      const line = deanDone ? 'Signed by Dean R&D — with the PI for the client’s signature' : 'Signed by the client — Dean R&D signs next';
       extra.history = extra.history.concat([line]);
-      piRem(deanDone ? 'MOU signed by Dean R&D' : 'MOU signed by the client', t + (deanDone ? ' — the client signs next.' : ' — Dean R&D signs next.'));
+      if (deanDone) piRem('Get the client’s signature', t + ' — Dean R&D has signed. Get the client to sign and send the copy to the MOU team.');
+      else piRem('MOU signed by the client', t + ' — Dean R&D signs next.');
     } else if (agreed) {
       nextSt = MOU_STATUS.dean; extra.pendingWith = 'dean'; extra.agreedAt = todayLabel();
       extra.history = extra.history.concat(['Shared with Dean R&D for signature']);
       piRem('MOU agreed — sent to Dean R&D for signing', t + ' — version ' + n + ' is the version to sign.');
+    } else if (draft) {
+      nextSt = MOU_STATUS.draft; extra.pendingWith = 'pi'; // stays the PI's Draft until submitted (MOU-1)
+    } else if (!isTeam && (mouStage(mou) === 'signed' || mouStage(mou) === 'dean')) {
+      // While signing, a PI upload (e.g. the client-signed copy) keeps the signing status and goes to the MOU team,
+      // who marks the signatures (MOU-20, MOU-21).
+      nextSt = mou.status; extra.pendingWith = 'mou';
     } else {
       const hr = holder ? holder.role : 'mou';
       extra.pendingWith = hr;
@@ -2901,7 +3069,7 @@
     if (nextSt !== mou.status) extra.history = extra.history.concat(['Now ' + String(nextSt).toLowerCase()]);
     updateStatus('mous', mouId, nextSt, extra);
     if (phase === 'active' || nextSt !== mou.status) syncProjectMouStatus(Object.assign({}, mou, extra, { status: nextSt }), phase);
-    if (session.role !== 'mou') {
+    if (session.role !== 'mou' && !draft) {
       addReminder({ forRole: 'mou', mouId: mou.id || mou.code, title: 'New MOU version',
         desc: t + ' — version ' + n + ' from ' + who + '.', kind: 'mou-version' });
     }
@@ -2912,6 +3080,37 @@
     const mou = findById('mous', mouId);
     if (!mou || (getSession() || {}).role !== 'mou') return null;
     return upsert('mous', Object.assign({}, mou, { openToMoreProjects: !!open }));
+  }
+  /** The MOU team fills the terms on the MOU page (MOU-15, AJ 3 Dec, user 9 Dec) — open records and Active ones, never
+   *  Abandoned or Rejected. t: { scope, durationText, durationParts, duration (words), outlay, signingDate,
+   *  effectiveDate, endDate, confidentialitySurvival }; dates as labels ("9 Dec 2026"), any of them may be empty. */
+  function saveMouTerms(mouId, t) {
+    const mou = findById('mous', mouId);
+    const session = getSession() || {};
+    if (!mou || session.role !== 'mou' || /abandon|reject|withdrawn|dormant|closed/i.test(mou.status || '')) return null;
+    t = t || {};
+    const s = (v) => String(v == null ? '' : v).trim();
+    const text = s(t.durationText);
+    const words = s(t.duration) || text;
+    const outlay = s(t.outlay);
+    const sign = s(t.signingDate);
+    const end = s(t.endDate);
+    // A date set by a signature (or an older record's) stays a signature; a date typed here alone is not (mouStage).
+    const signedBefore = !!(mou.signingDate && !mou.signingDateFromTerms && !/not yet/i.test(mou.signingDate));
+    const who = actorName(session) || 'MOU team';
+    return upsert('mous', Object.assign({}, mou, {
+      purpose: s(t.scope),
+      durationText: text, durationParts: t.durationParts || null, duration: words,
+      validity: end ? 'Until ' + end : (words || '—'),
+      outlay, financialOutlay: outlay || '—',
+      signingDate: sign, signingDateFromTerms: signedBefore ? false : !!sign,
+      effectiveDate: s(t.effectiveDate),
+      endDate: end,
+      confidentialitySurvival: s(t.confidentialitySurvival),
+      termByHand: true, // the MOU's own term from now on, not the linked projects' (mouTermFromProjects)
+      termsUpdatedAt: new Date().toISOString(), termsUpdatedBy: who,
+      history: appendMouHistory(mou, 'Terms updated by ' + who)
+    }));
   }
   function mouProjectCodes(mou) {
     const codes = (mou && mou.linkedProjects) ? mou.linkedProjects.slice() : [];
@@ -2933,7 +3132,8 @@
     let best = null;
     codes.forEach((c) => {
       const p = (list('projects') || []).find((x) => x.code === c || x.id === c);
-      const end = p && parseLooseDate(p.endDate);
+      // A project still in approval has no real end date yet (PRJ-8, 2026-12-10) — it doesn't set the MOU term.
+      const end = p && /^(claim-funds|active|closed|complete)/.test(String(p.status || '')) && parseLooseDate(p.endDate);
       if (end && (!best || end > best.end)) best = { end, project: p };
     });
     if (!best) return null;
@@ -2965,6 +3165,28 @@
     return upsert('mous', Object.assign({}, mou, { mouMember: member, assignedBy: who, assignedAt: new Date().toISOString(),
       history: appendMouHistory(mou, 'Assigned to ' + member.name + ' by ' + who) }));
   }
+  /* An MOU's contacts (PRJ-10, 2026-12-10, user): legalContacts[] on records from the new forms, else the MOU's own
+   * contact, else its client contact. Read live — a linked project shows these and never copies them. */
+  function mouContactsOf(mou) {
+    if (!mou) return [];
+    const legal = (Array.isArray(mou.legalContacts) ? mou.legalContacts : []).filter((c) => c && c.name);
+    if (legal.length) return legal;
+    if (mou.mouContact && mou.mouContact.name) return [mou.mouContact];
+    if (mou.contactName) return [{ name: mou.contactName, designation: mou.contactDesignation || '', email: mou.email || '', phone: mou.phone || '' }];
+    return [];
+  }
+
+  /* Ethics / biosafety options (PRJ-12, PRJ-13, 2026-12-10, user; boards from rnd.iitb.ac.in). A board option needs
+   * that committee's clearance; Chemicals or radiation is an acknowledgement only (no IITB committee found — PENDING). */
+  const ETHICS_OPTIONS = [
+    { key: 'irb', name: 'People', examples: 'surveys, interviews, user studies, focus groups', board: 'IRB', boardName: 'Institutional Review Board', what: 'research with people', url: 'https://rnd.iitb.ac.in/institute_review_board' },
+    { key: 'iec', name: 'People, health or medical', examples: 'clinical studies, blood or tissue samples, health records', board: 'IEC', boardName: 'Institute Ethics Committee', what: 'biomedical and health research with people', url: 'https://rnd.iitb.ac.in/iec' },
+    { key: 'iaec', name: 'Animals', examples: 'animal participants, animal tissue', board: 'IAEC', boardName: 'Institute Animal Ethics Committee', what: 'research with animals', url: 'https://rnd.iitb.ac.in/iaec' },
+    { key: 'ibsc', name: 'Micro-organisms or genetic material', examples: 'bacteria, viruses, rDNA, GMOs', board: 'IBSC', boardName: 'Institute Biosafety Committee', what: 'micro-organisms and genetic material', url: 'https://rnd.iitb.ac.in/index.php/ibsc' },
+    { key: 'chem', name: 'Chemicals or radiation', examples: 'solvents, drugs or drug intermediates, radioactive material, X-ray sources' }
+  ];
+  const ETHICS_STATUS_LABEL = { none: 'Not initiated', review: 'In process', received: 'Received' };
+
   function linkMouToProject(projectId, mouId) {
     const project = findById('projects', projectId);
     const mou = findById('mous', mouId);
@@ -2981,44 +3203,12 @@
     const code = mou.code || mou.id;
     const active = /^active/i.test(mou.status || '');
     return upsert('projects', Object.assign({}, project, { mouRequired: true,
+      linkedMouId: mou.id || mou.code, // an existing MOU the PI linked (PRJ-10): View shows its contact
       mouStatus: active ? 'Yes — Active (' + code + ')' : 'In progress (' + code + ')',
       commentLog: appendComment(project, 'Linked MOU ' + code + '.', getSession()) }));
   }
 
-  /* Asking the Dean to step in (Phase 3): the PI flags a delayed MOU; it lands in the Dean's To Do.
-   * The Dean settles it (a decision the parties go by) or asks for a meeting with the client. */
-  function askDeanToStepIn(mouId, note) {
-    const mou = findById('mous', mouId);
-    const session = getSession() || {};
-    const text = String(note || '').trim();
-    if (!mou || !text || !mouIsOpen(mou) || (mou.deanHelp && mou.deanHelp.status === 'open')) return null;
-    const help = { status: 'open', askedAt: todayLabel(), askedBy: actorName(session) || mou.pi || 'PI', note: text };
-    upsert('mous', Object.assign({}, mou, { deanHelp: help,
-      commentLog: appendComment(mou, 'Asked the Dean to step in: ' + text, session),
-      history: appendMouHistory(mou, 'PI asked the Dean to step in') }));
-    addReminder({ forRole: 'dean', mouId: mou.id || mou.code, title: 'Asked to step in on an MOU',
-      desc: (mou.title || mou.code) + ' — ' + text, kind: 'mou-dean-help' });
-    return findById('mous', mouId);
-  }
-  function answerDeanHelp(mouId, choice, note) {
-    const mou = findById('mous', mouId);
-    const session = getSession() || {};
-    const text = String(note || '').trim();
-    if (!mou || session.role !== 'dean' || !mou.deanHelp || mou.deanHelp.status !== 'open') return null;
-    if (choice !== 'settled' && choice !== 'meeting') return null;
-    const help = Object.assign({}, mou.deanHelp, { status: choice, answeredAt: todayLabel(), answer: text });
-    const line = choice === 'settled' ? 'Dean settled it' : 'Dean asked for a meeting with the client';
-    upsert('mous', Object.assign({}, mou, { deanHelp: help,
-      commentLog: appendComment(mou, line + (text ? ': ' + text : '.'), session),
-      history: appendMouHistory(mou, line) }));
-    const desc = (mou.title || mou.code) + ' — ' + line.toLowerCase() + (text ? ': ' + text : '.');
-    addReminder({ forRole: 'pi', forPiCode: mou.piCode || '', mouId: mou.id || mou.code, title: line, desc, kind: 'mou-decision' });
-    addReminder({ forRole: 'mou', mouId: mou.id || mou.code, title: line, desc, kind: 'mou-decision' });
-    return findById('mous', mouId);
-  }
-  function deanHelpQueue() {
-    return list('mous').filter((m) => m.deanHelp && m.deanHelp.status === 'open');
-  }
+  // Asking the Dean to step in was removed (MOU-25, user 10 Dec): a stuck MOU goes to the discussion app (PENDING).
 
   MyIITB.State = {
     serviceStandards,
@@ -3032,17 +3222,24 @@
     addMouVersion,
     mouStakeholders,
     setMouOpenToMore,
+    saveMouTerms,
+    MOU_TEMPLATES,
+    mouTemplatesFirst,
     mouProjectCodes,
     linkableMous,
     linkMouToProject,
+    mouContactsOf,
+    ethicsOptions: ETHICS_OPTIONS,
+    ethicsStatusLabel: ETHICS_STATUS_LABEL,
     mouTeamStaff,
     assignMou,
     MOU_STATUS,
     mouStage,
     mouTermFromProjects,
-    askDeanToStepIn,
-    answerDeanHelp,
-    deanHelpQueue,
+    submitMouDraft,
+    mouIsDraft,
+    mouDraftReady,
+    isMouOwnerSide,
     mouIsOpen,
     hiringTodayKey,
     hiringQueue,
@@ -3070,6 +3267,9 @@
     projectMouToStart,
     consultancyShares,
     sponsoredOhShares,
+    ddfSplit,
+    consultancyDays,
+    projectFinalTotal,
     appendComment,
     addReminder,
     remindersFor,

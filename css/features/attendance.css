@@ -214,7 +214,7 @@
 .att-bal {
   background: #fff; border: 1px solid var(--teal-100); border-left: 4px solid var(--teal-500);
   border-radius: var(--radius-md); padding: var(--space-2) var(--space-4);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04); transition: background 0.15s, border-color 0.15s;
+  transition: background 0.15s, border-color 0.15s;
 }
 
 .att-bal.is-active { background: var(--teal-50); border-color: var(--teal-500); }
@@ -268,7 +268,8 @@
 
 .att-today-label { margin: 0 0 var(--space-1); font-size: var(--text-body2); font-weight: 400; line-height: var(--lh-supporting-text); text-transform: uppercase; letter-spacing: 0.3px; color: var(--gray-400); }
 
-.att-today-status { margin: 0 0 2px; font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-text); color: var(--gray-700); }
+.att-today-status + .cell-meta { margin-top: var(--space-1); }
+.att-today-status { margin: 0; font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-text); color: var(--gray-700); }
 
 .att-today-upcoming ul { list-style: none; margin: 0; padding: 0; }
 
@@ -323,7 +324,7 @@
 
 @keyframes att-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
-.att-subhead { font-size: var(--text-body1); line-height: var(--lh-compact-text); margin: 0 0 var(--space-2); }
+.att-subhead { font-size: var(--text-body1); line-height: var(--lh-compact-text); margin: 0 0 var(--space-3); } /* UI-60 sub-heading → 12 */
 
 .att-locked { font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-text); color: var(--gray-700); background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-pill); padding: 2px var(--space-2); }
 
@@ -380,8 +381,8 @@
   max-height: 20rem;
   background: var(--surface);
   border: 1px solid var(--gray-200);
-  border-radius: var(--radius-md);
-  box-shadow: 0 8px 24px rgba(30, 31, 36, 0.14);
+  border-radius: var(--radius-menu);
+  box-shadow: var(--shadow-menu);
   padding: var(--space-3) var(--space-4);
   text-align: left;
   font-weight: 400;
@@ -526,7 +527,7 @@
 
 .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); margin-bottom: var(--space-4); }
 
-.stat-tile { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: var(--space-4) var(--space-4); text-align: center; }
+.stat-tile { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-4); text-align: center; }
 
 .stat-tile .st-num { font-size: var(--text-h2); font-weight: 700; letter-spacing: -0.3px; }
 
@@ -831,9 +832,13 @@
 
 .pa-rule { margin: var(--space-1) 0 var(--space-3); max-width: 52rem; }
 
+/* A note under a table, list or block sits 4 px under it, like a hint under its field (UI-60). */
+.pa-bal-table + .pa-meta, .pa-funds + .pa-rule { margin-top: var(--space-1); }
+
 .pa-subhead { margin: 0 0 var(--space-1); font-size: var(--text-body1); font-weight: 600; line-height: var(--lh-compact-heading); text-transform: uppercase; letter-spacing: 0.05em; color: var(--gray-400); }
 
 .pa-funds { margin: 0 0 var(--space-3); }
+.pa-funds:has(+ .pa-rule) { margin-bottom: 0; } /* UI-60: note under the funds list sits 4 px below it */
 
 .pa-funds ul { list-style: none; margin: 0; padding: 0; font-size: var(--text-body1); line-height: var(--lh-compact-text); }
 
@@ -848,7 +853,7 @@
 
 .pa-bulk .att-check { margin-right: var(--space-1); font-size: var(--text-body1); line-height: var(--lh-compact-heading); font-weight: 600; }
 
-.pa-bulk-preview { flex-basis: 100%; margin: 0; }
+.pa-bulk-preview { flex-basis: 100%; margin: calc(var(--space-1) - var(--space-2)) 0 0; } /* UI-60: 4 px under the buttons (row gap is 8) */
 
 .pa-bulk .pa-inline-label { flex-basis: 100%; margin: var(--space-1) 0 0; }
 
@@ -866,7 +871,7 @@
 
 .pa-person-bal { margin-left: auto; font-family: var(--font-mono); }
 
-.pa-person-money { margin: 2px 0 var(--space-1); }
+.pa-person-money { margin: var(--space-1) 0; }
 
 .pa-chip { font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-text); padding: 1px var(--space-2); border-radius: var(--radius-pill); background: var(--gray-100); color: var(--gray-700); }
 
@@ -888,7 +893,7 @@
 
 .pa-day.is-decided .pa-day-note { color: var(--gray-400); }
 
-.pa-clean { margin: var(--space-2) 0 0; }
+.pa-clean { margin: var(--space-1) 0 0; }
 
 .pa-submit { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--gray-200); }
 
@@ -899,7 +904,7 @@
 /* Staff details */
 .pa-staff-name { margin: 0 0 var(--space-1); font-size: var(--text-h2); font-weight: 600; line-height: var(--lh-section-title); }
 
-.pa-staff-meta { margin: 2px 0; font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
+.pa-staff-meta { margin: 0; font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
 
 .pa-staff-warns { list-style: none; margin: var(--space-2) 0 0; padding: 0; font-size: var(--text-body1); line-height: var(--lh-compact-text); }
 

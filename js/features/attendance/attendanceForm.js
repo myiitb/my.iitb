@@ -520,7 +520,7 @@
         <div>
           <p class="att-today-label">Today · ${UI.escapeHtml(fmtShort(todayKey))}</p>
           <p class="att-today-status">${UI.escapeHtml(status)}</p>
-          <p class="cell-meta" style="margin:0;">${UI.escapeHtml(punch)}</p>
+          <p class="cell-meta">${UI.escapeHtml(punch)}</p>
         </div>
         <div class="att-today-upcoming">
           <p class="att-today-label">Coming up</p>

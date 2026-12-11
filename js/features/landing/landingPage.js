@@ -277,7 +277,8 @@
     const openAttr = opts.openProject
       ? ` data-open-project="${UI.escapeHtml(opts.openProject)}"`
       : opts.openKind ? ` data-open-kind="${UI.escapeHtml(opts.openKind)}" data-open-id="${UI.escapeHtml(opts.openId || '')}"` : '';
-    const readAttr = opts.readId ? ` data-read-id="${UI.escapeHtml(opts.readId)}"` : '';
+    const readAttr = (opts.readId ? ` data-read-id="${UI.escapeHtml(opts.readId)}"` : '')
+      + (opts.newTab ? ' target="_blank" rel="noopener"' : '');   // an outside site (Pragati) opens in a new tab
     // Reminder / update (2026-11-20, user — Drona Desktop 16 "Reminders and Updates"): a short row, no button,
     // the whole row opens the record, and a status pill on the right says where it stands.
     if (opts.reminder) {
@@ -345,6 +346,12 @@
     const a = String(k).split('-').map(Number);
     return a[2] + ' ' + M[a[1] - 1] + ' ' + a[0];
   }
+  // Month in full, for the Apply sentence only (NAV-27, user 10 Dec).
+  function longDateLabel(k) {
+    const M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const a = String(k).split('-').map(Number);
+    return a[2] + ' ' + M[a[1] - 1] + ' ' + a[0];
+  }
   function dayDiff(from, to) { return Math.round((new Date(to + 'T00:00:00') - new Date(from + 'T00:00:00')) / 864e5); }
   /** FAR reminder cadence: first 3 days of the window, then quiet, then the last 7 days (daily to the end). */
   function farItem() {
@@ -357,7 +364,30 @@
     // To Do, not a reminder (user, 2026-11-16) — same rank as other To Do items, sorted by days left.
     return { bucket: 'todo', type: 'far', rank: 0, due: toClose, verb: 'Start',
       title: toClose <= 7 ? 'Self assessment auto-submits in ' + toClose + ' day' + (toClose === 1 ? '' : 's') : 'Faculty Self Assessment window is open',
-      sub: 'Auto-submits on ' + farDateLabel(FAR_WINDOW.autoSubmits), href: MyIITB.ROOT + 'faculty-portal/?view=profile', opts: {} };
+      sub: 'Auto-submits on ' + farDateLabel(FAR_WINDOW.autoSubmits), href: MyIITB.ROOT + 'faculty-portal/?view=reports', opts: {} };
+  }
+
+  // Apply for promotion (NAV-27; AJ 7 Dec "should come in your to-do list", user 10 Dec "it has to be visible"):
+  // a To Do for the whole window; Apply opens the Pragati portal in a new tab, as the Profile button does (LIST-27).
+  // The application itself is made on Pragati, so the portal can't see it submitted (AJ review 10 Dec). Always
+  // active, no date window (user, 10 Dec).
+  // Who sees it (user, 10 Dec): the PI (Anirudha Joshi, a Professor) applies for a chair professorship; the Co-PI
+  // (new faculty) for a promotion; the Head and the Dean see neither.
+  const PROMOTION_WINDOW = { closes: '2027-01-15' };
+  const PRAGATI_URL = 'https://pragati.iitb.ac.in/b/mlauth/';   // Pragati sign-in (user, 10 Dec)
+  function promotionRow() {
+    if (['pi', 'copi'].indexOf(currentRoleId) === -1) return null;
+    // Same sentence as the Profile line (LIST-27, user 10 Dec); the button just says Apply.
+    const what = currentRoleId === 'pi' ? 'Chair Professorship' : 'Promotion';
+    return { title: 'You can apply for ' + what + ' till ' + longDateLabel(PROMOTION_WINDOW.closes), verb: 'Apply', sub: '',
+      href: PRAGATI_URL };
+  }
+  function promotionItem() {
+    const r = promotionRow();
+    if (!r) return null;
+    const today = MyIITB.State.attendanceTodayKey ? MyIITB.State.attendanceTodayKey() : new Date().toISOString().slice(0, 10);
+    return { bucket: 'todo', type: 'promotion', rank: 0, due: dayDiff(today, PROMOTION_WINDOW.closes), verb: r.verb,
+      title: r.title, sub: r.sub, href: r.href, opts: { newTab: true } };
   }
 
   /** Where a stored reminder opens (same routing the old Reminder card used). */
@@ -412,7 +442,7 @@
     const heldProjects = (State.list('projects') || []).filter((p) => p.status === 'dean-accepted');
     const heldBy = (m) => heldProjects.find((p) => String(p.mouStatus || '').indexOf(m.code || '@') !== -1 ||
       (m.projectCode && (m.projectCode === p.code || m.projectCode === p.id)));
-    // MOU rows name the move (2026-11-16): the Dean marks the paper signature, the MOU team uploads the copy.
+    // MOU rows name the move (2026-11-16): the MOU team uploads the copies and marks the signatures.
     const mouStageOf = (m) => (State.mouStage ? State.mouStage(m) : '');
     const mouVerb = (m) => {
       const st = mouStageOf(m);
@@ -424,12 +454,15 @@
     };
     const mouTitlePrefix = (m) => {
       const st = mouStageOf(m);
-      if (st === 'dean' && currentRoleId === 'dean') return 'To sign — ';
       if (st === 'signed' && currentRoleId === 'mou') return 'Upload the final MOU — ';
       if (currentRoleId === 'mou' && !(m.mouMember && m.mouMember.name)) return 'To assign — ';
       return 'MOU — ';
     };
     (q.mous || []).forEach((m) => {
+      // The Dean has no move on an MOU (MOU-22, user 9 Dec): he signs the paper copy, so no "To sign" To Do.
+      if (currentRoleId === 'dean') return;
+      // A Draft is the PI's "Submit the MOU" To Do, below (MOU-1, user 10 Dec).
+      if (State.mouIsDraft && State.mouIsDraft(m)) return;
       mark(m.id);
       const held = heldBy(m);
       items.push(held
@@ -449,15 +482,6 @@
           opts: { openKind: 'mou', openId: m.id || m.code }, groupTitle: (k) => plural(k, 'MOU') + ' to review', groupHref: MyIITB.ROOT + 'drona/?view=mous' });
     });
     if (currentRoleId === 'dean') {
-      (State.deanHelpQueue ? State.deanHelpQueue() : []).forEach((m) => {
-        mark(m.id); mark(m.code);
-        const w = State.waitingInfo('mous', m);
-        items.push({ bucket: 'todo', type: 'dean-help', warn: true, rank: 0, due: -2, verb: 'Reply', name: short(m.title || m.code),
-          title: (m.deanHelp.askedBy || 'The PI') + ' asked you to step in — ' + short(m.title || m.code),
-          sub: m.deanHelp.note + (w ? ' · ' + w.text : ''),
-          href: MyIITB.ROOT + 'drona/mous/?type=mou&id=' + encodeURIComponent(m.id || m.code), opts: { openKind: 'mou', openId: m.id || m.code },
-          groupTitle: (k) => plural(k, 'MOU') + ' where you were asked to step in', groupHref: MyIITB.ROOT + 'drona/?view=mous' });
-      });
       heldProjects.forEach((p) => {
         mark(p.id); mark(p.code);
         const w = State.waitingInfo('projects', p);
@@ -522,6 +546,8 @@
     }
     const far = farItem();
     if (far) items.push(far);
+    const promo = promotionItem();
+    if (promo) items.push(promo);
     // Stored reminders → updates (or To Do when they ask for a review nothing else covers).
     const reportOnly = /claimed|disburs|terminat|relieved|resigned/i;
     (stats.reminders || []).filter((r) => !r.read).forEach((r) => {
@@ -542,7 +568,7 @@
   // the record. IPR goes to its list; hiring keeps its task pages.
   function toListLink(it) {
     const PROJ = { 'q-project': 'waiting', 'q-clarify': 'waiting', 'held-project': 'all' };
-    const MOU = { 'q-mou': 1, 'q-mou-held': 1, 'dean-help': 1 };
+    const MOU = { 'q-mou': 1, 'q-mou-held': 1 };
     const id = it.opts && (it.opts.openProject || it.opts.openId);
     let href = '';
     if (PROJ[it.type]) href = MyIITB.ROOT + 'drona/?view=projects' + (currentRoleId === 'dean' ? '&filter=' + PROJ[it.type] : '');
@@ -701,10 +727,12 @@
     // Co-PI login (2026-11-11): their own projects as PI as well as the ones they accepted as Co-PI.
     // Both faculty logins (2026-11-17): own projects + projects accepted as co-PI, whichever login.
     const projects = (State.list('projects') || []).filter((p) => p.piCode === code || (p.coPiInvites || []).some((i) => i.code === code && i.status === 'accepted'));
-    const mous = (State.list('mous') || []).filter((m) => m.piCode === code || projects.some((p) => p.code === m.projectCode));
+    // A Draft MOU is the PI's alone until submitted (MOU-1, LIST-16): co-PIs on the project don't see it.
+    const mous = (State.list('mous') || []).filter((m) => (m.piCode === code || projects.some((p) => p.code === m.projectCode)) &&
+      !(State.mouIsDraft && State.mouIsDraft(m) && m.piCode !== code));
     void mine;
     // A PI-only move shows to a co-PI as a reminder — unless the record is their own.
-    const PI_PILL = { asked: 'With PI', claim: 'Sanctioned', needmou: 'MOU needed', lowfund: 'Low on funds' };
+    const PI_PILL = { submitmou: 'Draft MOU', asked: 'With PI', claim: 'Sanctioned', needmou: 'MOU needed', lowfund: 'Low on funds' };
     const piMove = (o, rec) => !(rec && rec.piCode === code) ? Object.assign(o, { rank: 1, verb: null, pill: PI_PILL[o.type] || 'With PI' }) : o;
     const today = State.attendanceTodayKey ? State.attendanceTodayKey() : new Date().toISOString().slice(0, 10);
     const short = (t) => { const s = String(t || ''); const i = s.lastIndexOf(' — '); return i > 0 ? s.slice(i + 3) : s; };
@@ -751,7 +779,12 @@
     // Claim funds also sits with the PI, but it has its own To Do (2026-11-23) — only clarifications here.
     projects.filter((p) => p.pendingWith === 'pi' && p.status !== 'copi-declined' && !/claim/i.test(p.status || '')).forEach((p) => add(piMove({ type: 'asked', rank: 0, verb: 'Reply', name: p.title,
       title: 'Head asked ' + ((p.piCode !== code) ? 'the PI ' : '') + 'for clarification — ' + p.title, sub: (p.piCode !== code) ? (p.pi || 'The PI') + ' replies with the clarification' : (p.clarify && p.clarify.question ? 'Head asked: ' + p.clarify.question : 'Reply with your clarification to move it forward'), ...openP(p), opts: daysOpts(p) }, p)));
-    mous.filter((m) => m.pendingWith === 'pi').forEach((m) => add(piMove({ type: 'asked', rank: 0, verb: 'Reply', name: short(m.title),
+    // Submit the MOU (MOU-1, PRJ-10, user 10 Dec): the Draft the project form started, until the PI submits it.
+    mous.filter((m) => State.mouIsDraft && State.mouIsDraft(m)).forEach((m) => add(piMove({ type: 'submitmou', rank: 0, verb: 'Submit', name: short(m.title),
+      title: 'Submit the MOU — ' + short(m.title),
+      sub: State.mouDraftReady && State.mouDraftReady(m) ? 'The client’s draft is in · submit it to the MOU team' : 'Upload the client’s draft, then submit it to the MOU team',
+      ...openM(m) }, m)));
+    mous.filter((m) => m.pendingWith === 'pi' && !(State.mouIsDraft && State.mouIsDraft(m))).forEach((m) => add(piMove({ type: 'asked', rank: 0, verb: 'Reply', name: short(m.title),
       title: 'MOU Team asked ' + ((m.piCode !== code) ? 'the PI ' : '') + 'about ' + short(m.title), sub: (m.piCode !== code) ? 'The PI replies with the clarification' : 'Reply with your clarification to move it forward', ...openM(m) }, m)));
     projects.filter((p) => p.status === 'claim-funds').forEach((p) => add(piMove({ type: 'claim', rank: 0, verb: p.piCode === code ? 'Claim' : 'Start', name: p.title,
       title: (p.piCode !== code) ? p.title + ' is sanctioned' : 'Claim funds for ' + p.title, sub: 'Dean sanctioned ' + (p.allotted || p.total || '') + ((p.piCode !== code) ? ' · the PI claims funds next' : ' · claim to make it active'), ...(p.piCode === code ? { href: MyIITB.ROOT + 'drona/claim-funds/?project=' + encodeURIComponent(p.id) } : openP(p)) }, p))); // Claim funds page (2026-11-19)
@@ -821,6 +854,7 @@
       asked: (n) => plural(n, 'question') + (asCoPi ? ' waiting for the PI' : ' waiting for your reply'),
       claim: (n) => plural(n, 'project') + ' ready to claim funds',
       needmou: (n) => plural(n, 'project') + ' need an MOU',
+      submitmou: (n) => plural(n, 'MOU') + ' to submit to the MOU team',
       lowfund: (n) => plural(n, 'project') + ' low on funds',
       ending: (n) => plural(n, 'project') + ' end within 2 months',
       update: (n) => plural(n, 'update') + ' on your projects and MOUs',
@@ -1076,7 +1110,7 @@
     // Phase 3: one applet — projects to approve, MOUs to sign, asks to step in, projects held on an MOU.
     const p = stats.institutePortfolio || {};
     const m = stats.mouPortfolio || {};
-    const items = todayFeed(stats).filter((i) => ['q-project', 'q-mou', 'q-mou-held', 'held-project', 'dean-help'].indexOf(i.type) !== -1);
+    const items = todayFeed(stats).filter((i) => ['q-project', 'q-mou', 'q-mou-held', 'held-project'].indexOf(i.type) !== -1);
     const meta = [p.running && plural2(p.running, 'active project'), m.running && plural2(m.running, 'active MOU')].filter(Boolean).join(' · ');
     return `
       <div class="landing-grid" data-tab="Dean" hidden>
@@ -1084,35 +1118,65 @@
       </div>`;
   }
 
-  function mouTeamGridHtml(stats) {
+  /* IRCC tab (2026-12-11, user): one tab, "IRCC", for every IRCC staff role. Inside it the role's own app
+   * applet(s) first, then a Drona applet that only says Drona's other parts come here (no rows yet). */
+  function mouAppletHtml(stats) {
     const m = stats.mouPortfolio || {};
     const items = todayFeed(stats).filter((i) => i.type === 'q-mou' || i.type === 'q-mou-held');
     const meta = [m.running && plural2(m.running, 'active MOU'), items.length && items.length + ' waiting for you'].filter(Boolean).join(' · ');
-    return `
-      <div class="landing-grid" data-tab="MOUs" hidden>
-        ${appletCardHtml({ title: 'DRONA', href: MyIITB.ROOT + 'drona/?view=mous', meta, items })}
-      </div>`;
+    return appletCardHtml({ title: 'MOUs and agreements', icon: ICONS.fileText, href: MyIITB.ROOT + 'drona/?view=mous', meta, items });
   }
 
   /** Phase 4 (2026-11-12): Admin's hiring queue — submitted requests, change requests, shortlists and reports,
    *  each with the PI, project, days pending and any shortfall with the PI's reason. */
-  function adminGridHtml(stats) {
+  function adminAppletHtml(stats) {
     const items = todayFeed(stats).filter((i) => i.type === 'q-hiring');
     const live = (MyIITB.State.list('hiringRequests') || []).filter((r) => r.status === 'Advertised').length;
     const meta = [live && plural2(live, 'live advertisement'), items.length && items.length + ' waiting with Admin'].filter(Boolean).join(' · ');
-    return `
-      <div class="landing-grid" data-tab="Admin" hidden>
-        ${appletCardHtml({ title: 'DRONA', href: MyIITB.ROOT + 'drona/?view=team', meta, items })}
-      </div>`;
+    return appletCardHtml({ title: 'Admin', icon: ICONS.people, href: MyIITB.ROOT + 'drona/?view=team', meta, items });
   }
 
-  function deanIprGridHtml(stats) {
+  function iprAppletHtml(stats) {
     // Applet pattern (2026-11-12, user): same header as every other applet; rows = filings waiting on this role.
     const items = todayFeed(stats).filter((i) => i.type === 'q-ipr');
     const meta = [stats.iprPending && plural2(stats.iprPending, 'filing') + ' in process', items.length && items.length + ' waiting for you'].filter(Boolean).join(' · ');
+    return appletCardHtml({ title: 'IPR', icon: ICONS.missing, href: MyIITB.ROOT + 'drona/ipr/', meta, items });
+  }
+
+  function accountsAppletHtml(stats, roleId) {
+    const dash = MyIITB.Dashboard;
+    const view = dash && dash.defaultHubView ? dash.defaultHubView(roleId) : defaultHubViewForRole(roleId);
+    const items = todayFeed(stats).filter((i) => i.bucket === 'todo');
+    const activeP = (MyIITB.State.list('projects') || []).filter((p) => /active/i.test(p.status || '')).length;
+    const meta = [activeP && plural2(activeP, 'active project'), items.length && items.length + ' waiting for you'].filter(Boolean).join(' · ');
+    return appletCardHtml({ title: 'Accounts', icon: ICONS.missing, href: MyIITB.ROOT + 'drona/?view=' + view, meta, items });
+  }
+
+  /** Drona on the IRCC tab: header and Open › only — nothing new for staff yet; Drona's other parts come here later. */
+  function dronaPlaceholderAppletHtml() {
     return `
-      <div class="landing-grid" data-tab="IPR" hidden>
-        ${appletCardHtml({ title: 'DRONA', href: MyIITB.ROOT + 'drona/ipr/', meta, items })}
+      <section class="card std-card projects-applet">
+        <div class="card-header applet-head">
+          <div class="applet-head-line">${cardIcon(ICONS.briefcase)}<div class="card-title">DRONA</div>
+          <a class="applet-open-link" href="${MyIITB.UI.escapeHtml(MyIITB.ROOT + 'drona/?view=projects')}">Open ›</a></div>
+        </div>
+        <div class="card-body"></div>
+      </section>`;
+  }
+
+  function irccGridHtml(stats, roleId) {
+    const own = {
+      mou: () => mouAppletHtml(stats),
+      ipr: () => iprAppletHtml(stats),
+      legal: () => mouAppletHtml(stats) + iprAppletHtml(stats),
+      admin: () => adminAppletHtml(stats),
+      'accounts-ircc': () => accountsAppletHtml(stats, roleId),
+      'accounts-dealing': () => accountsAppletHtml(stats, roleId)
+    }[roleId];
+    return `
+      <div class="landing-grid" data-tab="IRCC" hidden>
+        ${own ? own() : ''}
+        ${dronaPlaceholderAppletHtml()}
       </div>`;
   }
 
@@ -1129,7 +1193,7 @@
       href = MyIITB.ROOT + 'drona/?view=' + view;
     }
     // Applet pattern (2026-11-12, user) replaces the "Desk / Role home" workspace card.
-    const isMous = tabName === 'MOUs';
+    const isMous = tabName === 'MOUs and agreements';
     if (isMous) href = MyIITB.ROOT + 'drona/?view=mous';
     const all = todayFeed(stats);
     const items = isMous ? all.filter((i) => i.type === 'q-mou' || i.type === 'q-mou-held') : all.filter((i) => i.bucket === 'todo');
@@ -1173,12 +1237,15 @@
   }
 
   function employeeGridHtml(isFaculty) {
+    const promo = isFaculty ? promotionRow() : null;
     // My attendance applet removed from the Employee tab (user, 2026-11-16).
     return `
       <div class="landing-grid" data-tab="Employee" hidden>
         ${isFaculty ? appletCardHtml({ title: 'Faculty portal', icon: ICONS.missing, href: MyIITB.ROOT + 'faculty-portal/?view=profile',
-          preRows: listRow('Faculty Self Assessment window is open', 'Auto-submits on ' + farDateLabel(FAR_WINDOW.autoSubmits), MyIITB.ROOT + 'faculty-portal/?view=profile', null, { actionLabel: 'Start', todoCard: true }) +
-            listRow('New course added', 'CL 410 · Advanced Process Control', MyIITB.ROOT + 'faculty-portal/?view=teaching', null, { reminder: true, pill: 'Update', pillTone: 'active' }) +
+          // Promotion first while it is open and not submitted (NAV-27); FAR opens Previous year reports (LIST-23).
+          preRows: (promo ? listRow(promo.title, promo.sub, promo.href, null, { actionLabel: promo.verb, todoCard: true, newTab: true }) : '') +
+            listRow('Faculty Self Assessment window is open', 'Auto-submits on ' + farDateLabel(FAR_WINDOW.autoSubmits), MyIITB.ROOT + 'faculty-portal/?view=reports', null, { actionLabel: 'Start', todoCard: true }) +
+            listRow('New course added', 'DE 804 · Qualitative Design Research Methods', MyIITB.ROOT + 'faculty-portal/?view=teaching', null, { reminder: true, pill: 'Update', pillTone: 'active' }) +
             listRow('Student mentees identified', 'Faculty Advising', MyIITB.ROOT + 'faculty-portal/?view=services#to-the-institute', null, { reminder: true, pill: 'Update', pillTone: 'active' }) })
           : '<section class="card std-card empty"><span>Coming soon</span></section>'}
         <section class="card std-card empty"><span>Coming soon</span></section>
@@ -1491,22 +1558,14 @@
         grids += deanGridHtml(stats);
         return;
       }
-      if (t === 'IPR' && (role.id === 'dean' || role.id === 'ipr' || role.id === 'legal')) {
-        grids += deanIprGridHtml(stats);
+      if (t === 'IRCC') {
+        grids += irccGridHtml(stats, role.id);
         return;
       }
       if (t === 'Staff' && role.id === 'staff') {
         // Project staff work on one project, not an institutional portfolio — no Desk/Role-home
         // workspace card here (that's the generic multi-project desk pattern other roles use).
         grids += role.delegateOf ? delegateHiringGridHtml(role.delegateOf) : emptyWorkspaceHtml(t);
-        return;
-      }
-      if (t === 'Admin' && role.id === 'admin') {
-        grids += adminGridHtml(stats);
-        return;
-      }
-      if (t === 'MOUs' && role.id === 'mou') {
-        grids += mouTeamGridHtml(stats);
         return;
       }
       grids += roleWorkspaceHtml(t, stats);

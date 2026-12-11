@@ -14,7 +14,7 @@
   --gray-100: #eff0f3;
   --gray-200: #e0e1e6;
   --gray-300: #b9bbc6;
-  --gray-400: #80828d;
+  --gray-400: #686a75; /* was #80828d; darkened for 4.5:1 contrast (2026-12-02, user) */
   --gray-500: #4a4b54; /* VD draft Staff greys/500 */
   --gray-600: #36363c; /* VD draft Staff greys/600 (was referenced but undefined) */
   --gray-700: #1e1f24;
@@ -35,6 +35,8 @@
   --radius-sm: 0.5rem;  /* draft has no 6 — smallest draft radius is 8 (= md) */
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
+  --radius-menu: 0.875rem;  /* 14, Abhikalpa radius.menu: menus and popovers that open over the page (10 Dec) */
+  --shadow-menu: 0 20px 40px -10px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.06);  /* Abhikalpa shadow.menu — layers only */
   --radius-pill: 999px;
 
   /* Candidate portal accent (overrides teal tokens on body.role-candidate) */
@@ -57,42 +59,42 @@
   --space-11: 6rem;
   --space-12: 8rem;
 
-  /* Type = Pradumna Sorte's scale, plain px — text does not grow with the window; spacing still does (UI-2, UI-3; 2026-11-25). */
-  --text-display: 40px;
-  --text-h1: 32px;
-  --text-h2: 24px;
-  --text-subsection: 20px;
-  --text-h3: 16px;
-  --text-body1: 14px;
-  --text-body2: 12px;
-  --text-body3: 12px;
+  /* Type = Pradumna Sorte's scale in rem (px ÷ 16) so it grows with the fluid root, 1470 → 1920 px (UI-2, UI-3; 2026-12-11). */
+  --text-display: 2.5rem;
+  --text-h1: 2rem;
+  --text-h2: 1.5rem;
+  --text-subsection: 1.25rem;
+  --text-h3: 1rem;
+  --text-body1: 0.875rem;
+  --text-body2: 0.75rem;
+  --text-body3: 0.75rem;
   /* Styles — use as  font: var(--role-…)  (weight size/line-height family); --lh-<style> alone where a rule keeps its own size and weight */
-  --lh-display-title: 50px;
-  --lh-page-title: 40px;
-  --lh-section-title: 32px;
-  --lh-subsection-title: 28px;
-  --lh-card-heading: 24px;
-  --lh-compact-heading: 18px;
-  --lh-reading-text: 24px;
-  --lh-interface-body: 20px;
-  --lh-compact-text: 18px;
-  --lh-field-label: 18px;
-  --lh-supporting-text: 16px;
-  --lh-value: 20px;
-  --lh-compact-value: 18px;
-  --role-display-title: 600 40px/var(--lh-display-title) var(--font-sans);
-  --role-page-title: 600 32px/var(--lh-page-title) var(--font-sans);
-  --role-section-title: 600 24px/var(--lh-section-title) var(--font-sans);
-  --role-subsection-title: 600 20px/var(--lh-subsection-title) var(--font-sans);
-  --role-card-heading: 600 16px/var(--lh-card-heading) var(--font-sans);
-  --role-compact-heading: 600 14px/var(--lh-compact-heading) var(--font-sans);
-  --role-reading-text: 400 16px/var(--lh-reading-text) var(--font-sans);
-  --role-interface-body: 400 14px/var(--lh-interface-body) var(--font-sans);
-  --role-compact-text: 400 14px/var(--lh-compact-text) var(--font-sans);
-  --role-field-label: 400 14px/var(--lh-field-label) var(--font-sans);
-  --role-supporting-text: 400 12px/var(--lh-supporting-text) var(--font-sans);
-  --role-value: 400 14px/var(--lh-value) var(--font-mono);
-  --role-compact-value: 400 14px/var(--lh-compact-value) var(--font-mono);
+  --lh-display-title: 3.125rem;
+  --lh-page-title: 2.5rem;
+  --lh-section-title: 2rem;
+  --lh-subsection-title: 1.75rem;
+  --lh-card-heading: 1.5rem;
+  --lh-compact-heading: 1.125rem;
+  --lh-reading-text: 1.5rem;
+  --lh-interface-body: 1.25rem;
+  --lh-compact-text: 1.125rem;
+  --lh-field-label: 1.125rem;
+  --lh-supporting-text: 1rem;
+  --lh-value: 1.25rem;
+  --lh-compact-value: 1.125rem;
+  --role-display-title: 600 2.5rem/var(--lh-display-title) var(--font-sans);
+  --role-page-title: 600 2rem/var(--lh-page-title) var(--font-sans);
+  --role-section-title: 600 1.5rem/var(--lh-section-title) var(--font-sans);
+  --role-subsection-title: 600 1.25rem/var(--lh-subsection-title) var(--font-sans);
+  --role-card-heading: 600 1rem/var(--lh-card-heading) var(--font-sans);
+  --role-compact-heading: 600 0.875rem/var(--lh-compact-heading) var(--font-sans);
+  --role-reading-text: 400 1rem/var(--lh-reading-text) var(--font-sans);
+  --role-interface-body: 400 0.875rem/var(--lh-interface-body) var(--font-sans);
+  --role-compact-text: 400 0.875rem/var(--lh-compact-text) var(--font-sans);
+  --role-field-label: 400 0.875rem/var(--lh-field-label) var(--font-sans);
+  --role-supporting-text: 400 0.75rem/var(--lh-supporting-text) var(--font-sans);
+  --role-value: 400 0.875rem/var(--lh-value) var(--font-mono);
+  --role-compact-value: 400 0.875rem/var(--lh-compact-value) var(--font-mono);
 
   /* Line heights = VD draft text styles */
   --lh-h1: 1.1;      /* H1, Badges */

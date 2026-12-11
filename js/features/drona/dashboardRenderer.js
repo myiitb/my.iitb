@@ -359,7 +359,11 @@
     const todayKey = (State.attendanceTodayKey && State.attendanceTodayKey()) || new Date().toISOString().slice(0, 10);
     const months = end ? Math.max(0, Math.round((end - new Date(todayKey + 'T00:00:00')) / (30.44 * 864e5))) : null;
     const left = months == null ? '' : months === 0 ? 'Ends this month' : months + (months === 1 ? ' month' : ' months') + ' left';
-    const tip = 'One year from joining' + (seed.joinedOn ? ' (' + seed.joinedOn + ')' : '');
+    const tip = 'Deadline ' + deadline + ' · one year from joining' + (seed.joinedOn ? ' (' + seed.joinedOn + ')' : '');
+    // One line under the chip (2026-12-09, user), like an active project's end line (LIST-8): "Deadline Aug 2027"
+    // while more than 6 months are left, then "5 months left" (red in the last 2); the full date on hover.
+    const endDate = end ? end.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '';
+    const line = months != null && months <= END_COUNTDOWN_MONTHS ? left : (endDate ? 'Deadline ' + endDate : '');
     return `<tr class="data-row seed-grant-row no-activity">
         <td class="col-primary">
           <p class="cell-meta cell-ref"><span class="cell-tag">Seed Grant</span></p>
@@ -370,8 +374,7 @@
         <td class="staff-names"><p class="cell-primary">—</p></td>
         <td class="center col-status">
           ${UI.chipHtml('pending', 'Initiate', '', '', true)}
-          ${deadline ? `<p class="status-date" title="${UI.escapeHtml(tip)}">Deadline ${UI.escapeHtml(deadline)}</p>` : ''}
-          ${left ? `<p class="status-date${months <= END_WARNING_MONTHS ? ' status-warn' : ''}">${UI.escapeHtml(left)}</p>` : ''}
+          ${line ? `<p class="status-date${months != null && months <= END_WARNING_MONTHS ? ' is-warning' : ''}" title="${UI.escapeHtml(tip)}">${UI.escapeHtml(line)}</p>` : ''}
         </td>
         <td><p class="cell-primary">—</p></td>
       </tr>`;
@@ -396,6 +399,18 @@
     return '₹' + Math.round(n).toLocaleString('en-IN');
   }
 
+  /* Totals per currency (PRJ-46, 2026-12-10, user): never converted — "₹2.4 Cr · $45K". */
+  function addTo(map, p, amt) { const c = (p && p.currency) || 'INR'; map[c] = (map[c] || 0) + amt; }
+  function formatMoneyBy(map) {
+    const keys = Object.keys(map || {}).filter((k) => map[k] > 0).sort((a, b) => (a === 'INR' ? -1 : b === 'INR' ? 1 : a.localeCompare(b)));
+    if (!keys.length) return '₹0';
+    return keys.map((k) => {
+      if (k === 'INR') return formatInrShort(map[k]);
+      try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: k, notation: 'compact', maximumFractionDigits: 1 }).format(map[k]); }
+      catch (e) { return k + ' ' + Math.round(map[k]).toLocaleString('en-US'); }
+    }).join(' · ');
+  }
+
   function isRunningProject(p) {
     return p && (p.status === 'active' || p.status === 'claim-funds');
   }
@@ -416,12 +431,13 @@
     let consultancyAmt = 0;
     let sponsoredN = 0;
     let consultancyN = 0;
+    const allottedBy = {}, sponsoredBy = {}, consultancyBy = {};
     running.forEach((p) => {
       const amt = parseMoney(p.allotted || p.total);
-      allotted += amt;
+      allotted += amt; addTo(allottedBy, p, amt);
       const kind = projectTypeKind(p);
-      if (kind === 'sponsored') { sponsoredAmt += amt; sponsoredN += 1; }
-      else if (kind === 'consultancy') { consultancyAmt += amt; consultancyN += 1; }
+      if (kind === 'sponsored') { sponsoredAmt += amt; sponsoredN += 1; addTo(sponsoredBy, p, amt); }
+      else if (kind === 'consultancy') { consultancyAmt += amt; consultancyN += 1; addTo(consultancyBy, p, amt); }
     });
     return {
       total: list.length,
@@ -431,7 +447,10 @@
       sponsoredN,
       consultancyN,
       sponsoredAmt,
-      consultancyAmt
+      consultancyAmt,
+      allottedBy,
+      sponsoredBy,
+      consultancyBy
     };
   }
 
@@ -620,18 +639,18 @@
       </article>
       <article class="hub-stat">
         <p class="hub-stat-label">${UI.escapeHtml(scope)} funds allotted</p>
-        <p class="hub-stat-value">${UI.escapeHtml(formatInrShort(s.allotted || 0))}</p>
+        <p class="hub-stat-value">${UI.escapeHtml(s.allottedBy ? formatMoneyBy(s.allottedBy) : formatInrShort(s.allotted || 0))}</p>
         <p class="hub-stat-sub">On running projects (incl. claim funds)</p>
       </article>
       <article class="hub-stat">
         <p class="hub-stat-label">Sponsored</p>
         <p class="hub-stat-value">${UI.escapeHtml(String(s.sponsoredN || 0))}</p>
-        <p class="hub-stat-sub">${UI.escapeHtml(formatInrShort(s.sponsoredAmt || 0))} allotted</p>
+        <p class="hub-stat-sub">${UI.escapeHtml(s.sponsoredBy ? formatMoneyBy(s.sponsoredBy) : formatInrShort(s.sponsoredAmt || 0))} allotted</p>
       </article>
       <article class="hub-stat">
         <p class="hub-stat-label">Consultancy</p>
         <p class="hub-stat-value">${UI.escapeHtml(String(s.consultancyN || 0))}</p>
-        <p class="hub-stat-sub">${UI.escapeHtml(formatInrShort(s.consultancyAmt || 0))} allotted</p>
+        <p class="hub-stat-sub">${UI.escapeHtml(s.consultancyBy ? formatMoneyBy(s.consultancyBy) : formatInrShort(s.consultancyAmt || 0))} allotted</p>
       </article>`;
   }
 
@@ -663,24 +682,35 @@
     return { text, warn: months <= END_WARNING_MONTHS };
   }
 
-  /** Rule 13: the MOU warning lives in the Status cell of a project that is still waiting. */
-  function mouWaitLine(p, UI, opts) {
+  /** Rule 13: the MOU warning lives in the Status cell of a project that is still waiting. One line under the chip
+   *  (2026-12-09, user): only at the last step — with the Dean — and only while there is no active MOU; it then takes
+   *  the line and the days go to its hover. The Dean's list has its own MOU column, so not there. */
+  function mouWarnText(p, opts) {
     const State = MyIITB.State;
     if (opts && opts.dean) return '';
-    if (p.status === 'dean-accepted' || !State.waitingInfo('projects', p) || !State.projectWaitsOnMou(p)) return '';
-    return '<p class="status-date status-warn">Active MOU needed</p>';
+    if (p.status !== 'awaiting-dean' || !State.waitingInfo('projects', p) || !State.projectWaitsOnMou(p)) return '';
+    return 'Active MOU needed';
+  }
+
+  /** Answers to a clarification, as hover text for the line under the chip (list tables show one line only). */
+  function answeredText(p) {
+    const c = p && p.clarify;
+    if (!c) return '';
+    if (Array.isArray(c.asked)) return c.asked.filter((a) => a.answer).map((a) => a.name + ' answered: “' + a.answer + '”').join(' · ');
+    return c.answer ? (c.answeredBy === 'hod' ? 'Head' : 'PI') + ' answered: “' + c.answer + '”' : '';
   }
 
   function inviteCellHtml(p, UI, session) {
     const inv = MyIITB.State.coPiInviteFor(p, session.code) || {};
     const q = inv.question;
     const line = q ? (q.answer ? (p.pi || 'The PI') + ' replied' : 'Question sent ' + (q.at || '')) : '';
-    // "Waiting with you" (2026-11-24, user — AJ review B3, was "Invite received"), with the two day counts under it.
+    // "Waiting with you" (2026-11-24, user — AJ review B3, was "Invite received"). One line under it (2026-12-09,
+    // user): "2 days with you"; the initiated count and the question's state on its hover.
     const w = MyIITB.State.waitingInfo('projects', p);
-    const chip = w ? UI.waitingBadge(Object.assign({}, w, { label: 'Waiting with you', mine: true })) : UI.chipHtml('pending', 'Waiting with you', '', '', true);
+    const chip = w ? UI.waitingBadge(Object.assign({}, w, { label: 'Waiting with you', mine: true }), { list: true, hover: line })
+      : UI.chipHtml('pending', 'Waiting with you', '', '', true) + (line ? `<p class="status-date">${UI.escapeHtml(line)}</p>` : '');
     return `<td class="center col-status">
         ${chip}
-        ${line ? `<p class="status-date">${UI.escapeHtml(line)}</p>` : ''}
       </td>`;
   }
 
@@ -693,22 +723,21 @@
     const id = UI.escapeHtml(p.id || p.code || '');
     // Dean: the line under the status is the project's start – end dates (falls back to the note).
     const note = opts && opts.dean ? (projectDatesText(p) || p.statusNote) : p.statusNote;
-    // Out for clarification (Drona 4.2, 2026-11-22): the chip says who asked; days + the question under it.
+    // Out for clarification (Drona 4.2, 2026-11-22): the chip says who asked; one line under it (2026-12-09, user) —
+    // the days with whoever must answer; the question on its hover.
     const clar = UI.clarifyChipHtml ? UI.clarifyChipHtml(p) : '';
     if (clar) return `<td class="center col-status">${clar}</td>`;
-    const answered = UI.clarifyAnswerHtml ? UI.clarifyAnswerHtml(p) : '';
+    // Waiting: one line under the chip (2026-12-09, user) — "3 days with Head"; the initiated count and any answers
+    // on its hover; at the Dean's step with no active MOU the line is the MOU warning instead.
+    const waitHtml = wait ? UI.waitingBadge(wait, { list: true, warn: mouWarnText(p, opts), hover: answeredText(p) }) : '';
     if (review) {
       return `<td class="center col-status">
-        ${wait ? UI.waitingBadge(wait) : UI.chipHtml('pending', 'For your review')}
-        ${wait ? mouWaitLine(p, UI, opts) : note ? `<p class="status-date">${UI.escapeHtml(note)}</p>` : ''}
-        ${answered}
+        ${wait ? waitHtml : UI.chipHtml('pending', 'For your review') + (note ? `<p class="status-date">${UI.escapeHtml(note)}</p>` : '')}
       </td>`;
     }
     if (wait) {
       return `<td class="center col-status">
-        ${UI.waitingBadge(wait)}
-        ${mouWaitLine(p, UI, opts)}
-        ${answered}
+        ${waitHtml}
       </td>`;
     }
     if (claim) {
@@ -728,22 +757,22 @@
     const statusLabel = p.statusLabel || p.status;
     const roleLabel = p.pendingWith ? UI.pendingWithLabel(p.pendingWith) : '';
     const isApprovalHandoff = roleLabel && String(statusLabel).toLowerCase().includes(roleLabel.toLowerCase());
+    // One line under the chip (2026-12-09, user): "With Head for approval" repeated the chip, so it is gone.
     if (isApprovalHandoff) {
       return `<td class="center col-status">
         ${UI.chipHtml('pending', 'With ' + roleLabel)}
-        <p class="status-date">With ${UI.escapeHtml(roleLabel)} for approval</p>
         ${showMouGate ? mouLineHtml(p, UI) : ''}
       </td>`;
     }
+    // One line under the chip (2026-12-09, user): the end date or note; else who has it; else the MOU line.
     return `<td class="center col-status">
       ${UI.statusBadge(p.status, statusLabel)}
       ${(() => {
         const e = !(opts && opts.dean) ? endNote(p) : null;
         if (e) return `<p class="status-date${e.warn ? ' is-warning' : ''}">${UI.escapeHtml(e.text)}</p>`;
-        return note ? `<p class="status-date">${UI.escapeHtml(note)}</p>` : '';
+        if (note) return `<p class="status-date">${UI.escapeHtml(note)}</p>`;
+        return UI.withBadge(p.pendingWith, statusLabel) || (showMouGate ? mouLineHtml(p, UI) : '');
       })()}
-      ${UI.withBadge(p.pendingWith, statusLabel)}
-      ${showMouGate ? mouLineHtml(p, UI) : ''}
     </td>`;
   }
 
@@ -777,7 +806,7 @@
   }
 
   /** Dashboard Activity Log widget (Project). A row element under the data
-   * columns, not a column of its own — see rules/lists.md LIST-22 (Activity Log, switched off). Chain-position based
+   * columns, not a column of its own — see md files/rules/lists.md LIST-22 (Activity Log, switched off). Chain-position based
    * visibility while a decision is open; once resolved (activityResolvedByRole
    * set by decideProject), the last line shows once per viewer then clears via
    * State.markActivitySeen. Reused directly from project.commentLog[] rather
@@ -973,9 +1002,10 @@
           const skip = row.statusAction
             ? `<a class="status-skip" href="${UI.escapeHtml(row.statusAction.href)}">${UI.escapeHtml(row.statusAction.label)} ›</a>` : '';
           const after = col.after ? col.after(row) : '';
-          if (badge) return `<td class="center">${badge}${skip}${after}</td>`;
+          // Status cells share one look in every list (UI-17): centred, chip over the column edges when wider.
+          if (badge) return `<td class="center col-status">${badge}${skip}${after}</td>`;
           const sMeta = col.meta ? col.meta(row) : '';
-          return `<td class="center">${UI.statusBadge(row[col.key], row.statusLabel || row[col.key])}${skip}${sMeta ? `<p class="cell-meta">${UI.escapeHtml(sMeta)}</p>` : ''}</td>`;
+          return `<td class="center col-status">${UI.statusBadge(row[col.key], row.statusLabel || row[col.key])}${skip}${sMeta ? `<p class="cell-meta">${UI.escapeHtml(sMeta)}</p>` : ''}</td>`;
         }
         if (col.type === 'link') {
           const lMeta = col.meta ? col.meta(row) : (row[col.metaKey] || '');
@@ -1356,6 +1386,7 @@
   /** Hiring-stage chip: the stage in plain words; waiting statuses keep their days (rule 11). */
   function hiringChip(r) {
     const UI = MyIITB.UI;
+    if (r.waitInfo) return UI.waitingBadge(r.waitInfo, hiringLineOpts(r));
     if (r.waitBadge) return r.waitBadge;
     const wait = r.kind !== 'hiring' ? UI.waitingBadge(MyIITB.State.waitingInfo('staff', r)) : '';
     if (wait) return wait;
@@ -1364,15 +1395,33 @@
     const cls = st === 'Advertised' ? 'active' : st === 'Draft' || st === 'Closed' ? 'draft' : 'pending';
     return UI.chipHtml(cls, label);
   }
+  /** One line under the hiring chip (UI-14, 2026-12-09, user): a shortfall hold takes it — "Offer letter on hold" in
+   *  the hold's yellow (the ?shortfall=meta look on one line), the hold sentences on hover — then the interview date at
+   *  selection, else the waiting days; "12 applied · closes 12 Dec" while advertised. The rest goes on its hover. */
+  const HOLD_LINE = 'Offer letter on hold';
+  function hiringLineOpts(r) {
+    const holds = r.holds || [];
+    const interview = r.rawStatus === 'Selection' && r.interview ? 'Interview ' + hrDate(r.interview) : '';
+    if (holds.length) return { line: HOLD_LINE, lineCls: 'cell-meta-warn', hover: holds.concat(interview ? [interview] : []).join(' ') };
+    return interview ? { line: interview } : {};
+  }
   function hiringStatusMeta(r) {
     const UI = MyIITB.UI;
-    const lines = [];
+    if (r.waitInfo) return '';                  // the waiting chip carries the line (hiringLineOpts)
+    if (r.waitBadge) return r.holdHtml || '';   // rows built the older way (dev pages)
+    const parts = [];
     if (r.rawStatus === 'Advertised') {
-      if (r.applied) lines.push(r.applied + ' applied');
-      if (r.deadline) lines.push('Closes ' + hrDate(r.deadline).replace(/ \d{4}$/, ''));
+      if (r.applied) parts.push(r.applied + ' applied');
+      if (r.deadline) parts.push((parts.length ? 'closes ' : 'Closes ') + hrDate(r.deadline).replace(/ \d{4}$/, ''));
     }
-    if (r.rawStatus === 'Selection' && r.interview) lines.push(hrDate(r.interview));
-    return lines.map((t) => '<p class="cell-meta">' + UI.escapeHtml(t) + '</p>').join('') + (r.holdHtml || '');
+    if (r.rawStatus === 'Selection' && r.interview) parts.push(hrDate(r.interview));
+    const holds = r.holds || [];
+    if (holds.length) {
+      return '<p class="cell-meta cell-meta-warn" title="' + UI.escapeHtml(holds.concat(parts.length ? [parts.join(' · ')] : []).join(' ')) +
+        '">' + HOLD_LINE + '</p>';
+    }
+    if (r.holdHtml) return r.holdHtml;
+    return parts.length ? '<p class="cell-meta">' + UI.escapeHtml(parts.join(' · ')) + '</p>' : '';
   }
 
   /** Hiring section: Hiring (request no · type above, the posts) · Project · Tenure · Monthly salary (range) · Status. */
@@ -1397,9 +1446,14 @@
         } },
         { cls: 'col-project', html: (r) => hrProjectCell(r.projectCode, r.projectTitle || r.project) },
         { cls: 'col-fit', html: (r) => '<p class="cell-text">' + UI.escapeHtml(r.tenureText || r.duration || '—') + '</p>' },
-        { cls: 'num col-fit', html: (r) => '<p class="cell-mono">' + UI.escapeHtml(r.payMax
-          ? (r.payMin && r.payMin !== r.payMax ? hrRupees(r.payMin) + ' – ' + hrRupees(r.payMax).slice(1) : hrRupees(r.payMax))
-          : String(r.salary || '—').replace(/\s*\/\s*month/i, '')) + '</p>' },
+        // A range breaks after the dash when the column is narrow ("₹39,060–" / "46,620"; a dash leading the second
+        // line read as a minus). The dash hangs into the cell padding so both numbers right-align and each fits 60 px
+        // at 1024 — numbers stay whole (amounts never clip, UI-20).
+        { cls: 'num col-fit', html: (r) => (r.payMax && r.payMin && r.payMin !== r.payMax)
+          ? '<p class="cell-mono cell-range"><span>' + UI.escapeHtml(hrRupees(r.payMin)) + '<span class="cell-range-dash">–</span></span><wbr><span>' +
+            UI.escapeHtml(hrRupees(r.payMax).slice(1)) + '</span></p>'
+          : '<p class="cell-mono">' + UI.escapeHtml(r.payMax ? hrRupees(r.payMax)
+            : String(r.salary || '—').replace(/\s*\/\s*month/i, '')) + '</p>' },
         { type: 'status', key: 'status', badge: hiringChip, after: hiringStatusMeta }
       ],
       'No hiring requests yet — Hire new starts one.',
@@ -1546,6 +1600,7 @@
     filterProjectsForApprover,
     defaultApproverListMode,
     sortProjectsForHead,
+    piDeptFor,
     renderProjectOverview,
     renderDeskOverview,
     deskPipelineStats,

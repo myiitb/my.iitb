@@ -33,6 +33,29 @@
     }
   }
 
+  /* Role groups for the launcher at index.html and the avatar menu (NAV-23, 2026-12-03, user).
+   * A cast role not listed here falls into "Other" at the end. */
+  const ROLE_GROUPS = [
+    { title: 'Faculty', ids: ['pi', 'copi', 'hod'] },
+    { title: "Dean's office", ids: ['dean', 'adean'] },
+    { title: 'IRCC desks', ids: ['mou', 'ipr', 'legal', 'admin'] },
+    { title: 'Accounts', ids: ['accounts-ircc', 'accounts-dealing'] },
+    { title: 'Staff and candidates', ids: ['staff', 'candidate'] }
+  ];
+
+  function roleGroups(roles) {
+    const list = roles || roleList();
+    const used = new Set();
+    const out = ROLE_GROUPS.map((g) => {
+      const rs = g.ids.map((id) => list.find((r) => r.id === id)).filter(Boolean);
+      rs.forEach((r) => used.add(r.id));
+      return { title: g.title, roles: rs };
+    }).filter((g) => g.roles.length);
+    const rest = list.filter((r) => !used.has(r.id));
+    if (rest.length) out.push({ title: 'Other', roles: rest });
+    return out;
+  }
+
   function ensureWrap(avatar) {
     if (avatar.parentElement && avatar.parentElement.classList.contains('role-switcher')) {
       return avatar.parentElement;
@@ -57,8 +80,7 @@
       wrap.appendChild(menu);
     }
 
-    const roles = roleList();
-    const rows = roles.map((r) => {
+    const row = (r) => {
       const active = r.id === currentRoleId;
       const home = r.home ? MyIITB.State.toPagePath(r.home) : MyIITB.State.toRootPath('./');
       const sub = [r.name, r.dept].filter(Boolean).join(' · ');
@@ -73,13 +95,45 @@
           </span>
           ${active ? '<span class="role-switcher-now">This tab</span>' : ''}
         </button>`;
-    }).join('');
+    };
+    const groups = roleGroups();
+    const rows = groups.map((g) => `
+      <p class="role-switcher-group">${UI.escapeHtml(g.title)}</p>
+      ${g.roles.map(row).join('')}`).join('');
 
-    const onLauncher = !MyIITB.ROOT; // only the sign-in page sits at the V3 root
+    const onLauncher = !MyIITB.ROOT; // only the role launcher sits at the V3 root
+    const launcher = MyIITB.State.toRootPath('./');
+    // NAV-24 (2026-12-03, user): the usual account menu under the avatar, with the role switcher already open beside it.
+    const me = roleList().find((r) => r.id === currentRoleId) || {};
+    const myName = (session && session.name) || me.name || '';
+    const myLine = [me.label || (session && session.label) || '', me.dept].filter(Boolean).join(' · ');
     menu.innerHTML = `
-      <p class="role-switcher-heading">Open role</p>
-      <div class="role-switcher-list">${rows || '<p class="role-switcher-empty">No roles in seed.</p>'}</div>
-      ${onLauncher ? '' : `<a class="role-switcher-footer" href="${MyIITB.State.toRootPath('./')}" target="_blank" rel="noopener">Sign-in page</a>`}`;
+      <div class="role-switcher-panel account-panel">
+        <div class="account-head">
+          <span class="role-switcher-initial">${UI.escapeHtml(initial(myName || myLine))}</span>
+          <span class="role-switcher-text">
+            <span class="role-switcher-label">${UI.escapeHtml(myName || 'Not signed in')}</span>
+            ${myLine ? `<span class="role-switcher-sub">${UI.escapeHtml(myLine)}</span>` : ''}
+          </span>
+        </div>
+        <div class="account-list">
+          <a class="account-item" href="#" role="menuitem" data-account-noop>My profile</a>
+          <a class="account-item" href="#" role="menuitem" data-account-noop>Settings</a>
+          <a class="account-item" href="#" role="menuitem" data-account-noop>Help</a>
+        </div>
+        <a class="account-item account-signout" href="${UI.escapeHtml(launcher)}" role="menuitem">Sign out</a>
+      </div>
+      <div class="role-switcher-panel roles-panel">
+        <p class="role-switcher-heading">Open role in a new tab</p>
+        <div class="role-switcher-list">${rows || '<p class="role-switcher-empty">No roles in seed.</p>'}</div>
+        ${onLauncher ? '' : `<a class="role-switcher-footer" href="${UI.escapeHtml(launcher)}" target="_blank" rel="noopener">All roles</a>`}
+      </div>`;
+
+    // Prototype: My profile / Settings / Help go nowhere yet (like the header settings icon).
+    menu.querySelectorAll('[data-account-noop]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); closeRoleMenu(); }));
+    // Sign out = leave this tab's role and go back to the role launcher.
+    const out = menu.querySelector('.account-signout');
+    if (out) out.addEventListener('click', () => { try { MyIITB.State.clearSession(); } catch (e) { /* no store */ } });
 
     menu.querySelectorAll('[data-role-home]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
@@ -278,5 +332,5 @@
     global.addEventListener('load', () => { keepPersonTitle(); greySoonNav(); deanDashboardNav(); });
   }
 
-  MyIITB.Chrome = { applyHeader, goHome, initial, bindRoleSwitcher, closeRoleMenu, bindHubNav, navItemsForRole };
+  MyIITB.Chrome = { applyHeader, goHome, initial, bindRoleSwitcher, closeRoleMenu, bindHubNav, navItemsForRole, roleGroups };
 })(window);

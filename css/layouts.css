@@ -244,10 +244,15 @@ html:has(.app-shell) {
 
 .nav-sub .nav-sub-item { height: 2rem; font-size: var(--text-body1); line-height: var(--lh-compact-text); }
 
-/* 12 under the 16 px items (ESTEM nav, 2026-11-18) */
-/* Tree sub-menu (FSA Services, 2026-11-13, user): always shown so nothing below moves; a guide line drops
-   from the parent's icon with a rounded elbow into each item and stops at the last one. Active = colour only. */
+/* Tree sub-menu (FSA Services, 2026-11-13, user): always shown so nothing below moves; indented under the parent's
+   icon. Active = colour only. Its guide lines were removed 10 Dec (user). */
 .nav-sub.nav-tree { gap: 0; padding-left: 0; margin-left: calc(var(--space-3) + var(--space-2)); }
+
+.nav-tree .nav-sub-item { padding-left: calc(var(--space-3) + var(--space-2)); border-color: transparent; background: transparent; }
+
+.nav-tree .nav-sub-item:hover { background: transparent; color: var(--gray-700); }
+
+.nav-tree .nav-sub-item.active { border-color: transparent; background: transparent; color: var(--teal-600); }
 
 /* ---------- Entity detail: page wrap + bars ---------- */
 .page-wrap {
@@ -301,8 +306,9 @@ html:has(.app-shell) {
 }
 
 /* ---------- Type scale: per-element choices (user, 25 Nov 2026) ----------
-   Set on the Typography trial pages; they win over the general rules above. Styles: tokens.css --role-* (UI-3). */
+   Chosen in the 25 Nov typography trial; they win over the general rules above. Styles: tokens.css --role-* (UI-3). */
 .app-sidebar .nav-item { font: var(--role-compact-heading); }
+.app-sidebar .nav-sub-item { font-weight: 400; }   /* sub-items 14 px regular (user, 10 Dec; NAV-5) */
 
 /* Compact heading */
 .main-heading h1 { font: var(--role-page-title); }

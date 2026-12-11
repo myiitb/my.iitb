@@ -677,8 +677,6 @@
    no gap (2026-11-23, user — the versions-table button had shrunk and floated). */
 .version-upload { flex-direction: row; align-items: stretch; gap: 0; }
 
-.dean-help-ask { margin: 0 0 var(--space-3); color: var(--gray-700); }
-
 .field-plain { margin: 0; color: var(--gray-700); }
 
 /* layouts.css hides every span in .main-heading (hub subtitles); the status line's badge and warning must show. */
@@ -694,14 +692,12 @@
 
 .version-add .btn-accept:disabled { opacity: .45; cursor: not-allowed; }
 
-.dean-help .btn-accept:disabled { opacity: .45; cursor: not-allowed; }
-
 /* MOU status line (2026-11-16): chip, then the running day count as meta beside it. */
 .main-heading .detail-status-line .wait-meta { display: inline; margin-left: var(--space-2); font-size: var(--text-body2); line-height: var(--lh-supporting-text); white-space: nowrap; }
 
 .main-heading .detail-status-line .status-badge { white-space: nowrap; }
 
-.status-badge + .wait-meta, td .wait-meta { margin-top: var(--space-1); }
+td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css ladder (UI-60) */
 
 .version-add[hidden] { display: none; }
 
@@ -763,6 +759,7 @@
 
 /* New Project (2026-11-17): Budget heading opens the funds part of the one-card form. */
 #financialSection .budget-heading { margin: var(--space-6) 0 var(--space-1); }
+.form-cards #financialSection > .budget-heading:first-child { margin: 0 0 var(--space-5); font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); } /* UI-51: Funds card heading */
 
 #financialSection .installment-hint { margin: 0 0 var(--space-2); }
 
@@ -912,13 +909,38 @@
 
 .copi-share-fixed { font-family: 'DM Mono', monospace; padding-right: var(--space-4); }
 
+/* +/− from the even split beside each share (PRJ-4, 2026-12-08, user) — form only; red border when not 100%. */
+.copi-share-delta { display: inline-block; min-width: 2.25rem; margin-right: var(--space-2); text-align: right; font-family: 'DM Mono', monospace; font-size: 0.8125rem; color: var(--gray-500); }
+.copi-shares .table-card.is-share-off, #coPiChips .table-card.is-share-off { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
+#coPiChips .is-share-off .copi-total-meta { color: var(--error); }
+
 /* Fixed column widths (2026-11-22, user): adding a co-PI must not move the headings — the remove column is
    there from the start, empty until a co-PI row needs it. */
 .copi-share-table { table-layout: fixed; width: 100%; }
 
-.copi-share-table col.copi-col-name, .copi-share-table col.copi-col-dept { width: 36%; }
+.copi-share-table col.copi-col-share { width: 10rem; }
 
 .copi-share-table col.copi-col-remove { width: 3rem; }
+
+/* Days column (PRJ-47, user 10 Dec): Consultancy only — the days input, then "N available · M awaiting" under it;
+   over the allowance the meta turns red with "More than available" on its own line. */
+.copi-share-table col.copi-col-days { width: 11rem; }
+
+.copi-days-input { display: inline-flex; align-items: center; gap: var(--space-1); font-family: 'DM Mono', monospace; }
+
+.copi-days-input .field-input { width: 4.5rem; text-align: right; font-family: inherit; padding-top: var(--space-1); padding-bottom: var(--space-1); }
+
+.copi-days-meta { margin-top: var(--space-1); white-space: normal; }
+
+.copi-days-meta.is-over { color: var(--error); }
+
+.copi-days-over { display: block; color: var(--error); font-weight: 500; }
+
+/* New MOU from the project form (PRJ-10, user 10 Dec): the notice sits above the draft question. */
+.mou-new-notice { margin-bottom: var(--space-4); }
+
+/* New MOU intro line (MOU-1, user 10 Dec). */
+.mou-new-intro { margin: 0 0 var(--space-4); }
 
 /* Delete = the VD draft's Trash icon button (node 966:1704, 24 px, 16 px icon) in the grey secondary look of its
    Reject button (node 799:4558) — no text. Tokens: gray-50 fill, gray-300 border, gray-500 icon. */
@@ -943,7 +965,21 @@
 /* Co-PI search as the table's last row (2026-11-19, user): the dropdown opens under it, so the card can't clip. */
 .copi-shares .table-card { overflow: visible; }
 
-.copi-share-table tr.copi-add-row, .copi-share-table tr.copi-add-row:hover { background: var(--surface); }
+/* Corners (2026-11-30, user): the card can't clip, so the table rounds its own corner cells to sit inside the card's
+   rounded border (separate borders: a collapsed table ignores cell radius). */
+.copi-shares .copi-share-table { border-collapse: separate; border-spacing: 0; }
+
+.copi-share-table thead th:first-child { border-top-left-radius: calc(var(--radius-lg) - 1px); }
+
+.copi-share-table thead th:last-child { border-top-right-radius: calc(var(--radius-lg) - 1px); }
+
+.copi-share-table tbody tr:last-child td:first-child { border-bottom-left-radius: calc(var(--radius-lg) - 1px); }
+
+.copi-share-table tbody tr:last-child td:last-child { border-bottom-right-radius: calc(var(--radius-lg) - 1px); }
+
+/* The search row stays white: the table's even-row shading (components.css) is more specific than a plain row rule. */
+.data-table.copi-share-table tbody tr.copi-add-row,
+.data-table.copi-share-table tbody tr.copi-add-row:hover { background: var(--surface); }
 
 .copi-share-table tr.copi-add-row td { padding: var(--space-2) var(--space-3); }
 
@@ -975,6 +1011,11 @@
 
 /* Type approver line keeps its space before a Type is picked, so the form below does not jump (user, 2026-11-20). */
 .type-approver.is-empty { visibility: hidden; }
+
+/* Type field (UI-60): the internal list shows under the types only for Internal. */
+.type-field > [hidden] { display: none; }
+
+.type-field #fInternalType { max-width: 13.75rem; }
 
 /* MOU page tables (Versions, People): no background colour inside the table — no stripes, no green hover, no tint
    while a row is edited (AJ review 2026-11-20: "within a table we don't need a background colour"). */
@@ -1075,11 +1116,11 @@
    People — compact blocks, not a table (AJ review 20 Nov). */
 .mou-block-title { font-size: var(--text-h3); font-weight: 500; margin: 0 0 var(--space-3); }
 
-.mou-dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); margin: 0; }
+.mou-dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5) var(--space-6); margin: 0; } /* UI-60 */
 
 .mou-dl > div { min-width: 0; }
 
-.mou-dl dt { font-size: var(--text-body3); line-height: var(--lh-supporting-text); color: var(--gray-500); margin: 0 0 2px; }
+.mou-dl dt { font-size: var(--text-body3); line-height: var(--lh-supporting-text); color: var(--gray-500); margin: 0 0 var(--space-2); }
 
 .mou-dl dd { margin: 0; font-size: var(--text-body1); line-height: var(--lh-compact-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -1111,6 +1152,9 @@
 
 .mou-person-meta.mono { font-family: var(--font-mono); }
 
+/* Name → its meta lines: 4 px, like every main text → meta (UI-60). */
+.mou-person-name + .mou-person-meta { margin-top: var(--space-1); }
+
 /* Approval chain (A4 + B1, 2026-11-24, user): the card it is waiting with gets a yellow outline — an inset ring on top of
    the border, so the card keeps its size (rule 12); people who already approved get a small green check. Rows stack. */
 .mou-person.is-current { border-color: var(--warning); box-shadow: inset 0 0 0 1px var(--warning); }
@@ -1123,14 +1167,62 @@
   .mou-dl { grid-template-columns: 1fr 1fr; }
 }
 
-/* New MOU in three boxes (2026-11-23, user sketch): Type of MOU · Party (project contact card top right) · Documents. */
-.mou-form .mou-box { border: 1px solid var(--grey-300, #d0d5dd); border-radius: var(--radius-md, 12px); padding: var(--space-6); margin-bottom: var(--space-6); }
-
-.mou-form .mou-box > .section-heading { margin-top: 0; }
-
 .mou-form [hidden] { display: none !important; }
 
-.mou-form .mou-inline-radios { display: flex; flex-wrap: wrap; gap: var(--space-6); }
+/* New MOU (2026-12-01, user: the standalone reimagined form adopted as V3; mou-flow.md MOU-3 … MOU-9). UI-51: one
+   white container, no border; sections divided only by a heading and space. Party boxes are the only boxes. */
+.form-card.mou-form:not(.form-cards) { border: none; padding: var(--space-7) var(--space-8) var(--space-5); }
+.mou-form:not(.form-cards) > .form-section + .form-section { border-top: none; margin-top: var(--space-9); padding-top: 0; }
+.mou-form:not(.form-cards) > .form-section > .section-heading { margin: 0 0 var(--space-6); }
+.mou-form .yn-hint { display: block; margin-top: var(--space-1); }
+.mou-form .std-terms-under { margin-top: var(--space-3); }
+/* A question's notes (tick, hint, what was picked) span the whole row under both columns. */
+/* .row-meta placement: components.css spacing ladder (UI-60). */
+.mou-form .row-meta:empty, .mou-form .row-meta:not(:has(> :not([hidden]):not(:empty))) { display: none; }
+.mou-form .row-meta > .hint { display: block; }
+.mou-form .row-meta > .hint + .hint { margin-top: var(--space-1); }
+.mou-form .row-meta > .std-terms-under:first-child { margin-top: var(--space-2); }
+.mou-form .ro-value { font: var(--role-compact-text); color: var(--gray-700); padding: var(--space-2) 0; margin: 0; }
+.mou-form .ro-value .from { color: var(--gray-400); font-size: var(--text-body2); }
+.mou-form .link-btn { appearance: none; border: 0; background: none; padding: 0; margin-left: var(--space-2); color: var(--teal-600); text-decoration: underline; cursor: pointer; font: inherit; }
+.mou-form .tpl-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.mou-form .tpl-row .field-select { flex: 1 1 12rem; min-width: 0; }
+.mou-form .mou-v1 { margin-bottom: var(--space-5); }
+.mou-v1 .version-upload-row .cell-meta:not(.cell-ref) { white-space: normal; overflow: visible; text-overflow: clip; margin-top: var(--space-1); }
+.mou-v1 .v1-comment-row { display: flex; align-items: flex-start; gap: var(--space-3); }
+.mou-v1 .v1-comment-row .field-textarea { flex: 1 1 auto; min-width: 0; }
+/* ESTEM .vd-actions / .vd-action-btn (View / Download the picked template, after the comment). */
+.mou-v1 .vd-actions { display: inline-flex; align-items: center; gap: var(--space-2); flex-shrink: 0; padding-top: var(--space-1); }
+.mou-v1 .vd-action-btn { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0;
+  background: var(--surface); border: 1px solid var(--gray-300); border-radius: 6px; color: var(--gray-700); line-height: 1;
+  text-decoration: none; box-sizing: border-box; }
+.mou-v1 .vd-action-btn svg { width: 1rem; height: 1rem; flex-shrink: 0; }
+.mou-v1 .vd-action-btn:hover { border-color: var(--teal-500); color: var(--teal-600); }
+.mou-v1 .vd-action-btn:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+.mou-v1 .vd-action-btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+.mou-form .iitb-pi { margin: 0; }
+.mou-form .mou-party.no-card { grid-template-columns: minmax(0, 1fr); }
+/* Each party in its own box and the Add party link under them — ESTEM request-new-v3 pattern (UI-51 repeated items). */
+.mou-form .party-where { margin-top: var(--space-4); }
+.mou-form .party-where .field-textarea { min-height: 5rem; resize: vertical; }
+.mou-form .party-contact { margin-top: var(--space-4); }
+.mou-form .party-box { border: 1px solid var(--gray-200); border-radius: var(--radius-lg); background: var(--surface);
+  padding: var(--space-3); margin-bottom: var(--space-3); min-width: 0; }
+.mou-form .party-box-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  min-height: 2rem; margin-bottom: var(--space-2); font-size: var(--text-body1); font-weight: 600; color: var(--gray-700); }
+.mou-form .party-del { appearance: none; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0;
+  border: none; background: none; border-radius: 6px; cursor: pointer; color: var(--error, #EB5757); }
+.mou-form .party-del:hover { background: var(--gray-50); }
+.mou-form .party-del svg { width: 1.25rem; height: 1.25rem; }
+.mou-form .party-del:focus-visible, .mou-form .vd-add:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+/* Add party: icon + text, a noted exception to UI-6 (as ESTEM; user, 1 Dec). */
+.mou-form .vd-add { appearance: none; display: inline-flex; align-items: center; gap: 0.6875rem; padding: var(--space-2) 0;
+  margin-bottom: var(--space-4); border: none; background: none; font: inherit; font-size: var(--text-h3); font-weight: 400;
+  line-height: 1.5; color: var(--teal-600); cursor: pointer; }
+.mou-form .vd-add:hover { color: var(--teal-700); text-decoration: underline; }
+.mou-form .vd-add svg { display: block; flex-shrink: 0; width: 1.25rem; height: 1.25rem; }
+
+.mou-form .mou-inline-radios { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); } /* ladder: 24 side by side, 8 wrapped (UI-60) */
 
 .mou-form .mou-term-hint { display: block; margin-bottom: var(--space-4); }
 
@@ -1146,7 +1238,7 @@
 
 .mou-form .mou-contact-meta.mono { font-family: 'DM Mono', monospace; font-weight: 400; }
 
-.mou-form .mou-contact-fields { margin-top: var(--space-3); display: grid; gap: var(--space-3); }
+.mou-form .mou-contact-fields { margin-top: 0; display: grid; gap: var(--space-4); } /* the field gap puts it 4 px under its label (UI-60) */
 
 .mou-form .mou-contact-fields .form-row { margin: 0; }
 
@@ -1154,11 +1246,31 @@
 
 .mou-form .mou-upload.is-over { outline: 2px dashed var(--primary, #4a2b8c); }
 
-.mou-form .mou-copi-anchor { max-width: 28rem; }
-
-.mou-form .mou-add-party { max-width: 34rem; grid-template-columns: 1fr auto; }
-
 .mou-form .file-name.has-file { color: var(--black, #000); }
+
+/* New MOU or agreement (2026-12-02, user "port": standalone v3 — mou-flow.md MOU-3 … MOU-9). */
+.mou-form .amend-ask { margin: 0 0 var(--space-4); }
+.mou-form .amend-ask .hint { display: block; margin-top: var(--space-1); }
+.mou-form .amend-ask .radio-group { margin-top: var(--space-2); }
+.mou-form #mouAmendAskText { display: block; font-size: var(--text-body1); font-weight: 600; color: var(--gray-700); }
+.mou-form #mouAmendAskText .mono, .mou-form #mouAmendPickA .mono { font-family: var(--font-mono); font-weight: 500; }
+.mou-form .notice-line { margin: 0 0 var(--space-4); }
+.mou-form .term-warn { margin: var(--space-3) 0 0; }
+/* The draft and type answers are long: that question uses the full row so its options stay on one line. */
+.mou-form .form-field:has(> .radio-group input[name="mouMode"]), .mou-form .form-field:has(> .radio-group input[name="mouWhat"]) { grid-column: 1 / -1; }
+.mou-form .cat-line strong { font-weight: 600; color: var(--gray-700); }
+.mou-form .chip-meta { color: var(--gray-500); font-size: var(--text-body3); }
+.mou-v1 .iitb-q { margin-top: var(--space-3); }
+.mou-v1 .iitb-q .radio-group { margin-top: var(--space-1); }
+
+/* MOU page head for New MOU or agreement records (MOU-15): project and parent under the code as supporting text. */
+.mou-doc-head .record-head-ref { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.mou-doc-head .type-chip { font-family: 'DM Sans', sans-serif; }
+.mou-doc-head .code-pending { color: var(--gray-500); }
+.mou-doc-head .record-head-sub { margin: var(--space-1) 0 0; font-size: var(--text-body2); color: var(--gray-500); }
+.mou-doc-head .record-head-sub .mono { font-family: var(--font-mono); color: var(--gray-700); }
+.mou-doc-details .mou-doc-purpose .hint { display: block; white-space: normal; }
+.mou-dates .dates-note { margin: 0; }
 
 .data-table.projects-table tbody td .mou-inline-link,
 .data-table.projects-table tbody td .mou-name-link {
@@ -1172,17 +1284,6 @@
 .data-table.projects-table tbody td .mou-inline-link:hover,
 .data-table.projects-table tbody td .mou-name-link:hover { text-decoration-color: currentColor; }
 
-/* New MOU: the master-agreement field keeps its space while hidden, so picking Specific moves nothing (2026-11-23, user). */
-.mou-form #mouMasterField[hidden] { display: flex !important; visibility: hidden; }
-
-/* The T&C tick shares that slot (Create + Standard only), and the Review draft upload keeps its space too — switching
-   Type or kind never moves the rows below (2026-11-23, user: "a lot of jumping around"). */
-.mou-form #mouMasterField, .mou-form #mouStdTermsRow { grid-column: 2; grid-row: 1; }
-
-.mou-form #mouStdTermsRow { justify-content: flex-start; padding-top: calc(var(--text-body1) * 1.3 + var(--space-1)); }
-
-.mou-form #mouDraftBlock[hidden] { display: flex !important; visibility: hidden; }
-
 /* MOU assignment (2026-11-23, user): Manisha assigns an MOU to herself or a staff member, under People. */
 .mou-assign { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
 
@@ -1195,7 +1296,7 @@
 #mouStdTermsRow[hidden] { display: none; }
 
 /* New Project: the no-co-PI declaration sits just under the Co-PIs table (2026-11-23, user). */
-.copi-declare { margin-top: var(--space-2); }
+.copi-declare { margin-top: var(--space-4); } /* a separate question: 16 px under the table (UI-60) */
 
 .copi-declare .radio-option { align-items: flex-start; }
 
@@ -1276,6 +1377,7 @@
 
 /* One record header (A7, AJ review, 2026-11-24): reference line · title · person on the left, status chip + days right. */
 .record-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding-bottom: var(--space-4); margin-bottom: var(--space-4); border-bottom: 1px solid var(--gray-200); }
+.form-cards > .card-section > .record-head:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; } /* UI-50: the head is its own card */
 
 .record-head-text { min-width: 0; }
 
@@ -1295,13 +1397,6 @@
 .disc-composer .disc-mou-warn { margin: var(--space-3) 0 var(--space-1); }
 
 .disc-composer .disc-nomou { display: inline-flex; margin: 0 0 var(--space-1); }
-
-/* D5 (2026-11-24): New MOU's first draft = file left, comment right, like the Versions table's first row. */
-.mou-form .mou-firstdraft { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--space-4); align-items: start; }
-
-@media (max-width: 800px) {
-  .mou-form .mou-firstdraft { grid-template-columns: 1fr; }
-}
 
 .disc-composer .disc-mou-warn[hidden] { display: none; }
 
@@ -1323,8 +1418,8 @@
 /* Upload and comment line up (2026-11-24, user): both cells top-aligned, a small label over each, same 36 px height. */
 .data-table tr.version-upload-row > td { vertical-align: top; }
 
-/* Starts at one line and grows as you type (2026-11-24, user). */
-.version-comment-input .field-textarea { width: 100%; min-height: 2.25rem; display: block; }
+/* Starts at 3 lines and grows as you type (UI-34; MOU-20, user 9 Dec). */
+.version-comment-input .field-textarea { width: 100%; min-height: calc(3lh + 2 * var(--space-2) + 2px); display: block; }
 
 #projectsGrid {
   display: contents;
@@ -1354,7 +1449,7 @@
 
 .app-shell.detail-shell .detail-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-5);
+  gap: var(--space-5) var(--space-6);
 }
 
 /* Chunked cards (project-detail Edit + View) were authored as 2-field pairs per row —
@@ -1500,7 +1595,7 @@
 /* ---------- Detail cards / field grid ---------- */
 .detail-card {
   background: var(--surface);
-  border: 1px solid var(--gray-200);
+  border: 1px solid transparent; /* record and form sections: no border (Abhikalpa, user 10 Dec) */
   border-radius: var(--radius-lg);
   padding: var(--space-5) var(--space-6);
 }
@@ -1573,20 +1668,20 @@
   font-size: var(--text-h3);
   font-weight: 600;
   line-height: var(--lh-card-heading);
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--space-5); /* UI-60: card heading → first item 24 */
 }
 
 .detail-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-4) var(--space-6);
+  gap: var(--space-5) var(--space-6); /* same steps as Edit: 24 down, 32 across (UI-60) */
 }
 
 .detail-field .d-label {
   font-size: var(--text-body1);
   line-height: var(--lh-compact-text);
   color: var(--gray-400);
-  margin: 0 0 var(--space-1);
+  margin: 0 0 var(--space-2); /* UI-60: label → answer 8 */
 }
 
 .detail-field .d-value {
@@ -1609,7 +1704,7 @@
   line-height: var(--lh-compact-heading);
   font-weight: 600;
   color: var(--gray-400);
-  margin: 0 0 2px;
+  margin: 0 0 var(--space-2); /* label → answer 8 px, as in Edit (UI-60) */
 }
 
 .view-qa .detail-field .d-value,
@@ -1655,7 +1750,7 @@
 .view-qa-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-5);
 }
 
 .view-qa-stack .view-field-full,
@@ -1666,7 +1761,7 @@
 .view-qa-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-4) var(--space-6);
+  gap: var(--space-5) var(--space-6);
   align-items: start;
 }
 
@@ -1687,7 +1782,7 @@
 }
 
 .additional-institution {
-  margin-top: var(--space-3);
+  margin-top: var(--space-4); /* box → next box: 16 px (UI-60) */
 }
 
 .additional-institution .institution-header {
@@ -1705,7 +1800,7 @@
 }
 
 #addInstitutionBtn {
-  margin-top: var(--space-3);
+  margin-top: var(--space-4); /* box → its Add button: 16 px (UI-60) */
 }
 
 /* "With <Role>" — standalone indicator of who currently holds a record, independent of the
@@ -1930,7 +2025,7 @@
 }
 
 /* Page title */
-.record-head-title, .detail-card .record-head-title { font: var(--role-section-title); }
+.record-head-title, .detail-card .record-head-title { font: var(--role-section-title); margin: 0; } /* UI-60: title → owner line = the owner line's 4 */
 
 /* Section title (beats .detail-card h2) */
 .mou-block-title, .detail-card .mou-block-title { font: var(--role-subsection-title); }
@@ -1957,7 +2052,7 @@
 .budget-cprn-note { font: var(--role-supporting-text); }
 
 /* Supporting text — GST not applicable — Government client. */
-.disc-who { font: var(--role-supporting-text); }
+.disc-who { font: var(--role-supporting-text); font-weight: 600; } /* bold who (UI-44, 2026-12-03) */
 
 /* Supporting text — Venkatesh Rajamanickam */
 .disc-meta { font: var(--role-supporting-text); }
@@ -1987,3 +2082,94 @@ textarea.field-textarea.disc-input { font: var(--role-interface-body); }
 
 /* Compact value — ₹2,00,000 (budget amounts) */
 .mou-person-meta.mono { font: var(--role-compact-value); }
+
+/* MOU page head, every MOU record (MOU-15, 2026-12-02): master as the reference line, the code as the title with the
+   kind tag after it, the project as the meta line. */
+.mou-doc-head .mou-head-parent { font-family: 'DM Sans', sans-serif; font-weight: 400; color: var(--gray-500); }
+.mou-doc-head .mou-head-parent .mono { font-family: var(--font-mono); }
+.mou-doc-head .record-head-title.mou-head-code { margin: 0; display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.mou-doc-head .mou-head-code .mono { font-family: var(--font-mono); }
+.mou-doc-head .mou-head-code .type-chip { font-weight: 400; }
+/* Kind tag in green, purpose beside it (MOU-15, 2026-12-02). */
+.mou-doc-head .mou-head-code .type-chip.mou-tag { color: var(--teal-600); border-color: var(--teal-200); background: var(--teal-50); }
+.mou-doc-head .mou-head-purpose { font-family: 'DM Sans', sans-serif; font-size: var(--text-body2); font-weight: 400; color: var(--gray-500); }
+.mou-dl .span3 { grid-column: span 3; }
+.mou-terms .dates-note { margin: var(--space-3) 0 0; }
+.mou-docs .cell-meta { margin: 0; white-space: normal; }
+.mou-terms .span3 dd, .mou-scope dd { white-space: normal; }
+
+/* Parties accordion on the MOU page (MOU-14, 2026-12-02): closed shows the names on one line. */
+.mou-parties-acc > summary { display: flex; align-items: baseline; gap: var(--space-3); cursor: pointer; list-style: none; }
+.mou-parties-acc > summary::-webkit-details-marker { display: none; }
+.mou-parties-acc > summary .mou-block-title { margin: 0; flex: none; }
+.mou-parties-acc .mou-parties-sum { flex: 1; min-width: 0; font-size: var(--text-body2); color: var(--gray-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mou-parties-acc[open] .mou-parties-sum { visibility: hidden; }
+.mou-parties-acc .mou-acc-chev { width: 16px; height: 16px; flex: none; align-self: center; color: var(--gray-500); transition: transform .15s; }
+.mou-parties-acc[open] .mou-acc-chev { transform: rotate(180deg); }
+.mou-parties-acc[open] > summary { margin-bottom: var(--space-4); }
+.mou-parties-acc > summary:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+/* UI-51 (4 Dec): inside a section card, the Parties and Terms titles read as section headings. */
+.form-cards .section-card .mou-people-sec .mou-block-title, .form-cards .section-card .mou-terms > .mou-block-title {
+  font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); }
+
+/* New MOU (MOU-6 … MOU-9, AJ 3 Dec, user 9 Dec). A linked project's brief on its own line under the details line. */
+.mou-form .row-meta > .mou-project-brief { margin: var(--space-1) 0 0; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-700); }
+/* Party 1's Contact (MOU-8, user 9 Dec): the project contact as text + the tick; the four fields 16 px under the tick;
+   more contacts in their own boxes; "Add contact" closes the Party 1 box. */
+.mou-form .legal-project .ro-value { padding-top: 0; }
+.mou-form .legal-project + .legal-fields { margin-top: var(--space-4); }
+.mou-form .legal-contact #mouLegalMore:not(:empty) { margin-top: var(--space-4); }
+.mou-form .legal-contact .legal-box { margin-bottom: var(--space-3); box-shadow: none; }
+.mou-form .legal-contact .vd-add { margin: var(--space-2) 0 0; }
+/* Submit is greyed until the draft is uploaded (MOU-9): the reason, centred under the buttons. */
+.mou-form .mou-submit-hint { text-align: center; margin-top: var(--space-2); }
+/* Project form step 3 upload row: its last field (Drafted by) keeps the usual space above the note (MOU-9). */
+#msUploadRow > .form-field:last-child { margin-bottom: var(--space-5); }
+/* No draft: the IITB templates, one link each. */
+.mou-form .mou-tpl-links .doc-link { max-width: none; }
+/* Approval chain: the agreement and the project's line share the label column so their nodes start together. */
+.mou-approval .at-label { min-width: 6.5rem; }
+.mou-approval .at-chain + .at-chain { margin-top: var(--space-2); }
+/* MOU page Terms for the MOU team (MOU-15): fields, then Save terms on the right. */
+.mou-terms-edit > .mou-block-title { margin-bottom: var(--space-4); }
+.mou-terms-edit .field-textarea { width: 100%; }
+.mou-terms-edit .mou-dl-radios { padding: var(--space-2) 0; }
+.mou-terms-actions { justify-content: flex-end; margin-top: var(--space-4); }
+/* Terms rows (MOU-15, user 10 Dec): three fields a row, a grey hint under each date. */
+.form-row.form-row-3, .mou-dl.mou-dl-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mou-terms-edit .form-row { margin-top: var(--space-5); }
+.mou-terms .mou-dl + .mou-dl { margin-top: var(--space-5); }
+.mou-term-hint { display: block; margin: var(--space-1) 0 0; font-size: var(--text-body3); line-height: var(--lh-supporting-text); color: var(--gray-500); white-space: normal; }
+@media (max-width: 720px) { .form-row.form-row-3, .mou-dl.mou-dl-3 { grid-template-columns: 1fr; } }
+
+/* DDF parent department % box (PRJ-20, 2026-12-09): a small number box on its own share row, form only. */
+.oh-parent-row .oh-parent-pct { display: inline-flex; align-items: center; gap: var(--space-1); margin-left: var(--space-2); white-space: nowrap; }
+.oh-parent-row .oh-parent-input { width: 3.5rem; height: 2rem; padding: 0 var(--space-2); text-align: right; }
+.project-docs { margin: var(--space-4) 0 0; }
+
+/* Budget heading + compact currency control (PRJ-46, 2026-12-10). */
+.budget-heading-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.budget-heading-row .budget-heading { margin-bottom: 0; }
+.budget-currency { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; }
+.budget-currency label { margin: 0; font-size: var(--text-body2, 0.875rem); color: var(--gray-500); font-weight: 400; }
+.budget-currency .field-select { width: auto; min-width: 0; padding-right: var(--space-8, 2rem); }
+.form-cards #financialSection > .budget-heading-row:first-child { margin: 0 0 var(--space-5); }
+.form-cards #financialSection > .budget-heading-row:first-child .budget-heading { margin: 0; font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); }
+
+/* Ethics by committee (PRJ-12, PRJ-13, 2026-12-10): option on the left, its status on the right of the same row. */
+.ethics-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.ethics-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-4); min-height: 2.25rem; }
+.ethics-row > .radio-option { flex: 1 1 22rem; margin: 0; }
+.ethics-side { display: inline-flex; align-items: center; gap: var(--space-3); }
+.ethics-side .field-select { width: auto; min-width: 0; }
+.ethics-side .ethics-doc.has-file { color: var(--teal-600, var(--primary)); }
+.ethics-apply .ethics-where p { margin: 0; }
+.ethics-apply .ethics-where p + p { margin-top: var(--space-1); }
+.ethics-apply { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); margin-top: var(--space-3); }
+.ethics-side .link-btn { appearance: none; border: 0; background: none; padding: 0; color: var(--teal-600); text-decoration: underline; cursor: pointer; font: inherit; }
+.ethics-side[hidden], .ethics-apply[hidden], .ethics-apply [hidden] { display: none; }
+/* Linked MOU's contact on View (PRJ-10, 2026-12-10): a full row under the MOU answers, boxes side by side. */
+.view-qa .mou-link-contact-wrap, .detail-grid .mou-link-contact-wrap { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: var(--space-3); }
+.mou-link-contact-wrap > .hint { margin: 0; }
+#mouLinkContact.mou-link-contact-wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
+#mouLinkContact:empty { display: none; }

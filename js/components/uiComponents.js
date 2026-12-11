@@ -27,7 +27,7 @@
    * rejected labels also contain a "dean"/"lawyer" role name that would otherwise match the
    * yellow bucket (e.g. "Rejected by Dean"). Substring matching throughout (not exact-equals) so
    * this works whether the caller passes a raw status key (Project: "pending", "returned-to-hod")
-   * or a full label (MOU/IPR/Staff: "Pending Dean Approval", "Under scrutiny") — see rules/ui.md UI-11
+   * or a full label (MOU/IPR/Staff: "Pending Dean Approval", "Under scrutiny") — see md files/rules/ui.md UI-11
    * "Status badge colors" for the full audit this was built from. */
   function statusBadgeClass(status) {
     const s = String(status || '').toLowerCase();
@@ -157,11 +157,19 @@
         : (atPi ? 'With PI for clarification' : 'With Head for clarification');
     }
     const chip = chipHtml(mine ? 'pending' : 'info', text, '', '', true);
+    if (opts && opts.inline) return chip;
+    // One line under the chip in list tables (2026-12-09, user): the days with whoever must answer ("3 days with
+    // you"); the initiated count and the question are its hover.
     const info = S && S.waitingInfo ? S.waitingInfo('projects', p) : null;
-    const days = info ? '<p class="cell-meta wait-meta ' + (info.late ? 'cell-meta-error' : 'cell-meta-warn') +
-      '" title="Service standard: ' + info.limit + ' days">' + info.days + (info.days === 1 ? ' day' : ' days') + '</p>' : '';
-    const q = c.question ? '<p class="cell-meta clar-line" title="' + escapeHtml(c.question) + '">“' + escapeHtml(c.question) + '”</p>' : '';
-    return (opts && opts.inline) ? chip : chip + days + q;
+    if (!info) return chip;
+    const dw = (n) => n + (n === 1 ? ' day' : ' days');
+    const asked = Array.isArray(c.asked) ? [['pi', 'PI'], ['copi', 'co-PI'], ['hod', 'Head']]
+      .filter(([k]) => c.asked.some((a) => !a.answer && a.kind === k)).map(([, w]) => w).join(' and ') : '';
+    const who = mine ? 'you' : (asked || (atPi ? 'PI' : 'Head'));
+    const tip = ['Initiated ' + dw(info.initDays || info.days) + ' ago', c.question ? '“' + c.question + '”' : '',
+      'Service standard: ' + info.limit + ' days'].filter(Boolean).join(' · ');
+    return chip + '<p class="cell-meta wait-meta ' + (info.late ? 'cell-meta-error' : 'cell-meta-warn') + '" title="' +
+      escapeHtml(tip) + '">' + escapeHtml(dw(info.withDays || info.days) + ' with ' + who) + '</p>';
   }
   /** The answer that came back, as one clipped line under the chip ("PI answered: …"). */
   function clarifyAnswerHtml(p) {
@@ -183,16 +191,35 @@
     // info.signers (Awaiting signatures): who still signs, on hover (2026-11-22, user).
     const chip = chipHtml('pending', info.label, '', info.signers ? ' title="' + escapeHtml(info.signers) + '"' : '', info.mine);
     const cls = info.late ? 'cell-meta-error' : 'cell-meta-warn';
+    const dw = (n) => n + (n === 1 ? ' day' : ' days');
+    const std = 'Service standard: ' + info.limit + ' days';
+    // List tables (2026-12-09, user): one line under the chip, the rest on its hover. Projects: the days with whoever
+    // has it now ("3 days with Head"), the initiated count on hover; o.warn (e.g. "Active MOU needed") takes the line
+    // instead and the days move to its hover; o.hover adds to the hover. Waiting for MOU: "Approved 3 days ago".
+    if (o.list && info.withDays != null) {
+      const who = info.mine || isMyMove(info.label) ? 'you' : (info.at || 'them');
+      const step = info.approvedBy ? 'Approved ' + dw(info.withDays) + ' ago' : dw(info.withDays) + ' with ' + who;
+      const tip = (info.approvedBy ? ['By ' + info.approvedBy] : [])
+        .concat(o.warn ? [step] : [], ['Initiated ' + dw(info.initDays) + ' ago'], o.hover ? [o.hover] : [], [std]).join(' · ');
+      return o.warn
+        ? chip + '<p class="status-date status-warn" title="' + escapeHtml(tip) + '">' + escapeHtml(o.warn) + '</p>'
+        : chip + '<p class="cell-meta wait-meta ' + cls + '" title="' + escapeHtml(tip) + '">' + escapeHtml(step) + '</p>';
+    }
     // Projects (2026-11-24, user — AJ review B5): two counts, "Initiated 8 days ago" and "3 days with you / with Head".
     if (!info.meta && info.withDays != null) {
-      const dw = (n) => n + (n === 1 ? ' day' : ' days');
       const who = info.mine || isMyMove(info.label) ? 'you' : (info.at || 'them');
       const a = 'Initiated ' + dw(info.initDays) + ' ago';
       const b = dw(info.withDays) + ' with ' + who;
-      const tip = ' title="Service standard: ' + info.limit + ' days"';
+      const tip = ' title="' + std + '"';
       return o.inline
         ? chip + ' <span class="wait-meta ' + cls + '"' + tip + '>' + escapeHtml(a + ' · ' + b) + '</span>'
         : chip + '<p class="cell-meta wait-meta ' + cls + '"' + tip + '>' + escapeHtml(a) + '</p><p class="cell-meta wait-meta ' + cls + '"' + tip + '>' + escapeHtml(b) + '</p>';
+    }
+    // List tables (UI-14): o.line — the next step (an interview date) or a hold ("Offer letter on hold", with o.lineCls
+    // 'cell-meta-warn') — takes the one line under the chip; the days move to its hover, with o.hover.
+    if (!o.inline && o.line) {
+      const tip = escapeHtml([info.meta || dw(info.days)].concat(o.hover ? [o.hover] : [], [std]).join(' · '));
+      return chip + '<p class="cell-meta' + (o.lineCls ? ' ' + o.lineCls : '') + '" title="' + tip + '">' + escapeHtml(o.line) + '</p>';
     }
     const meta = escapeHtml(info.meta || (info.days + ' days'));
     return o.inline
@@ -255,6 +282,151 @@
     };
     return (rows || []).filter((r) => r && r.length)
       .map((r) => '<div class="mou-people chain-row">' + r.map(card).join('') + '</div>').join('');
+  }
+
+  /** Approval strip (spec approval-strip.md, 2026-12-03, user — from the ESTEM approval strip). Three tiles, each
+   *  stage = { label: 'Previous' | 'Current' | 'Next' | 'Final approval', state: 'done' | 'current' | 'todo' | 'ended',
+   *  mine, role, name, contact: {landline, mobile}, email, sub, endedText,
+   *  groups: [{ title: 'To accept' | 'To approve', people: [{ role, name, contact, email, done, mine, sub }] }], summary }.
+   *  A stage with groups is a multi-person stage: summary on the tile + "Show people", the box opens in place. */
+  function stripContactHtml(c, email) {
+    c = c || {};
+    const last4 = c.landline ? landlineExt(c.landline) : '';
+    const tip = [c.landline ? 'Landline ' + c.landline : '', c.mobile ? 'Mobile ' + c.mobile : '', email || ''].filter(Boolean).join(' · ');
+    return last4 ? '<span class="strip-phone" title="' + escapeHtml(tip) + '">' + escapeHtml(last4) + '</span>' : '';
+  }
+  function stripInitial(name) { const n = String(name || '').trim(); return n ? n.charAt(0).toUpperCase() : '?'; }
+  function stripTick() {
+    return '<span class="strip-tick"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>';
+  }
+  function stripPersonHtml(p, cls) {
+    p = p || {};
+    return '<div class="' + cls + (p.done ? ' is-done' : '') + (p.mine ? ' is-mine' : '') + '">' +
+      '<span class="strip-dot">' + escapeHtml(stripInitial(p.name)) + (p.done ? stripTick() : '') + '</span>' +
+      '<span class="strip-meta"><span>' + escapeHtml(p.role || '') + '</span>' + stripContactHtml(p.contact, p.email) + '</span>' +
+      '<span class="strip-name">' + escapeHtml(p.name || '—') + '</span>' +
+      (p.sub ? '<span class="strip-sub">' + escapeHtml(p.sub) + '</span>' : '') +
+      '</div>';
+  }
+  /** Approval strip (UI-42, 2026-12-04, user — ESTEM request-new-v3): one row of pills, every stage in order, each a
+   *  status dot + the stage name. Hover / focus floats a card with the people (no modal, no click needed).
+   *  stage = { state: 'done' | 'current' | 'todo' | 'ended', pill (short name, else role), role, name, contact, email,
+   *  sub, endedText, mine, groups: [{ title, people: [{ role, name, contact, email, done, mine, sub }] }], summary }. */
+  const AP_STATUS = { done: 'Done', current: 'Waiting', todo: 'To come', ended: 'Ended' };
+  function apDot(state) {
+    const st = state === 'ended' ? 'ended' : state === 'done' ? 'done' : state === 'current' ? 'current' : 'todo';
+    const icon = st === 'done' ? '<svg aria-hidden="true"><use href="#icon-check"></use></svg>'
+      : st === 'ended' ? '<svg aria-hidden="true"><use href="#icon-close"></use></svg>' : '';
+    return '<span class="ap-dot is-' + st + '">' + icon + '</span>';
+  }
+  function apContact(c, email) {
+    c = c || {};
+    const last4 = c.landline ? landlineExt(c.landline) : '';
+    const tip = [c.landline ? 'Landline ' + c.landline : '', c.mobile ? 'Mobile ' + c.mobile : '', email || ''].filter(Boolean).join(' · ');
+    return last4 ? ' · <span class="ap-phone" title="' + escapeHtml(tip) + '">' + escapeHtml(last4) + '</span>' : '';
+  }
+  function apPerson(p, stageState) {
+    const state = p.done ? 'done' : stageState === 'done' ? 'done' : stageState === 'ended' ? 'ended' : stageState === 'current' ? 'current' : 'todo';
+    const status = p.sub || (state === 'current' && p.mine ? 'Your move' : AP_STATUS[state]);
+    return '<li class="ap-pop-item' + (p.mine && state === 'current' ? ' is-mine' : '') + '">' + apDot(state) +
+      '<span class="ap-pop-role">' + escapeHtml(p.role || '') + '</span>' +
+      '<span class="ap-pop-name">' + escapeHtml(p.name || '—') + '</span>' +
+      '<span class="ap-pop-line">' + escapeHtml(status || '') + apContact(p.contact, p.email) + '</span></li>';
+  }
+  function approvalStripHtml(stages, opts) {
+    opts = opts || {};
+    const list = (stages || []).filter(Boolean);
+    if (!list.length) return '';
+    const pill = (s, i) => {
+      const state = s.state || 'todo';
+      const grouped = Array.isArray(s.groups) && s.groups.some((g) => g.people && g.people.length);
+      const mine = s.mine && state === 'current';
+      const name = (state === 'ended' && s.endedText ? s.endedText + ' · ' : '') + (s.pill || s.role || s.name || 'Stage');
+      const people = grouped
+        ? s.groups.filter((g) => g.people && g.people.length).map((g) =>
+          '<p class="ap-pop-group">' + escapeHtml(g.title) + '</p><ul class="ap-pop-list">' +
+          g.people.map((p) => apPerson(p, state)).join('') + '</ul>').join('')
+        : '<ul class="ap-pop-list">' + apPerson(Object.assign({}, s, { done: false }), state) + '</ul>';
+      return '<li class="ap-step is-' + state + (mine ? ' is-mine' : '') + '"' + (state === 'current' ? ' aria-current="step"' : '') + '>' +
+        '<button type="button" class="ap-pill" aria-describedby="apPop' + (opts.id || '') + i + '">' + apDot(state) +
+        '<span class="ap-name">' + escapeHtml(name) + '</span>' +
+        (grouped && s.summary ? '<span class="ap-count">' + escapeHtml(s.summary) + '</span>' : '') +
+        '<span class="sr-only"> — ' + escapeHtml(mine ? 'your move' : AP_STATUS[state] || '') + '</span></button>' +
+        '<div class="ap-pop" role="tooltip" id="apPop' + (opts.id || '') + i + '">' +
+        (grouped ? '<p class="ap-pop-title">' + escapeHtml(s.role || s.pill || '') + '</p>' : '') + people + '</div></li>';
+    };
+    return '<ol class="ap-chain" aria-label="' + escapeHtml(opts.label || 'Approval chain') + ', ' + list.length + ' stages">' +
+      list.map(pill).join('') + '</ol>';
+  }
+  /** Approval chain as threads (PRJ-3, 2026-12-07, user — AJ's sketch; look = ESTEM's stepper): one row per thread on
+   *  shared columns. Each stage is a round node with its label under it; a stage can stack several people (co-PIs,
+   *  Heads). MOU (optional) starts under the first stage and rises into the project line just before stage `joinAt`
+   *  (the Dean). Ethics (optional) starts under the first stage and ends at its own node under `joinAt`, never joining.
+   *  o = { stages:[{state, people:[{name, role, state}]}], joinAt, mou:{name, role, state}, ethics:{name, role, end}, label, note } */
+  const AT_ICON = { todo: 'icon-clock', current: 'icon-alert-circle', done: 'icon-check', ended: 'icon-close' };
+  function approvalThreadsHtml(o) {
+    o = o || {};
+    const stages = (o.stages || []).filter(Boolean);
+    if (!stages.length) return '';
+    const n = stages.length;
+    const joinAt = Math.min(Math.max(1, o.joinAt == null ? n - 1 : o.joinAt), n - 1);
+    const node = (p, state) => {
+      const st = AT_ICON[p.state || state] ? (p.state || state) : 'todo';
+      return '<div class="at-node-wrap is-' + st + '"' + (st === 'current' ? ' aria-current="step"' : '') + '>' +
+        '<span class="at-node"><svg aria-hidden="true"><use href="#' + AT_ICON[st] + '"></use></svg></span>' +
+        '<span class="at-name">' + escapeHtml(p.name || '') + '</span>' +
+        (p.role ? '<span class="at-role">' + escapeHtml(p.role) + '</span>' : '') +
+        '<span class="sr-only"> — ' + escapeHtml(AP_STATUS[st] || '') + '</span></div>';
+    };
+    const cell = (cls, inner) => '<div class="at-cell ' + cls + '">' + (inner || '') + '</div>';
+    const label = (t) => '<div class="at-label">' + escapeHtml(t) + '</div>';
+    let html = label('Project');
+    stages.forEach((s, i) => {
+      const pos = i === 0 ? ' is-first' : i === n - 1 ? ' is-last' : '';
+      const join = o.mou && i === joinAt ? ' has-join' : '';
+      html += cell('at-stage' + pos + join + ' is-' + (s.state || 'todo'), (s.people || []).map((p) => node(p, s.state)).join(''));
+    });
+    // Side thread: node under the first stage, a line across, then the rise (MOU) or an end node (ethics).
+    const side = (name, t, endNode) => {
+      let row = label(name);
+      for (let i = 0; i < n; i++) {
+        if (i === 0) row += cell('at-side is-start', node(t, t.state || 'todo'));
+        else if (i < joinAt) row += cell('at-side is-line', '');
+        else if (i === joinAt) row += endNode ? cell('at-side is-end', node({ name: endNode }, 'todo')) : cell('at-side is-join', '');
+        else row += cell('at-side is-empty', '');
+      }
+      return row;
+    };
+    if (o.mou) html += side('MOU', o.mou, '');
+    if (o.ethics) html += side('Ethics', o.ethics, o.ethics.end || 'Ethics committee');
+    return '<div class="at-chain" role="group" aria-label="' + escapeHtml(o.label || 'Approval chain') + '" style="--at-cols:' + n + '">' +
+      html + '</div>' + (o.note ? '<p class="hint at-note">' + escapeHtml(o.note) + '</p>' : '');
+  }  // Pills in the right half of their row open their card leftwards, so it never runs off the page.
+  if (typeof document !== 'undefined') {
+    const alignPop = (e) => {
+      const li = e.target && e.target.closest ? e.target.closest('.ap-step') : null;
+      if (!li) return;
+      const r = li.getBoundingClientRect();
+      li.classList.toggle('is-right', r.left + 352 > document.documentElement.clientWidth);
+    };
+    document.addEventListener('mouseover', alignPop);
+    document.addEventListener('focusin', alignPop);
+  }
+  // UI-61: list pages pin their column headings right under the sticky .hub-top block, so each panel needs that
+  // block's height (it changes when chips, filters or the standards line show or hide).
+  if (typeof document !== 'undefined' && typeof ResizeObserver !== 'undefined') {
+    const watchHubTops = () => document.querySelectorAll('.hub-panel > .hub-top').forEach((top) => {
+      if (top.dataset.watched) return;
+      top.dataset.watched = '1';
+      new ResizeObserver(() => top.parentElement.style.setProperty('--hub-top', top.offsetHeight + 'px')).observe(top);
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchHubTops); else watchHubTops();
+  }
+  /** Thin people tiles (People on an active project): no stage label, no connectors. */
+  function peopleTilesHtml(people) {
+    const list = (people || []).filter((p) => p && p.name);
+    if (!list.length) return '';
+    return '<div class="people-tiles">' + list.map((p) => stripPersonHtml(p, 'people-tile')).join('') + '</div>';
   }
 
   /** One record header (A7, AJ review, 2026-11-24, user): every record page (Project · MOU · IPR · Staff) opens its
@@ -336,6 +508,17 @@
         `<span class="st-meta">${escapeHtml(fmt(s.at))}${days != null ? ' · ' + days + (days === 1 ? ' day' : ' days') + (cur ? ' so far' : '') : ''}</span></li>`;
     }).join('');
     return `<ol class="status-trail" aria-label="Status so far">${items}</ol>`;
+  }
+
+  /** Currency (PRJ-17b, 2026-12-07): a project's currency code → its symbol; no code = INR. */
+  const CURRENCY_SYMBOLS = { INR: '₹', USD: '$', EUR: '€', GBP: '£', JPY: '¥' };
+  function currencySymbol(code) {
+    return CURRENCY_SYMBOLS[code || 'INR'] || ((code || '') + ' ');
+  }
+  /** An amount with its currency's symbol and grouping: ₹1,00,000 · $100,000. */
+  function money(n, code) {
+    const c = code || 'INR';
+    return currencySymbol(c) + Math.round(Number(n) || 0).toLocaleString(c === 'INR' ? 'en-IN' : 'en-US');
   }
 
   /** Invoice-style cost table: label · Expenditure · Balance, right-aligned under the cost columns (rule 4).
@@ -736,11 +919,15 @@
     global.addEventListener('load', queue);
   }
 
-  /* One-line meta (2026-11-18, user): a table line cut off with "…" shows its full text on hover. */
+  /* One-line meta (2026-11-18, user): a table line cut off with "…" shows its full text on hover — ahead of any hover
+     text the line already carries (2026-12-09, UI-14): "2 days with Co-PI · Initiated 9 days ago · Service standard …". */
   document.addEventListener('mouseover', (e) => {
     const el = e.target.closest && e.target.closest('.data-table td .cell-meta, .data-table td .cell-sub, .data-table td .cell-ref, .data-table td .status-date');
-    if (!el || el.hasAttribute('title')) return;
-    if (el.scrollWidth > el.clientWidth + 1) el.setAttribute('title', el.textContent.replace(/\s+/g, ' ').trim());
+    if (!el || el.scrollWidth <= el.clientWidth + 1) return;
+    const text = el.textContent.replace(/\s+/g, ' ').trim();
+    const tip = el.getAttribute('title');
+    if (!tip) el.setAttribute('title', text);
+    else if (tip.indexOf(text) !== 0) el.setAttribute('title', text + ' · ' + tip);
   });
 
   /* Applet buttons = one verb (UI-RULES rule 20). The row title already names the object, so the button carries
@@ -757,6 +944,8 @@
     statusBadgeClass: statusBadgeClass,
     chipHtml: chipHtml,
     approvalChainHtml: approvalChainHtml,
+    approvalStripHtml: approvalStripHtml,
+    peopleTilesHtml: peopleTilesHtml,
     recordHeadHtml: recordHeadHtml,
     withBadge: withBadge,
     pendingWithLabel: pendingWithLabel,
@@ -774,6 +963,9 @@
     shortfallHtml: shortfallHtml,
     statusTrailHtml: statusTrailHtml,
     costTableHtml: costTableHtml,
+    currencySymbol: currencySymbol,
+    approvalThreadsHtml: approvalThreadsHtml,
+    money: money,
     offlineRoundTripHtml: offlineRoundTripHtml,
     qs: qs,
     applyFormMandateChrome: applyFormMandateChrome,

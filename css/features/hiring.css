@@ -195,17 +195,21 @@
 .hire-head .hire-head-actions { display: flex; align-items: center; gap: var(--space-3); }
 
 .hire-saved { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); }
-.hire-card-title { font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); margin: 0 0 var(--space-4); }
+.hire-card-title { font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); margin: 0 0 var(--space-5); }
 
 .hire-card-title:has(+ .hire-card-sub) { margin-bottom: var(--space-1); }
 
-.hire-card-sub { font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-400); margin: 0 0 var(--space-4); }
+.hire-card-sub { font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-400); margin: 0 0 var(--space-5); }
 
-.hire-inline-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.hire-inline-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) var(--space-6); }
 
 .hire-inline-grid .form-field { margin-bottom: 0; }
 
-.hire-two-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.hire-two-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-6); }
+
+/* Fields in a grid (UI-60): the grid's 24 px row gap is the spacing, the fields add none — also inside a post's details row. */
+.hire-two-grid > .form-field, .hire-inline-grid > .form-field, .hire-elig-grid > .form-field,
+.hire-posts tbody tr.hire-row-details :is(.hire-two-grid, .hire-inline-grid, .hire-elig-grid) > .form-field { margin-bottom: 0; }
 
 /* Posts table — invoice style */
 .hire-posts { width: 100%; }
@@ -471,11 +475,11 @@
 /* Grouping is spacing only — no divider lines (2026-11-10, user). */
 .hire-one-card .hire-block + .hire-block { margin-top: var(--space-8); }
 
-.hire-block-title { font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); margin: 0 0 var(--space-3); }
+.hire-block-title { font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); margin: 0 0 var(--space-5); }
 
 .hire-block-title:has(+ .hire-block-sub) { margin-bottom: var(--space-1); }
 
-.hire-block-sub { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); margin: 0 0 var(--space-3); }
+.hire-block-sub { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); margin: 0 0 var(--space-5); }
 
 /* ---------- Posts table: qualifications under each row + dashed add row (2026-11-10, user) ---------- */
 /* Each post is one table row; its qualifications (or Adhoc candidates) sit in a full-width line right
@@ -509,7 +513,7 @@
 /* ---------- Phase 4 (2026-11-12): hiring under the UI rules ----------
    Status line (rules 11, 13), warn-don't-block rows, structured eligibility, people with contacts,
    status trail, the ad as candidates see it. Tokens only; highlights by tint / colour, never size (rule 12). */
-.hire-status-line { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); margin: calc(-1 * var(--space-2)) 0 var(--space-4); }
+.hire-status-line { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); margin: calc(-1 * var(--space-2)) 0 var(--space-4); }
 
 .shortfall-line { padding: var(--space-2) var(--space-3); border-left: 2px solid var(--warning); background: var(--warning-bg); border-radius: 0 var(--radius-sm, 8px) var(--radius-sm, 8px) 0; }
 
@@ -531,11 +535,12 @@
 
 .hire-budget-warn { margin: var(--space-3) 0 0; text-align: right; font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--warning); }
 
-.hire-elig-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.hire-elig-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) var(--space-6); }
+
 
 .hire-elig-grid .form-field:nth-child(2) { grid-column: span 2; }
 
-.hire-elig-view { display: grid; gap: var(--space-2); }
+.hire-elig-view { display: grid; gap: var(--space-5); } /* UI-60 field → field 24 */
 
 .hire-doc-list { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
 
@@ -546,8 +551,10 @@
 .hire-person .d-label { margin: 0 0 var(--space-1); }
 
 .hire-person .cell-primary, .hire-person .cell-meta { margin: 0; }
+.hire-person .cell-primary + .cell-meta { margin-top: var(--space-1); } /* UI-60 text → meta */
+.hire-status-line > .status-badge + * { margin-top: 0; } /* the column gap is the 4 px */
 
-.ad-sheet { border: 1px solid var(--gray-200); border-radius: var(--radius-md, 12px); background: var(--surface); padding: var(--space-6); }
+.ad-sheet { border: 1px solid var(--gray-200); border-radius: var(--radius-lg); background: var(--surface); padding: var(--space-6); }
 
 .ad-sheet-head { display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; padding-bottom: var(--space-3); margin-bottom: var(--space-4); border-bottom: 1px solid var(--gray-100); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-500); }
 
@@ -605,6 +612,13 @@
 .staff-table td.col-project .project-name-link { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 .staff-table .cell-mono { margin: 0; font-family: var(--font-mono); font-size: var(--text-body1); line-height: var(--lh-compact-value); color: var(--gray-700); }
+/* Salary range (LIST-19): breaks after the dash when the column is narrow; each number stays whole (UI-20). The dash
+   hangs into the cell padding so both numbers right-align; the second number's padding gives the width back when the
+   range sits on one line. */
+.staff-table .cell-range { white-space: normal; }
+.staff-table .cell-range > span { white-space: nowrap; }
+.staff-table .cell-range-dash { margin-right: -1ch; }
+.staff-table .cell-range > span:last-child { padding-left: 1ch; }
 
 .staff-table td.col-status .cell-meta { margin-top: 2px; }
 

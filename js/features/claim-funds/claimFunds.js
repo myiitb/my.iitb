@@ -1,4 +1,4 @@
-/* Claim funds (2026-11-19, user — spec specs/claim-funds.md).
+/* Claim funds (2026-11-19, user — spec md files/specs/claim-funds.md).
  * Replaces Drona's "List of Unidentified amounts" + "Claim for Unidentified amounts" pages with one table:
  * Claim opens a line under the row (project · supporting documents · details · Cancel / Claim) instead of
  * a second page. A claim goes to the project's dealing staff, who credits it to the project and quotes the
@@ -94,13 +94,14 @@
 
   /* ---------- cells (rule 14: reference above · main value · meta below) ---------- */
   function receivedCell(c) {
-    const meta = [];
-    if (c.enteredOn && c.enteredOn !== c.dated) meta.push('Entered ' + fmtDate(c.enteredOn, false));
+    const entered = c.enteredOn && c.enteredOn !== c.dated ? 'Entered ' + fmtDate(c.enteredOn, false) : '';
+    // Re-assigned (2026-12-09, user — chips are never cut): the chip is its own line under the date, not the end of a
+    // one-line meta that ends in "…"; the entered date moves to its hover.
+    const tip = [entered, 'Claimed earlier and put back on the list'].filter(Boolean).join(' · ');
     return '<p class="cell-meta cell-ref">Ref. ' + esc(c.refNo) + '</p>' +
       '<p class="cell-primary" data-sort="' + esc(c.dated) + '">' + esc(fmtDate(c.dated)) + '</p>' +
-      (meta.length || c.reassigned
-        ? '<p class="cell-meta">' + esc(meta.join(' · ')) + (c.reassigned ? ' ' + UI().chipHtml('draft', 'Re-assigned', 'cf-chip', ' title="Claimed earlier and put back on the list"') : '') + '</p>'
-        : '');
+      (c.reassigned ? UI().chipHtml('draft', 'Re-assigned', 'cf-chip', ' title="' + esc(tip) + '"')
+        : entered ? '<p class="cell-meta">' + esc(entered) + '</p>' : '');
   }
   function fromCell(c) {
     const ref = c.pfmsTxnId ? 'PFMS ' + c.pfmsTxnId : (c.utr || '');

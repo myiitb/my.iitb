@@ -1,7 +1,7 @@
 /* Claim funds — list, filters, notices.
    Split from main / components / dashboard.css on 2026-11-27 — rules moved, not changed. */
 
-/* Claim funds (2026-11-19, user — specs/claim-funds.md). Drona's filters on one wrapping line under the toolbar;
+/* Claim funds (2026-11-19, user — md files/specs/claim-funds.md). Drona's filters on one wrapping line under the toolbar;
    Claim opens a line under the row (project · documents · details · Cancel / Claim). */
 .cf-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); margin: 0 0 var(--space-4); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
 
@@ -40,7 +40,8 @@
 
 .cf-table .cf-last .cell-meta { text-align: right; }
 
-.cf-table .cf-chip { margin-left: var(--space-1); }
+/* Re-assigned: its own line under the date, 4 px below it (2026-12-09, user — chips are never cut). */
+.cf-table .cf-chip { display: flex; width: max-content; margin-top: var(--space-1); }
 
 .cf-table tr.is-open > td { background: var(--gray-50); }
 

@@ -3,7 +3,7 @@
 
 .projects-empty .list-row { background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: var(--space-4); }
 
-.projects-empty .list-text p { margin: 0; }
+.projects-empty .list-text p, p.list-title { margin: 0; }
 
 .projects-empty .list-title { font-size: var(--text-body1); line-height: var(--lh-compact-heading); font-weight: 600; color: var(--gray-700); }
 
@@ -152,7 +152,7 @@
   font-size: var(--text-body2);
   line-height: var(--lh-supporting-text);
   color: var(--gray-400);
-  margin-top: 2px !important;
+  margin-top: var(--space-1) !important; /* main text → sub: 4 px (UI-60) */
 }
 
 /* 2026-11-20 (user — Drona template frame 798:3369): every applet's To Do item (filled button) is a small card —
@@ -271,7 +271,7 @@
 /* Approve + Reject on one card row (single leave request, 2026-11-18). */
 .card-decide { display: flex; flex-wrap: wrap; gap: var(--space-2); flex-shrink: 0; align-self: flex-start; }
 
-/* Figma Desktop 16 secondary button: Secondary CTA bg #f9f9fb, border #b9bbc6, text #80828d. */
+/* Figma Desktop 16 secondary button: Secondary CTA bg #f9f9fb, border #b9bbc6, text #686a75 (--gray-400). */
 .card-decide .btn-reject { text-decoration: none; background: var(--gray-50); border: 1px solid var(--gray-300); color: var(--gray-400); }
 
 .card-decide .icon { width: 0.75rem; height: 0.75rem; flex-shrink: 0; }
@@ -331,7 +331,7 @@
 
 /* ---------- Landing shell (V2 PI Dashboard topbar + tab halo) ---------- */
 body.landing-shell {
-  background: var(--surface);
+  background: var(--surface); /* the white container under the tinted topbar; the active tab’s halo runs into it */
 }
 
 .topbar {
@@ -557,7 +557,7 @@ body.landing-shell {
 
 .event-title { font-size: var(--text-body1); line-height: var(--lh-compact-heading); font-weight: 600; color: var(--gray-700); margin: 0; }
 
-.event-meta { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); margin: 2px 0 0; }
+.event-meta { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); margin: var(--space-1) 0 0; }
 
 /* With "Indian Institute of Technology Bombay" under MY IITB (2026-11-24) the brand is wider, so below ~1180 px the
    centred tabs would cover it: the brand takes its own place on the line and the tabs follow. */
@@ -648,3 +648,56 @@ body.landing-shell {
 
 /* Compact value — 0431 · +91 97313 X0431 */
 .page-header h1 { font: var(--role-display-title); } /* Display title — Welcome Anirudha! */
+
+/* Role launcher at index.html (NAV-23, 2026-12-03, user): every cast role on one screen, grouped,
+   one compact row each; a click opens that landing in a new tab. */
+.launcher { min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column;
+  background: var(--page-bg); padding: var(--space-6) var(--space-6) var(--space-4); }
+.launcher-head { display: flex; align-items: center; gap: var(--space-3); max-width: 80rem; width: 100%;
+  margin: 0 auto var(--space-5); }
+.launcher-head img { width: 2.5rem; height: 2.5rem; }
+.launcher-head h1 { margin: 0; font-size: var(--text-h2); line-height: var(--lh-heading); font-weight: 600; color: var(--gray-700); }
+.launcher-head p { margin: 0; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-500); }
+.launcher-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--space-4) var(--space-3);
+  align-items: start; max-width: 80rem; width: 100%; margin: 0 auto; }
+/* Tiles follow the ESTEM approval strip (2026-12-03, user): white tile, grey border, uppercase stage-style
+   group label, grey avatar; hover = the strip's "current" step (teal tint, teal border, teal avatar with a ring). */
+.launcher-group { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.launcher-group h2 { margin: 0 0 var(--space-1); height: 1rem; font-size: 0.625rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; line-height: 1rem; color: var(--gray-400); }
+.launcher-tile { display: grid; grid-template-columns: 2rem minmax(0, 1fr); grid-template-areas: "dot meta" "dot name";
+  column-gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--surface);
+  border: 1px solid var(--gray-200); border-radius: var(--radius-md); text-decoration: none; color: var(--gray-700);
+  transition: border-color .12s, background-color .12s; }
+.launcher-dot { grid-area: dot; align-self: center; width: 2rem; height: 2rem; border-radius: 50%; display: grid;
+  place-items: center; background: var(--teal-500); color: #fff; font-size: var(--text-body2); font-weight: 600;
+}
+.launcher-meta { grid-area: meta; align-self: end; min-width: 0; display: flex; flex-wrap: wrap; column-gap: 0.375rem;
+  font-size: 0.75rem; line-height: 1.35; color: var(--gray-500); }
+.launcher-meta span + span::before { content: "·"; margin-right: 0.375rem; }
+.launcher-name { grid-area: name; align-self: start; min-width: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.3;
+  color: var(--gray-700); overflow-wrap: anywhere; }
+/* Teal avatar always, the rest grey; teal accent on hover (2026-12-03, user). */
+.launcher-tile:hover, .launcher-tile:focus-visible { border-color: var(--teal-500); background: var(--teal-50); outline: none; }
+.launcher-foot { margin: auto 0 0; padding-top: var(--space-4); text-align: center; font-size: var(--text-body2);
+  line-height: var(--lh-supporting-text); color: var(--gray-500); }
+.launcher-foot button { appearance: none; border: none; background: none; padding: 0; font: inherit; color: var(--teal-600);
+  cursor: pointer; text-decoration: underline; }
+@media (max-width: 600px) { .launcher { padding: var(--space-4); } }
+/* Other pages under the roles (NAV-23, 2026-12-11, user): localhost only; Standalone | External, two columns;
+   one row per page, same border and teal hover as the role tiles. */
+.launcher-pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3);
+  align-items: start; max-width: 80rem; width: 100%; margin: var(--space-6) auto 0; }
+.launcher-pages[hidden] { display: none; }
+.launcher-links { display: flex; flex-direction: column; gap: var(--space-1); }
+.launcher-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name status" "meta status";
+  column-gap: var(--space-3); padding: var(--space-2) var(--space-4); background: var(--surface);
+  border: 1px solid var(--gray-200); border-radius: var(--radius-md); text-decoration: none; color: var(--gray-700);
+  transition: border-color .12s, background-color .12s; }
+.launcher-link:hover, .launcher-link:focus-visible { border-color: var(--teal-500); background: var(--teal-50); outline: none; }
+.launcher-link-name { grid-area: name; font-size: var(--text-body2); font-weight: 600; line-height: 1.35; }
+.launcher-link-meta { grid-area: meta; margin: 0; font-size: 0.75rem; line-height: 1.35; color: var(--gray-500); overflow-wrap: anywhere; }
+.launcher-status { grid-area: status; align-self: center; font-size: 0.75rem; color: var(--gray-500); white-space: nowrap; }
+.launcher-status.is-up { color: var(--teal-600); font-weight: 600; }
+.server-links { display: contents; }
+@media (max-width: 700px) { .launcher-pages { grid-template-columns: 1fr; } }

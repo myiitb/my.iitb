@@ -222,6 +222,8 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 }
 
 /* Profile header: photo | name + metadata + since-tags | contact & IDs | pencil */
+/* Profile home card: 24 px on every side, as Abhikalpa pads a card (space-5; user, 10 Dec). */
+.fsa-fields-card:has(> .fsa-profile-card > .fsa-home-header) { padding: var(--space-5); }
 .fsa-profile-card { display: flex; align-items: flex-start; gap: var(--space-3); }
 
 .fsa-profile-header {
@@ -339,7 +341,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
   background: linear-gradient(var(--tone-bg), var(--surface) 70%);
   border: 1px solid var(--gray-200);
   border-top: 3px solid var(--tone);
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   color: var(--gray-700);
   text-decoration: none;
 }
@@ -348,7 +350,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 
 .fsa-stat-card .fsa-stat-label { font-size: var(--text-body2); line-height: var(--lh-body); color: var(--gray-500); margin-top: var(--space-1); }
 
-.fsa-stat-card .fsa-stat-meta { font-size: var(--text-body2); line-height: var(--lh-body); color: var(--gray-400); white-space: nowrap; }
+.fsa-stat-card .fsa-stat-meta { margin-top: var(--space-1); font-size: var(--text-body2); line-height: var(--lh-body); color: var(--gray-400); white-space: nowrap; }
 
 .fsa-stat-card.is-link:hover { border-color: var(--teal-500); border-top-color: var(--tone); }
 
@@ -359,11 +361,11 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
    the figure (h2, DM Mono 400 like every amount) and the words (body2, DM Sans). */
 .fsa-profile-stats.is-new { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-3); }
 
-.fsa-profile-stats.is-new .fsa-stat-card { width: auto; min-width: 0; min-height: 0; padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--gray-300); border-radius: var(--radius-md); }
+.fsa-profile-stats.is-new .fsa-stat-card { width: auto; min-width: 0; min-height: 0; padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-lg); }
 
 .fsa-profile-stats.is-new .fsa-stat-card.is-link:hover { border-color: var(--teal-500); }
 
-.fsa-profile-stats.is-new .fsa-stat-value { font-family: var(--font-mono); font-weight: 400; color: var(--teal-600); text-align: right; }
+.fsa-profile-stats.is-new .fsa-stat-value { font-weight: 400; color: var(--teal-600); text-align: right; }
 
 .fsa-profile-stats.is-new .fsa-stat-label { font-weight: 500; color: var(--gray-700); }
 
@@ -403,7 +405,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
   background: var(--surface);
   border: 1px solid var(--gray-200);
   border-radius: var(--radius-lg);
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-5); /* Abhikalpa card padding 24 (10 Dec) */
   margin-top: 0;
 }
 
@@ -570,7 +572,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 
 .fsa-chip:has(input:focus-visible) { outline: 2px solid var(--teal-500); outline-offset: 2px; }
 
-.fsa-chip-count { font-family: var(--font-mono); font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-value); color: var(--gray-400); }
+.fsa-chip-count { font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-value); color: var(--gray-400); }
 
 .fsa-chip.is-empty,
 .fsa-chip.is-empty:has(input:checked) { border-color: var(--gray-200); background: var(--surface); color: var(--gray-400); }
@@ -639,6 +641,9 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 /* Found information: Reject · Edit · Approve on each row; Edit opens the record's fields under it. */
 .data-table th.fsa-actions-col,
 .data-table td.fsa-actions-col { width: 1%; white-space: nowrap; }
+/* Its hidden "Actions" heading stays inside the cell — unanchored, it was placed against the window and made the
+   whole page scroll 170–210 px past its bottom on desktop (10 Dec). */
+.data-table th.fsa-actions-col { position: relative; }
 
 .fsa-row-actions { display: flex; gap: var(--space-2); justify-content: flex-end; }
 
@@ -668,7 +673,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 
 .fsa-menu {
   position: absolute; top: 100%; left: 0; margin-top: var(--space-1); width: 22rem; z-index: 15;
-  background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-md);
+  background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-menu); box-shadow: var(--shadow-menu);
   padding: var(--space-1) 0; display: flex; flex-direction: column;
 }
 
@@ -701,3 +706,219 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 .fsa-card-line svg { width: 0.75rem; height: 0.75rem; }
 
 .fsa-card-x { appearance: none; border: none; background: transparent; color: var(--gray-500); cursor: pointer; padding: 0 var(--space-1); font-size: var(--text-body1); line-height: var(--lh-compact-text); }
+
+/* Previous year reports with plans (2026-12-02, LIST-23): plan text reads as table text, not as a discussion post;
+   next year's plan is an open text box; View is a teal icon button, Download / Edit outline icon buttons. */
+.fsa-plan .disc-text, .fsa-plan .disc-who, .fsa-plan .disc-more { font: inherit; }
+.fsa-plan .disc-text { color: inherit; }
+.fsa-plan .disc-who { font-weight: 500; }
+.fsa-plan-input { width: 100%; box-sizing: border-box; resize: vertical; }
+/* Plan, then contribution, in one cell (LIST-23, 2026-12-10). */
+.fsa-thread { display: flex; flex-direction: column; gap: var(--space-2); }
+/* "… more" sits over the end of the 2nd line: it takes the row's own colour (striped and hover rows too), 10 Dec. */
+#annual-reports td:has(.fsa-thread), #annual-reports .fsa-thread, #annual-reports .fsa-plan, #annual-reports .fsa-plan .disc-more { background: inherit; }
+.fsa-plan-edit-actions { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+.fsa-report-actions { display: flex; align-items: center; gap: var(--space-2); }
+.fsa-report-icon { padding: var(--space-1) var(--space-2); }
+.fsa-report-icon .icon { width: 0.9375rem; height: 0.9375rem; flex-shrink: 0; }
+.fsa-status-date { margin-top: var(--space-1); }
+/* Disabled (Submit until the plan is written): DS disabled look — #E5E7EB bg, #9CA3AF text, not-allowed (as .btn-primary:disabled) */
+.btn-accept:disabled, .btn-accept[disabled] { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; }
+
+/* ── Profile home, draft 2026-12-08 (AJ 7 Dec + Jake 8 Dec; ?profile=old shows the 2 Dec cards).
+   Header: IITB info | research IDs + figures | leadership and translation, split by hairlines.
+   Two cards under it, each as wide as three of the old six stat cards (same grid gap): list on top, a grey band of
+   counts under it (a band, not a card in a card), View all at the foot. No card headings. */
+.fsa-home-header {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  /* Parts in columns 1 · 3 · 5, the dividers in 2 · 4. Gutters are fixed at 48 px, 24 each side of the line (Abhikalpa
+     space-5; user, 10 Dec); research is only as wide as its text (the full ORCID iD sets it; the addresses end where it ends — user, 10 Dec);
+     spare width goes first to the photo part (photo up to 154 px), the rest to the counts — the counts give up their
+     space, not the photo (user, 10 Dec); neither is narrower than its content. */
+  grid-template-columns: minmax(min-content, max-content) 3rem max-content 3rem minmax(max-content, 1fr);
+  gap: var(--space-5) 0;
+  align-items: stretch;
+}
+.fsa-home-header > .fsa-home-part:nth-of-type(2) { grid-column: 3; }
+.fsa-home-header > .fsa-home-part:nth-of-type(3) { grid-column: 5; }
+.fsa-home-header::before, .fsa-home-header::after { content: ""; grid-row: 1; width: 1px; justify-self: center; background: var(--gray-100); }
+.fsa-home-header::before { grid-column: 2; }
+.fsa-home-header::after { grid-column: 4; }
+.fsa-home-header:not(:has(> .fsa-home-part:nth-of-type(3)))::after { display: none; }
+/* Photo on the left, full height; name, post, IDs, then email and phone at the foot beside it (user, 10 Dec). */
+.fsa-home-iitb { display: grid; grid-template-columns: minmax(5.625rem, 9.625rem) max-content; grid-template-rows: auto 1fr; gap: var(--space-3) var(--space-4); align-items: start; }   /* the text never wraps; the photo takes what is left, 90–154 px */
+.fsa-home-reach { grid-column: 2; align-self: end; }
+/* The photo is passport-shaped (7 : 9) at the top of the header, 90–154 px wide, its room taken from the counts first
+   (user, 10 Dec); the image is cropped to fit. */
+.fsa-home-iitb > .fsa-photo.is-small { grid-row: 1 / -1; align-self: start; position: relative; width: 100%; height: auto; aspect-ratio: 7 / 9; }   /* passport ratio, 35 × 45 mm (user, 10 Dec) */
+.fsa-home-iitb > .fsa-photo.is-small img { position: absolute; inset: 0; }
+.fsa-home-reach .fsa-home-line:last-child { margin-bottom: 0; }
+.fsa-photo.is-small { font-size: var(--text-h3); }
+.fsa-home-who { min-width: 0; }
+.fsa-home-who .fsa-profile-name { margin-bottom: 2px; }
+.fsa-home-line { margin: 0 0 2px; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-500); overflow-wrap: anywhere; }
+.fsa-home-line.is-primary { font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); margin-bottom: var(--space-1); }
+.fsa-mono { color: var(--gray-700); }
+
+/* Figures: number over label (DM Mono teal, like the old stat cards) */
+.fsa-figs { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin-bottom: var(--space-3); }
+.fsa-fig { display: flex; flex-direction: column; min-width: 0; }
+.fsa-fig-value { font-size: var(--text-h3); line-height: var(--lh-card-heading); color: var(--gray-700);   /* figures dark — only the label is a link (user, 10 Dec) */ white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fsa-fig-label { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-500); }
+
+/* Research IDs and links — text only */
+.fsa-id-links { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); font-size: var(--text-body2); line-height: var(--lh-supporting-text); }
+.fsa-id-links a { color: var(--teal-600); text-decoration: none; }
+.fsa-id-links a:hover { text-decoration: underline; }
+.fsa-id-links .is-missing { color: var(--gray-400); }
+
+
+/* The two cards */
+.fsa-home-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); margin-top: var(--space-4); }   /* side by side 24 apart, as Abhikalpa; 16 below the header card (user, 10 Dec) */
+.fsa-home-card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: var(--space-5); min-width: 0; }
+.fsa-home-list { flex: 1; }
+.fsa-home-group { margin: var(--space-2) 0 var(--space-1); font-size: var(--text-body2); line-height: var(--lh-supporting-text); font-weight: 500; color: var(--gray-500); }
+.fsa-home-group:first-child { margin-top: 0; }
+.fsa-home-row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; padding: var(--space-1) 0; border-bottom: 1px solid var(--gray-100); }
+.fsa-home-row.is-two { grid-template-columns: minmax(0, 1fr) auto; }
+.fsa-home-row:last-child { border-bottom: none; }
+.fsa-home-code { font-size: var(--text-body2); color: var(--gray-500); white-space: nowrap; }
+.fsa-home-name { min-width: 0; font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fsa-home-meta { display: block; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); overflow: hidden; text-overflow: ellipsis; }
+.fsa-home-num { font-family: var(--font-mono); font-size: var(--text-body1); color: var(--gray-700); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fsa-home-more { align-self: flex-end; margin-top: var(--space-2); font-size: var(--text-body2); color: var(--teal-600); text-decoration: none; }
+.fsa-home-more:hover { text-decoration: underline; }
+
+/* Apply for promotion — one line with the pending actions, only while the window is open */
+/* Promotion bar (LIST-27): first thing on Profile while applications are open; actions wrap under the text when narrow. */
+.fsa-promo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--teal-100); background: var(--teal-50); border-radius: var(--radius-md); }
+.fsa-promo-line { flex: 1 1 22rem; }
+.fsa-promo-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.fsa-promo-file { display: inline-flex; align-items: center; min-width: 0; max-width: 18rem; font-size: var(--text-body1); }
+.fsa-promo-actions .doc-link { font-size: var(--text-body1); }
+.fsa-promo-line { margin: 0; font-size: var(--text-body1); color: var(--gray-700); }
+
+/* Below 1270 px the three parts do not fit on one line: photo part on top, research and counts under it. */
+@media (max-width: 1270px) {
+  .fsa-home-header { grid-template-columns: minmax(max-content, 1fr) 3rem minmax(max-content, 1fr); }
+  .fsa-home-header .fsa-home-iitb { grid-column: 1 / -1; justify-self: start; }
+  .fsa-home-header > .fsa-home-part:nth-of-type(2) { grid-column: 1; grid-row: 2; }
+  .fsa-home-header > .fsa-home-part:nth-of-type(3) { grid-column: 3; grid-row: 2; }
+  .fsa-home-header::before { display: none; }
+  .fsa-home-header::after { grid-column: 2; grid-row: 2; }
+}
+@media (max-width: 1100px) {
+  .fsa-home-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Profile home, round 2 (Jake 8 Dec): pencil beside the name; current roles by name; top counts on one line;
+   each card = grey box with ≤3 rows, then one-line totals with View all at the end of the line. */
+.fsa-home-nameline { display: flex; align-items: center; gap: var(--space-1); }
+.fsa-home-nameline .fsa-profile-name { margin: 0; }
+.fsa-home-nameline .fsa-profile-edit { margin: 0; }
+.fsa-home-role { margin: 0 0 var(--space-1); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
+.fsa-home-sundry { list-style: none; padding: 0; display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-600); }
+.fsa-sundry-n { color: var(--gray-700); }   /* not teal: not a link (10 Dec) */
+.fsa-home-research .is-gap { margin-top: var(--space-3); }   /* IDs start a little below the figures (user, 10 Dec) */
+.fsa-home-research a, .fsa-home-site { color: var(--teal-600); text-decoration: none; }
+.fsa-home-research a:hover { text-decoration: underline; }
+.fsa-home-research .is-missing { color: var(--gray-400); }
+/* Profile links (Scholar, DBLP, Website) cut with "…" at the column edge (10 Dec). contain: inline-size keeps a long
+   address from widening the column, so the IDs above set its width; the focus ring sits inside so the clip can't hide it. */
+.fsa-home-research dd.is-url { contain: inline-size; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fsa-home-research dd.is-url a:focus-visible { outline-offset: -2px; }
+/* Leadership line (10 Dec): one line, "…" when long, all current roles on hover; then the counts in the IDs' layout */
+.fsa-home-counts { margin-top: var(--space-3); }
+/* Past roles (10 Dec, user): one plain list under the counts — past headships and chair / convenor roles, newest first */
+.fsa-home-past { width: 0; min-width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); /* 24 px above, set apart from the counts (user, 10 Dec) */
+  row-gap: var(--space-1); margin-top: var(--space-5); font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-700); }
+/* Years in brackets at the end of the role, grey (10 Dec, user) */
+.fsa-home-past .fsa-home-past-years { color: var(--gray-500); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fsa-home-past .fsa-home-past-body { white-space: nowrap; }   /* the body ("IDC School of Design") never splits (user, 10 Dec) */
+.fsa-home-past .fsa-home-past-item b { font-weight: 600; }   /* designation semibold, body regular (10 Dec, user) */
+/* SAP / Legacy / LDAP: labels in one column so the IDs start at the same place (10 Dec) */
+.fsa-home-ids { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--space-4); row-gap: 2px; margin: 0 0 2px;
+  font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-500); }
+.fsa-home-ids dt, .fsa-home-ids dd { margin: 0; }
+.fsa-home-ids dd { overflow-wrap: anywhere; }
+/* Profile header type scale (10 Dec, Jake): 14 px is the smallest, then up — 14 for the details, links, IDs and
+   figures; 16 for post · unit and current roles; 20 for the name. Scoped to the header; other cards keep theirs. */
+.fsa-home-header .fsa-home-line, .fsa-home-header .fsa-home-ids, .fsa-home-header .fsa-id-links,
+.fsa-home-header .fsa-home-sundry, .fsa-home-header .fsa-home-past { font-size: var(--text-body1); line-height: var(--lh-interface-body); }
+.fsa-home-header .fsa-home-role { font-size: var(--text-h3); line-height: var(--lh-card-heading); }   /* 14 px everywhere else in the header, post · unit included (10 Dec, Jake) */
+.fsa-home-header .fsa-profile-name { font-size: var(--text-subsection); line-height: var(--lh-subsection-title); }
+.fsa-dot { color: var(--gray-300); }
+/* Grey box of rows inside the card (tried without it after AJ review 10 Dec, put back the same day — user) */
+.fsa-home-box { display: flex; flex-direction: column; background: var(--gray-50); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-4); }
+.fsa-home-box .fsa-home-row { border-bottom-color: var(--gray-200); }
+.fsa-home-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-1); margin: var(--space-2) 0 0; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-600); }
+.fsa-home-sum .fsa-home-more { margin: 0 0 0 auto; }
+
+/* Profile home, round 3 (10 Dec): the totals are a strip of figures, each a link to the table it counts — no View all
+   (one View all under figures of different things could not say which it opens). ?cards=line keeps round 2's lines;
+   ?cards=top puts the strip above the box. The box stretches so both cards' strips sit on one line. */
+.fsa-home-card > .fsa-home-box { flex: 1; }
+.fsa-home-figs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-3); margin: var(--space-4) 0 0; }
+.fsa-home-card > .fsa-home-figs:first-child { margin: 0 0 var(--space-4); }
+.fsa-fig.is-link { color: inherit; text-decoration: none; border-radius: var(--radius-sm); }
+.fsa-fig.is-link:hover .fsa-fig-label,
+.fsa-fig.is-link:focus-visible .fsa-fig-label { text-decoration: underline; }
+.fsa-fig.is-link:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+/* Links look like links (AJ review 10 Dec): a figure's label is in the link colour, underlined; so are View all and
+   the header's profile links. */
+.fsa-fig.is-link .fsa-fig-label { color: var(--teal-600); text-decoration: underline; text-underline-offset: 2px; }
+.fsa-fig.is-link:hover .fsa-fig-label { color: var(--teal-700); }
+.fsa-home-more, .fsa-home-research a, .fsa-home-site { text-decoration: underline; text-underline-offset: 2px; }
+.fsa-home-more:hover, .fsa-home-research a:hover, .fsa-home-site:hover { color: var(--teal-700); }
+/* The card's one link, right under its list */
+.fsa-home-foot { margin: auto 0 0; padding-top: var(--space-2); text-align: right; }
+.fsa-home-foot .fsa-home-more { margin: 0; }
+.fsa-home-group { margin-top: var(--space-4); font-weight: 600; color: var(--gray-700); }
+/* A real profile photo (10 Dec): fills the same box, no dashed border */
+.fsa-photo.has-img { border: none; background: var(--gray-100); overflow: hidden; }
+.fsa-photo.has-img img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+
+/* Your CV section (AJ review 10 Dec, user): a section heading, a white container with Upload / Download CV, then the
+   CV's tables. Sections sit further apart than the blocks inside one (Pradyumna: a bigger gap between sections). */
+.fsa-cv-section { margin-top: var(--space-6); }
+.fsa-cv-section > .fsa-block:first-child { margin-top: 0; }
+.fsa-cv-heading { margin: 0 0 var(--space-3); font-size: var(--text-subsection); line-height: var(--lh-subsection-title); font-weight: 600; color: var(--gray-700); }
+.fsa-cv-card { margin-top: 0; padding: var(--space-4) var(--space-5); background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-lg); }
+#found-info { margin-top: var(--space-4); }   /* a block inside Your CV (user, 10 Dec) */
+
+/* Header (Pradyumna, 10 Dec): one label style and one value style in all three parts — labels grey, values dark — and
+   a bigger gap between groups (name · IDs · contact; links · figures) than between rows. */
+.fsa-home-header .fsa-home-ids dt { color: var(--gray-500); }
+.fsa-home-header .fsa-home-ids dd { color: var(--gray-700); }
+/* Plain values semibold — SAP / Legacy / LDAP, figures, counts; links and "Not added" stay regular (user, 10 Dec). */
+.fsa-home-header .fsa-home-ids dd:not(:has(a)):not(.is-missing) { font-weight: 600; }
+.fsa-home-header .fsa-home-who > .fsa-home-ids { margin: var(--space-3) 0 0; }
+
+/* Chair professorship (user, 10 Dec): its own card under the Academics / Projects cards. */
+.fsa-promo-wrap { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin-top: var(--space-4); background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5); }   /* a regular card like the Academics / Projects ones above, 16 below them, 16 top and bottom inside: the line at the left, Apply at the right (user, 10 Dec; UI-62) */
+.fsa-promo-wrap > .fsa-promo { flex: 1 1 100%; }
+.fsa-promo-wrap > .fsa-promo[hidden] { display: none; }
+.fsa-promo-note { font-size: var(--text-body1); line-height: var(--lh-interface-body); color: var(--gray-700); }   /* the line carries the message now the button just says Apply (user, 10 Dec) */
+
+/* Fold Research outputs' sub-items (user, 10 Dec; NAV-26): a chevron at the item's right, open by default. */
+.nav-row { position: relative; }
+.nav-row > .nav-item { padding-right: calc(var(--space-3) + 1.5rem); white-space: nowrap; }
+.nav-sub-toggle { position: absolute; top: 50%; right: var(--space-2); transform: translateY(-50%); display: inline-flex;
+  align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--gray-400); cursor: pointer; }
+.nav-sub-toggle:hover { background: var(--gray-100); color: var(--gray-700); }
+.nav-sub-toggle .icon { width: 1rem; height: 1rem; transition: transform 0.15s ease; }
+.nav-sub-toggle[aria-expanded="false"] .icon { transform: rotate(-90deg); }
+
+/* Header counts open their tables (user, 10 Dec): the label is the link (link colour, underlined), the number stays dark. */
+.fsa-home-header .fsa-count-link { color: var(--teal-600); text-decoration: underline; text-underline-offset: 2px; }
+.fsa-home-header .fsa-count-link:hover { color: var(--teal-700); }
+
+/* Profile top gap (user, 10 Dec): the "Profile" heading is visually hidden, so its 16 margin plus the main's 32 left
+   48 above the header card. Here the card starts 24 below the top bar — the same step as the card gaps. Other views
+   keep the 32 (their sticky toolbar's top: -1.75rem depends on it). */
+.app-main:has(> .fsa-page[data-panel="profile"]:not([hidden])) { padding-top: var(--space-5); }
+.fsa-page[data-panel="profile"] > .main-heading { margin-bottom: 0; }
+.fsa-page[data-panel="profile"] > #personal-details { margin-top: 0; }

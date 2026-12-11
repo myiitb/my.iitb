@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "seedRevision": "2026-11-27.2",
+  "seedRevision": "2026-12-11.2",
   "updated": "2026-11-16",
   "description": "MyIITB Prototype V3 — single runtime seed. Boot into one shared store; roles are views of the same data. No Excel.",
   "storageKeys": {
@@ -168,7 +168,7 @@
           "Today",
           "Campus",
           "Employee",
-          "MOUs"
+          "IRCC"
         ],
         "landingDefaultTab": "Today",
         "welcomeName": "Manisha",
@@ -193,7 +193,7 @@
           "Today",
           "Campus",
           "Employee",
-          "IPR"
+          "IRCC"
         ],
         "landingDefaultTab": "Today",
         "welcomeName": "Pallavi",
@@ -212,8 +212,7 @@
           "Today",
           "Campus",
           "Employee",
-          "IPR",
-          "MOUs"
+          "IRCC"
         ],
         "landingDefaultTab": "Today",
         "welcomeName": "Neha",
@@ -232,7 +231,7 @@
           "Today",
           "Campus",
           "Employee",
-          "Accounts"
+          "IRCC"
         ],
         "landingDefaultTab": "Today",
         "welcomeName": "Prakash",
@@ -251,7 +250,7 @@
           "Today",
           "Campus",
           "Employee",
-          "Accounts"
+          "IRCC"
         ],
         "landingDefaultTab": "Today",
         "welcomeName": "Rekha",
@@ -270,7 +269,7 @@
           "Today",
           "Campus",
           "Employee",
-          "Admin"
+          "IRCC"
         ],
         "landingDefaultTab": "Today",
         "welcomeName": "Jyoti",
@@ -390,6 +389,7 @@
       "clientName": "Department of Science & Technology",
       "clientType": "Government",
       "nationality": "Indian",
+      "clientAddress": "Technology Bhavan, New Mehrauli Road, New Delhi 110016",
       "contactPerson": "Dr. S. Ramamurthy, Director",
       "contactPhone": "011-2345xxxx",
       "contactEmail": "contact@dst.gov.in",
@@ -496,6 +496,7 @@
       "clientName": "Department of Biotechnology",
       "clientType": "Government",
       "nationality": "Indian",
+      "clientAddress": "Block 2, 7th Floor, CGO Complex, Lodhi Road, New Delhi 110003",
       "contactPerson": "Dr. Neha Sharma, Programme Officer",
       "contactPhone": "011-2436xxxx",
       "contactEmail": "neha.sharma@dbt.nic.in",
@@ -602,6 +603,7 @@
       "clientName": "Larsen & Toubro",
       "clientType": "Indian Industry",
       "nationality": "Indian",
+      "clientAddress": "L&T House, N. M. Marg, Ballard Estate, Mumbai 400001",
       "contactPerson": "Priya Menon, Project Manager",
       "contactPhone": "022-6666xxxx",
       "contactEmail": "priya.menon@larsentoubro.com",
@@ -699,7 +701,8 @@
         "amount": "₹2,09,568",
         "part": "Full amount",
         "sentOn": "30 Oct 2026"
-      }
+      },
+      "piDays": 8
     },
     {
       "id": "seed-proj-consultancy-198",
@@ -716,6 +719,7 @@
       "clientName": "Mahindra & Mahindra",
       "clientType": "Indian Industry",
       "nationality": "Indian",
+      "clientAddress": "Gateway Building, Apollo Bunder, Mumbai 400001",
       "contactPerson": "Rajesh Kulkarni, Plant Head",
       "contactPhone": "020-6789xxxx",
       "contactEmail": "rajesh.kulkarni@mahindra.com",
@@ -813,7 +817,8 @@
         "amount": "₹4,19,136",
         "part": "Full amount",
         "sentOn": "14 Oct 2026"
-      }
+      },
+      "piDays": 13
     },
     {
       "id": "seed-proj-sponsored-118",
@@ -831,6 +836,7 @@
       "clientName": "Department of Science and Technology",
       "clientType": "Government",
       "nationality": "Indian",
+      "clientAddress": "Technology Bhavan, New Mehrauli Road, New Delhi 110016",
       "contactPerson": "Dr. Meera Nair, Scientist E",
       "contactPhone": "011-2659xxxx",
       "contactEmail": "meera.nair@dst.gov.in",
@@ -935,6 +941,7 @@
       "clientName": "Anusandhan National Research Foundation",
       "clientType": "Government",
       "nationality": "Indian",
+      "clientAddress": "Vasant Square Mall, Plot A, Sector B, Pocket 5, Vasant Kunj, New Delhi 110070",
       "contactPerson": "—",
       "contactPhone": "—",
       "contactEmail": "—",
@@ -995,82 +1002,6 @@
       "withSince": "8 Nov 2026"
     },
     {
-      "id": "seed-dean-377",
-      "code": "DRP/377/2026",
-      "title": "5G Testbed for Rural Broadband",
-      "typeLabel": "Sponsored",
-      "status": "active",
-      "statusLabel": "Active",
-      "statusNote": "Ends Mar 2029",
-      "pi": "Abhay Karandikar",
-      "piCode": "P19949",
-      "dept": "Electrical Engineering",
-      "agency": "DST",
-      "clientName": "Department of Science & Technology",
-      "clientType": "Government",
-      "nationality": "Indian",
-      "contactPerson": "—",
-      "contactPhone": "—",
-      "contactEmail": "—",
-      "agreementType": "Specific agreement",
-      "mouRequired": true,
-      "mouStatus": "Yes — Active (MOU/2026/377)",
-      "duration": "3 Years",
-      "endDate": "31 Mar 2029",
-      "ethics": "Not Required",
-      "facilities": [],
-      "instituteResources": {
-        "additionalSpace": "nil",
-        "computingResources": "nil",
-        "equipmentFacilities": "nil",
-        "technicalStaff": "nil"
-      },
-      "coPis": [],
-      "coi": "No",
-      "brief": "Field testbed for low-cost 5G broadband in villages around Palghar.",
-      "total": "₹96,00,000",
-      "balance": "₹61,00,000",
-      "allotted": "₹96,00,000",
-      "dealingStaff": "Rekha Nair",
-      "dealingStaffEmail": "rekha.nair@iitb.ac.in",
-      "dealingStaffPhone": "Ext. 0497",
-      "staff": "",
-      "submittedAt": "12 Mar 2026",
-      "viewers": [
-        "PI",
-        "Co-PI"
-      ],
-      "coPiInvites": [],
-      "budgetLines": [
-        {
-          "label": "Equipment",
-          "amount": "₹24,00,000"
-        },
-        {
-          "label": "Non-Equipment",
-          "amount": "₹28,00,000"
-        },
-        {
-          "label": "Salary Component",
-          "amount": "₹28,00,000"
-        },
-        {
-          "label": "Overheads @ 20%",
-          "amount": "₹16,00,000"
-        },
-        {
-          "label": "Total",
-          "amount": "₹96,00,000"
-        }
-      ],
-      "commentLog": [],
-      "fictionalSeed": true,
-      "invoice": {
-        "fictional": true,
-        "notSent": true
-      }
-    },
-    {
       "id": "seed-dean-388",
       "code": "DRP/388/2026",
       "title": "Additive Manufacturing of Turbine Blades",
@@ -1085,6 +1016,7 @@
       "clientName": "Anusandhan National Research Foundation",
       "clientType": "Government",
       "nationality": "Indian",
+      "clientAddress": "Vasant Square Mall, Plot A, Sector B, Pocket 5, Vasant Kunj, New Delhi 110070",
       "contactPerson": "—",
       "contactPhone": "—",
       "contactEmail": "—",
@@ -1157,6 +1089,7 @@
       "clientName": "Council of Scientific & Industrial Research",
       "clientType": "Government",
       "nationality": "Indian",
+      "clientAddress": "Anusandhan Bhawan, 2 Rafi Marg, New Delhi 110001",
       "contactPerson": "—",
       "contactPhone": "—",
       "contactEmail": "—",
@@ -1235,6 +1168,7 @@
       "clientName": "Tata Steel Ltd",
       "clientType": "Indian Company",
       "nationality": "Indian",
+      "clientAddress": "Bombay House, 24 Homi Mody Street, Fort, Mumbai 400001",
       "contactPerson": "—",
       "contactPhone": "—",
       "contactEmail": "—",
@@ -1306,176 +1240,6 @@
       "withSince": "8 Nov 2026"
     },
     {
-      "id": "seed-dean-241",
-      "code": "DRC/241/2026",
-      "title": "Structural Health Monitoring of Jetty Piles",
-      "typeLabel": "Consultancy",
-      "status": "active",
-      "statusLabel": "Active",
-      "statusNote": "4 months left",
-      "pi": "Albert Thomas",
-      "piCode": "P32287",
-      "dept": "Civil Engineering",
-      "agency": "Reliance Industries Ltd",
-      "clientName": "Reliance Industries Ltd",
-      "clientType": "Indian Company",
-      "nationality": "Indian",
-      "contactPerson": "—",
-      "contactPhone": "—",
-      "contactEmail": "—",
-      "agreementType": "Specific agreement",
-      "mouRequired": true,
-      "mouStatus": "Yes — Active (MOU/2024/150)",
-      "duration": "1 Year",
-      "endDate": "15 Mar 2027",
-      "ethics": "Not Required",
-      "facilities": [],
-      "instituteResources": {
-        "additionalSpace": "nil",
-        "computingResources": "nil",
-        "equipmentFacilities": "nil",
-        "technicalStaff": "nil"
-      },
-      "coPis": [],
-      "coi": "No",
-      "brief": "Sensors and a quarterly report on the jetty piles at Jamnagar.",
-      "total": "₹25,34,640",
-      "balance": "₹4,20,000",
-      "allotted": "₹25,34,640",
-      "dealingStaff": "Rekha Nair",
-      "dealingStaffEmail": "rekha.nair@iitb.ac.in",
-      "dealingStaffPhone": "Ext. 0497",
-      "staff": "",
-      "submittedAt": "20 Feb 2026",
-      "viewers": [
-        "PI",
-        "Co-PI"
-      ],
-      "coPiInvites": [],
-      "budgetLines": [
-        {
-          "label": "Fees",
-          "amount": "₹15,00,000",
-          "note": "Includes: Consultant Fee (CF), CPTS, Licensing Fee (LF) — 30% institutional share"
-        },
-        {
-          "label": "Project staff & allowances",
-          "amount": "₹2,40,000",
-          "note": "Includes: Project Staff Salaries (PSS) + HRA / OCA"
-        },
-        {
-          "label": "Operational & external services",
-          "amount": "₹3,00,000",
-          "note": "Includes: External Services (ES < 40% of total) + Operational Expenses (OE)"
-        },
-        {
-          "label": "Overheads (20% of PSS, ES, OE)",
-          "amount": "₹1,08,000"
-        },
-        {
-          "label": "Net Project Cost",
-          "amount": "₹21,48,000"
-        },
-        {
-          "label": "GST 18%",
-          "amount": "₹3,86,640"
-        },
-        {
-          "label": "Total Project Cost",
-          "amount": "₹25,34,640"
-        }
-      ],
-      "commentLog": [],
-      "fictionalSeed": true,
-      "invoice": {
-        "fictional": true,
-        "no": "INV/2026/0421",
-        "amount": "₹12,67,320",
-        "part": "Instalment 1 of 2",
-        "sentOn": "20 Oct 2026",
-        "paidOn": "4 Nov 2026"
-      }
-    },
-    {
-      "id": "seed-dean-355",
-      "code": "DRP/355/2025",
-      "title": "Neutron Detectors from 2D Materials",
-      "typeLabel": "Sponsored",
-      "status": "active",
-      "statusLabel": "Active",
-      "statusNote": "2 months left",
-      "pi": "Aftab Alam",
-      "piCode": "P51848",
-      "dept": "Physics",
-      "agency": "BRNS",
-      "clientName": "Board of Research in Nuclear Sciences",
-      "clientType": "Government",
-      "nationality": "Indian",
-      "contactPerson": "—",
-      "contactPhone": "—",
-      "contactEmail": "—",
-      "agreementType": "Standard Terms & Conditions",
-      "mouRequired": false,
-      "mouStatus": "Not required",
-      "duration": "2 Years",
-      "endDate": "30 Jan 2027",
-      "ethics": "Not Required",
-      "facilities": [],
-      "instituteResources": {
-        "additionalSpace": "nil",
-        "computingResources": "nil",
-        "equipmentFacilities": "nil",
-        "technicalStaff": "nil"
-      },
-      "coPis": [],
-      "coi": "No",
-      "brief": "Thin-film neutron detectors built from boron-rich 2D materials.",
-      "total": "₹27,00,000",
-      "balance": "₹3,00,000",
-      "allotted": "₹27,00,000",
-      "dealingStaff": "Rekha Nair",
-      "dealingStaffEmail": "rekha.nair@iitb.ac.in",
-      "dealingStaffPhone": "Ext. 0497",
-      "staff": "",
-      "submittedAt": "6 Jan 2025",
-      "viewers": [
-        "PI",
-        "Co-PI"
-      ],
-      "coPiInvites": [],
-      "budgetLines": [
-        {
-          "label": "Equipment",
-          "amount": "₹6,75,000"
-        },
-        {
-          "label": "Non-Equipment",
-          "amount": "₹7,87,500"
-        },
-        {
-          "label": "Salary Component",
-          "amount": "₹7,87,500"
-        },
-        {
-          "label": "Overheads @ 20%",
-          "amount": "₹4,50,000"
-        },
-        {
-          "label": "Total",
-          "amount": "₹27,00,000"
-        }
-      ],
-      "commentLog": [],
-      "fictionalSeed": true,
-      "invoice": {
-        "fictional": true,
-        "no": "INV/2026/0451",
-        "amount": "₹9,00,000",
-        "part": "Instalment 2 of 3",
-        "sentOn": "3 Nov 2026"
-      }
-    },
-    {
       "id": "seed-dean-362",
       "code": "DRP/362/2026",
       "title": "Gut Microbiome Atlas of Western India",
@@ -1490,6 +1254,7 @@
       "clientName": "Department of Biotechnology",
       "clientType": "Government",
       "nationality": "Indian",
+      "clientAddress": "Block 2, 7th Floor, CGO Complex, Lodhi Road, New Delhi 110003",
       "contactPerson": "—",
       "contactPhone": "—",
       "contactEmail": "—",
@@ -1546,320 +1311,6 @@
       ],
       "commentLog": [],
       "fictionalSeed": true
-    },
-    {
-      "id": "seed-dean-310",
-      "code": "DRP/310/2023",
-      "title": "Solar Dryers for Smallholder Farmers",
-      "typeLabel": "Sponsored",
-      "status": "closed",
-      "statusLabel": "Closed",
-      "statusNote": "",
-      "pi": "A. W. Date",
-      "piCode": "P79574",
-      "dept": "Centre for Technology Alternatives for Rural Areas",
-      "agency": "MeitY",
-      "clientName": "Ministry of Electronics & IT",
-      "clientType": "Government",
-      "nationality": "Indian",
-      "contactPerson": "—",
-      "contactPhone": "—",
-      "contactEmail": "—",
-      "agreementType": "Specific agreement",
-      "mouRequired": true,
-      "mouStatus": "Yes — Active (MOU/2023/066)",
-      "duration": "3 Years",
-      "endDate": "30 Jun 2026",
-      "ethics": "Not Required",
-      "facilities": [],
-      "instituteResources": {
-        "additionalSpace": "nil",
-        "computingResources": "nil",
-        "equipmentFacilities": "nil",
-        "technicalStaff": "nil"
-      },
-      "coPis": [],
-      "coi": "No",
-      "brief": "Low-cost solar dryers with sensor logging, field-tested in Nashik.",
-      "total": "₹15,00,000",
-      "balance": "₹0",
-      "allotted": "₹15,00,000",
-      "dealingStaff": "Rekha Nair",
-      "dealingStaffEmail": "rekha.nair@iitb.ac.in",
-      "dealingStaffPhone": "Ext. 0497",
-      "staff": "",
-      "submittedAt": "10 May 2023",
-      "viewers": [
-        "PI",
-        "Co-PI"
-      ],
-      "coPiInvites": [],
-      "budgetLines": [
-        {
-          "label": "Equipment",
-          "amount": "₹3,75,000"
-        },
-        {
-          "label": "Non-Equipment",
-          "amount": "₹4,37,500"
-        },
-        {
-          "label": "Salary Component",
-          "amount": "₹4,37,500"
-        },
-        {
-          "label": "Overheads @ 20%",
-          "amount": "₹2,50,000"
-        },
-        {
-          "label": "Total",
-          "amount": "₹15,00,000"
-        }
-      ],
-      "commentLog": [],
-      "fictionalSeed": true
-    },
-    {
-      "id": "seed-dean-415",
-      "code": "DRP/415/2026",
-      "title": "Monsoon Extremes Forecasting with AI",
-      "typeLabel": "Sponsored",
-      "status": "awaiting-dean",
-      "statusLabel": "Waiting for Dean's approval",
-      "statusNote": "",
-      "pi": "Akshaya C. Nikumbh",
-      "piCode": "P34047",
-      "dept": "Climate Studies",
-      "agency": "ANRF",
-      "clientName": "Anusandhan National Research Foundation",
-      "clientType": "Government",
-      "nationality": "Indian",
-      "contactPerson": "—",
-      "contactPhone": "—",
-      "contactEmail": "—",
-      "agreementType": "Standard Terms & Conditions",
-      "mouRequired": false,
-      "mouStatus": "Not required",
-      "duration": "3 Years",
-      "endDate": "31 Oct 2029",
-      "ethics": "Not Required",
-      "facilities": [],
-      "instituteResources": {
-        "additionalSpace": "nil",
-        "computingResources": "nil",
-        "equipmentFacilities": "nil",
-        "technicalStaff": "nil"
-      },
-      "coPis": [],
-      "coi": "No",
-      "brief": "Machine-learning forecasts of extreme rainfall days for Mumbai and the Konkan coast.",
-      "total": "₹39,00,000",
-      "balance": "—",
-      "allotted": "—",
-      "dealingStaff": "",
-      "dealingStaffEmail": "",
-      "dealingStaffPhone": "",
-      "staff": "",
-      "submittedAt": "30 Oct 2026",
-      "viewers": [
-        "PI",
-        "Co-PI"
-      ],
-      "coPiInvites": [],
-      "budgetLines": [
-        {
-          "label": "Equipment",
-          "amount": "₹9,75,000"
-        },
-        {
-          "label": "Non-Equipment",
-          "amount": "₹11,37,500"
-        },
-        {
-          "label": "Salary Component",
-          "amount": "₹11,37,500"
-        },
-        {
-          "label": "Overheads @ 20%",
-          "amount": "₹6,50,000"
-        },
-        {
-          "label": "Total",
-          "amount": "₹39,00,000"
-        }
-      ],
-      "commentLog": [],
-      "fictionalSeed": true,
-      "pendingWith": "dean",
-      "withSince": "7 Nov 2026"
-    },
-    {
-      "id": "seed-dean-250",
-      "code": "DRC/250/2026",
-      "title": "Land-Use Mapping for the Metro Corridor",
-      "typeLabel": "Consultancy",
-      "status": "active",
-      "statusLabel": "Active",
-      "statusNote": "Ends Jun 2027",
-      "pi": "Alok Porwal",
-      "piCode": "P89494",
-      "dept": "Centre of Studies in Resources Engineering",
-      "agency": "Mumbai Metropolitan Region Development Authority",
-      "clientName": "Mumbai Metropolitan Region Development Authority",
-      "clientType": "Government",
-      "nationality": "Indian",
-      "contactPerson": "—",
-      "contactPhone": "—",
-      "contactEmail": "—",
-      "agreementType": "Standard Terms & Conditions",
-      "mouRequired": false,
-      "mouStatus": "Not required",
-      "duration": "1 Year",
-      "endDate": "30 Jun 2027",
-      "ethics": "Not Required",
-      "facilities": [],
-      "instituteResources": {
-        "additionalSpace": "nil",
-        "computingResources": "nil",
-        "equipmentFacilities": "nil",
-        "technicalStaff": "nil"
-      },
-      "coPis": [],
-      "coi": "No",
-      "brief": "Satellite land-use maps along the planned Metro Line 11 corridor.",
-      "total": "₹11,65,840",
-      "balance": "₹3,80,000",
-      "allotted": "₹11,65,840",
-      "dealingStaff": "Rekha Nair",
-      "dealingStaffEmail": "rekha.nair@iitb.ac.in",
-      "dealingStaffPhone": "Ext. 0497",
-      "staff": "",
-      "submittedAt": "3 Jun 2026",
-      "viewers": [
-        "PI",
-        "Co-PI"
-      ],
-      "coPiInvites": [],
-      "budgetLines": [
-        {
-          "label": "Fees",
-          "amount": "₹7,00,000",
-          "note": "Includes: Consultant Fee (CF), CPTS, Licensing Fee (LF) — 30% institutional share"
-        },
-        {
-          "label": "Project staff & allowances",
-          "amount": "₹1,50,000",
-          "note": "Includes: Project Staff Salaries (PSS) + HRA / OCA"
-        },
-        {
-          "label": "Operational & external services",
-          "amount": "₹90,000",
-          "note": "Includes: External Services (ES < 40% of total) + Operational Expenses (OE)"
-        },
-        {
-          "label": "Overheads (20% of PSS, ES, OE)",
-          "amount": "₹48,000"
-        },
-        {
-          "label": "Net Project Cost",
-          "amount": "₹9,88,000"
-        },
-        {
-          "label": "GST 18%",
-          "amount": "₹1,77,840"
-        },
-        {
-          "label": "Total Project Cost",
-          "amount": "₹11,65,840"
-        }
-      ],
-      "commentLog": [],
-      "fictionalSeed": true,
-      "invoice": {
-        "fictional": true,
-        "no": "INV/2026/0395",
-        "amount": "₹5,82,920",
-        "part": "Instalment 1 of 2",
-        "sentOn": "8 Oct 2026"
-      }
-    },
-    {
-      "id": "seed-dean-420",
-      "code": "DRP/420/2026",
-      "title": "Hydrogen Storage in Metal Hydrides",
-      "typeLabel": "Sponsored",
-      "status": "dean-accepted",
-      "statusLabel": "Accepted — waiting for MOU",
-      "statusNote": "",
-      "pi": "Anish Modi",
-      "piCode": "P24689",
-      "dept": "Energy Science and Engineering",
-      "agency": "DST",
-      "clientName": "Department of Science & Technology",
-      "clientType": "Government",
-      "nationality": "Indian",
-      "contactPerson": "—",
-      "contactPhone": "—",
-      "contactEmail": "—",
-      "agreementType": "Specific agreement",
-      "mouRequired": true,
-      "mouStatus": "In progress (MOU/2026/420)",
-      "duration": "3 Years",
-      "endDate": "31 Jan 2030",
-      "ethics": "Not Required",
-      "facilities": [],
-      "instituteResources": {
-        "additionalSpace": "nil",
-        "computingResources": "nil",
-        "equipmentFacilities": "nil",
-        "technicalStaff": "nil"
-      },
-      "coPis": [],
-      "coi": "No",
-      "brief": "Metal-hydride tanks for safe hydrogen storage on small vehicles.",
-      "total": "₹44,00,000",
-      "balance": "—",
-      "allotted": "—",
-      "dealingStaff": "",
-      "dealingStaffEmail": "",
-      "dealingStaffPhone": "",
-      "staff": "",
-      "submittedAt": "29 Oct 2026",
-      "viewers": [
-        "PI",
-        "Co-PI"
-      ],
-      "coPiInvites": [],
-      "budgetLines": [
-        {
-          "label": "Equipment",
-          "amount": "₹11,00,000"
-        },
-        {
-          "label": "Non-Equipment",
-          "amount": "₹12,83,333"
-        },
-        {
-          "label": "Salary Component",
-          "amount": "₹12,83,334"
-        },
-        {
-          "label": "Overheads @ 20%",
-          "amount": "₹7,33,333"
-        },
-        {
-          "label": "Total",
-          "amount": "₹44,00,000"
-        }
-      ],
-      "commentLog": [],
-      "fictionalSeed": true,
-      "deanAccepted": {
-        "by": "Dean R&D",
-        "name": "Dean R&D",
-        "at": "2026-11-07T10:00:00.000Z"
-      },
-      "withSince": "7 Nov 2026"
     }
   ],
   "mous": [
@@ -1869,6 +1320,7 @@
       "title": "Smart Campus Sensor Network",
       "party": "Department of Science & Technology",
       "partyType": "Government",
+      "partyAddress": "Technology Bhavan, New Mehrauli Road, New Delhi 110016",
       "purpose": "Terms for the DST-sponsored project DRP/045/2026, including project staff the grant may support",
       "projectCode": "DRP/045/2026",
       "projectTitle": "Smart Campus Sensor Network",
@@ -1996,6 +1448,7 @@
       "title": "Joint Research and Student Exchange",
       "party": "Acme Labs Pvt Ltd",
       "partyType": "Private",
+      "partyAddress": "Unit 402, Hiranandani Business Park, Powai, Mumbai 400076",
       "mouType": "MOU",
       "category": "Industry partnership",
       "purpose": "Joint research and student exchange",
@@ -2058,6 +1511,7 @@
       "title": "Ergonomic Redesign of the Mahindra Assembly Line",
       "party": "Mahindra & Mahindra",
       "partyType": "Private",
+      "partyAddress": "Gateway Building, Apollo Bunder, Mumbai 400001",
       "purpose": "Master agreement covering consultancy engagements",
       "projectCode": "DRC/198/2026",
       "projectTitle": "Ergonomic Redesign — Mahindra Assembly Line",
@@ -2148,6 +1602,7 @@
       "title": "Inclusive Wayfinding Signage for Public Transit Hubs",
       "party": "Ministry of Electronics & IT",
       "partyType": "Government",
+      "partyAddress": "Electronics Niketan, 6 CGO Complex, Lodhi Road, New Delhi 110003",
       "mouType": "MOU",
       "category": "Research collaboration",
       "purpose": "Framework for inclusive design research collaboration",
@@ -2230,6 +1685,7 @@
       "title": "High-Efficiency Microchannel Cooling for Data Centre Racks",
       "party": "Department of Science & Technology",
       "partyType": "Government",
+      "partyAddress": "Technology Bhavan, New Mehrauli Road, New Delhi 110016",
       "mouType": "MOU",
       "category": "Research collaboration",
       "purpose": "Framework for sponsored cooling-systems research collaboration",
@@ -2341,57 +1797,6 @@
       }
     },
     {
-      "title": "5G Testbed for Rural Broadband",
-      "purpose": "",
-      "projectTitle": "5G Testbed for Rural Broadband",
-      "guide": "(P19949) Abhay Karandikar · Electrical Engineering",
-      "statusLabel": "Active",
-      "remarks": "",
-      "attachments": [],
-      "history": [
-        "Submitted to the MOU Team"
-      ],
-      "statusTrail": [],
-      "commentLog": [],
-      "staffPositions": [],
-      "versions": [
-        {
-          "n": 1,
-          "file": "MOU_2026_377_draft.docx",
-          "by": "Abhay Karandikar",
-          "byRole": "pi",
-          "at": "14 Mar 2026",
-          "comment": "First draft",
-          "kind": "draft"
-        }
-      ],
-      "fictionalSeed": true,
-      "id": "seed-mou-377",
-      "code": "MOU/2026/377",
-      "party": "Department of Science & Technology",
-      "partyType": "Government",
-      "mouType": "Research Agreement",
-      "category": "Sponsored research",
-      "mouKind": "standard",
-      "projectCode": "DRP/377/2026",
-      "pi": "Abhay Karandikar",
-      "piCode": "P19949",
-      "dept": "Electrical Engineering",
-      "status": "Active",
-      "pendingWith": "",
-      "duration": "3 Years",
-      "validity": "3 years",
-      "value": "₹96,00,000",
-      "submittedAt": "14 Mar 2026",
-      "signingDate": "6 Apr 2026",
-      "mouMember": {
-        "name": "Shraddha Ganu",
-        "designation": "Senior Project Technical Assistant",
-        "email": "shraddhak@iitb.ac.in",
-        "ext": "0175"
-      }
-    },
-    {
       "title": "Low-Carbon Catalysts for Green Ammonia",
       "purpose": "",
       "projectTitle": "Low-Carbon Catalysts for Green Ammonia",
@@ -2421,6 +1826,7 @@
       "code": "MOU/2026/391",
       "party": "CSIR – National Chemical Laboratory",
       "partyType": "Government",
+      "partyAddress": "Dr. Homi Bhabha Road, Pashan, Pune 411008",
       "mouType": "MOU",
       "category": "Research collaboration",
       "mouKind": "specific",
@@ -2439,56 +1845,6 @@
         "designation": "Senior Project Assistant",
         "email": "taran@ircc.iitb.ac.in",
         "ext": "0621"
-      }
-    },
-    {
-      "title": "Hydrogen Storage in Metal Hydrides",
-      "purpose": "",
-      "projectTitle": "Hydrogen Storage in Metal Hydrides",
-      "guide": "(P24689) Anish Modi · Energy Science and Engineering",
-      "statusLabel": "Awaiting signatures",
-      "remarks": "",
-      "attachments": [],
-      "history": [
-        "Submitted to the MOU Team"
-      ],
-      "statusTrail": [],
-      "commentLog": [],
-      "staffPositions": [],
-      "versions": [
-        {
-          "n": 1,
-          "file": "MOU_2026_420_draft.docx",
-          "by": "Anish Modi",
-          "byRole": "pi",
-          "at": "8 Nov 2026",
-          "comment": "First draft",
-          "kind": "draft"
-        }
-      ],
-      "fictionalSeed": true,
-      "id": "seed-mou-420",
-      "code": "MOU/2026/420",
-      "party": "Department of Science & Technology",
-      "partyType": "Government",
-      "mouType": "Research Agreement",
-      "category": "Sponsored research",
-      "mouKind": "standard",
-      "projectCode": "DRP/420/2026",
-      "pi": "Anish Modi",
-      "piCode": "P24689",
-      "dept": "Energy Science and Engineering",
-      "status": "Awaiting signatures",
-      "pendingWith": "dean",
-      "duration": "3 Years",
-      "validity": "3 years",
-      "value": "₹44,00,000",
-      "submittedAt": "8 Nov 2026",
-      "mouMember": {
-        "name": "Manisha Pankaj Pulate",
-        "designation": "Technical Officer",
-        "email": "manisha.pulate@iitb.ac.in",
-        "ext": "0635"
       }
     },
     {
@@ -2521,6 +1877,7 @@
       "code": "MOU/2026/233",
       "party": "Tata Steel Ltd",
       "partyType": "Indian Company",
+      "partyAddress": "Bombay House, 24 Homi Mody Street, Fort, Mumbai 400001",
       "mouType": "Consultancy Agreement",
       "category": "Industry consultancy",
       "mouKind": "standard",
@@ -2534,58 +1891,6 @@
       "validity": "6 months",
       "value": "₹12,69,600",
       "submittedAt": "9 Nov 2026"
-    },
-    {
-      "title": "Structural Health Monitoring of Jetty Piles",
-      "purpose": "",
-      "projectTitle": "Structural Health Monitoring of Jetty Piles",
-      "guide": "(P32287) Albert Thomas · Civil Engineering",
-      "statusLabel": "Active",
-      "remarks": "",
-      "attachments": [],
-      "history": [
-        "Submitted to the MOU Team"
-      ],
-      "statusTrail": [],
-      "commentLog": [],
-      "staffPositions": [],
-      "versions": [
-        {
-          "n": 1,
-          "file": "MOU_2024_150_draft.docx",
-          "by": "Albert Thomas",
-          "byRole": "pi",
-          "at": "2 Jan 2024",
-          "comment": "First draft",
-          "kind": "draft"
-        }
-      ],
-      "fictionalSeed": true,
-      "id": "seed-mou-150",
-      "code": "MOU/2024/150",
-      "party": "Reliance Industries Ltd",
-      "partyType": "Indian Company",
-      "mouType": "Master Agreement",
-      "category": "Industry partnership",
-      "mouKind": "master",
-      "openToMoreProjects": true,
-      "projectCode": "DRC/241/2026",
-      "pi": "Albert Thomas",
-      "piCode": "P32287",
-      "dept": "Civil Engineering",
-      "status": "Active",
-      "pendingWith": "",
-      "duration": "3 Years",
-      "validity": "3 years",
-      "value": "—",
-      "submittedAt": "2 Jan 2024",
-      "signingDate": "10 Jan 2024",
-      "mouMember": {
-        "name": "Taran Kapoor",
-        "designation": "Senior Project Assistant",
-        "email": "taran@ircc.iitb.ac.in",
-        "ext": "0621"
-      }
     },
     {
       "title": "University of Melbourne",
@@ -2617,6 +1922,7 @@
       "code": "MOU/2025/090",
       "party": "University of Melbourne",
       "partyType": "Foreign Institution",
+      "partyAddress": "Grattan Street, Parkville, Victoria 3010, Australia",
       "mouType": "MOU",
       "category": "Academic collaboration",
       "mouKind": "standard",
@@ -2667,6 +1973,7 @@
       "code": "MOU/2026/300",
       "party": "Siemens Healthineers",
       "partyType": "Multi National Company",
+      "partyAddress": "Birla Aurora, Level 9, Dr. Annie Besant Road, Worli, Mumbai 400030",
       "mouType": "Research Agreement",
       "category": "Industry partnership",
       "mouKind": "specific",
@@ -2717,6 +2024,7 @@
       "code": "MOU/2023/066",
       "party": "Ministry of Electronics & IT",
       "partyType": "Government",
+      "partyAddress": "Electronics Niketan, 6 CGO Complex, Lodhi Road, New Delhi 110003",
       "mouType": "Research Agreement",
       "category": "Sponsored research",
       "mouKind": "standard",
@@ -3522,43 +2830,6 @@
       ]
     },
     {
-      "id": "seed-staff-posting-idc-210",
-      "kind": "posting",
-      "empCode": "POS/A2/202609",
-      "name": "Project Associate (open posting)",
-      "designation": "Project Associate",
-      "grade": "A2",
-      "department": "Industrial Design Centre",
-      "project": "Inclusive Wayfinding Signage for Public Transit Hubs",
-      "projectCode": "DRP/210/2026",
-      "projectTitle": "Inclusive Wayfinding Signage for Public Transit Hubs",
-      "pi": "Arun Mascarenhas",
-      "piCode": "P44165",
-      "hiringType": "Regular",
-      "guidelines": "IRCC Guidelines",
-      "posts": 1,
-      "duration": "12 months",
-      "jobDescription": "Support design research, prototyping and field testing for the transit signage project.",
-      "qualification": "M.Des or equivalent; interest in accessibility/inclusive design.",
-      "remarks": "Seed Regular posting — departmental (IDC) project.",
-      "adText": "INDIAN INSTITUTE OF TECHNOLOGY BOMBAY\nIndustrial Research & Consultancy Centre\n\nAdvertisement for Project Staff\n\nProject: Inclusive Wayfinding Signage for Public Transit Hubs (DRP/210/2026)\nPI: Arun Mascarenhas\nPost: Project Associate (A2) — 1 post\nDuration: 12 months\n\nJob Description:\nSupport design research, prototyping and field testing for the transit signage project.\n\nEssential / Desirable Qualifications:\nM.Des or equivalent; interest in accessibility/inclusive design.\n\nInterested candidates may apply on or before 21 Nov 2026.",
-      "status": "Advertised",
-      "statusLabel": "Advertised",
-      "pendingWith": null,
-      "submittedAt": "22 Oct 2026",
-      "history": [
-        "Published as Regular — advertisement live"
-      ],
-      "commentLog": [
-        {
-          "by": "Arun Mascarenhas",
-          "role": "pi",
-          "text": "Ad published — live for applications.",
-          "at": "29 Oct 2026"
-        }
-      ]
-    },
-    {
       "id": "seed-staff-member-priya",
       "kind": "member",
       "empCode": "30007412",
@@ -4113,1567 +3384,6 @@
           "remarksByDate": {}
         }
       ]
-    },
-    {
-      "id": "seed-staff-member-ishita",
-      "kind": "member",
-      "empCode": "30008211",
-      "name": "Ishita Rao",
-      "designation": "Project Associate",
-      "grade": "A2",
-      "department": "Industrial Design Centre",
-      "project": "Accessible Wayfinding for Metro Stations",
-      "projectCode": "DRC/077/2026",
-      "projectTitle": "Accessible Wayfinding for Metro Stations",
-      "pi": "Anirudha Joshi",
-      "piCode": "A4J7O2",
-      "hiringType": "Regular",
-      "tenureRange": "10 May 2026 – 9 Dec 2026",
-      "duration": "7 months",
-      "email": "ishita.rao@iitb.ac.in",
-      "salary": "₹35,000 / month",
-      "status": "Active",
-      "statusLabel": "Active / Joined",
-      "pendingWith": null,
-      "history": [
-        "Joined — Active"
-      ],
-      "commentLog": [],
-      "leaveBalance": {
-        "casualTotal": 8,
-        "casualUsed": 0,
-        "earnedTotal": 30,
-        "earnedUsed": 0
-      },
-      "attendance": [
-        {
-          "date": "2026-10-12",
-          "punchIn": "09:22 AM",
-          "punchOut": "05:48 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 26m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-13",
-          "punchIn": "09:33 AM",
-          "punchOut": "05:59 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 26m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-14",
-          "punchIn": "09:44 AM",
-          "punchOut": "06:10 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 26m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-15",
-          "punchIn": "09:10 AM",
-          "punchOut": "06:21 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "9h 11m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-16",
-          "punchIn": "09:21 AM",
-          "punchOut": "06:32 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "9h 11m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-20",
-          "punchIn": "09:20 AM",
-          "punchOut": "06:26 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "9h 06m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-21",
-          "punchIn": "09:31 AM",
-          "punchOut": "05:47 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 16m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-22",
-          "punchIn": "09:42 AM",
-          "punchOut": "05:58 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 16m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-23",
-          "punchIn": "09:08 AM",
-          "punchOut": "06:09 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "9h 01m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-26",
-          "punchIn": "09:41 AM",
-          "punchOut": "05:52 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 11m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-27",
-          "punchIn": "09:07 AM",
-          "punchOut": "06:03 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 56m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-28",
-          "punchIn": "09:18 AM",
-          "punchOut": "06:14 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 56m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-29",
-          "punchIn": "09:29 AM",
-          "punchOut": "06:25 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 56m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-30",
-          "punchIn": "09:40 AM",
-          "punchOut": "05:46 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 06m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-02",
-          "punchIn": "09:28 AM",
-          "punchOut": "06:19 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 51m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-03",
-          "punchIn": "09:39 AM",
-          "punchOut": "06:30 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 51m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-05",
-          "punchIn": "09:16 AM",
-          "punchOut": "06:02 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 46m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-04",
-          "punchIn": "09:39 AM",
-          "punchOut": "06:30 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 51m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-09",
-          "punchIn": "09:28 AM",
-          "punchOut": "06:19 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 51m",
-          "absentReason": null,
-          "remarks": ""
-        }
-      ],
-      "leaveRequests": [],
-      "monthlyAttendance": []
-    },
-    {
-      "id": "seed-staff-member-kavya",
-      "kind": "member",
-      "empCode": "30008340",
-      "name": "Kavya Menon",
-      "designation": "Project Research Assistant",
-      "grade": "A2",
-      "department": "Industrial Design Centre",
-      "project": "Smart Campus Sensor Network",
-      "projectCode": "DRP/045/2026",
-      "projectTitle": "Smart Campus Sensor Network",
-      "pi": "Anirudha Joshi",
-      "piCode": "A4J7O2",
-      "hiringType": "Regular",
-      "tenureRange": "12 Apr 2026 – 11 Apr 2027",
-      "duration": "12 months",
-      "email": "kavya.menon@iitb.ac.in",
-      "salary": "₹31,000 / month",
-      "status": "Active",
-      "statusLabel": "Active / Joined",
-      "pendingWith": null,
-      "history": [
-        "Joined — Active"
-      ],
-      "commentLog": [],
-      "leaveBalance": {
-        "casualTotal": 8,
-        "casualUsed": 0,
-        "earnedTotal": 30,
-        "earnedUsed": 0
-      },
-      "attendance": [
-        {
-          "date": "2026-10-12",
-          "punchIn": "09:06 AM",
-          "punchOut": "06:12 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "9h 06m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-13",
-          "punchIn": "09:17 AM",
-          "punchOut": "06:23 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "9h 06m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-14",
-          "punchIn": "09:28 AM",
-          "punchOut": "06:34 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "9h 06m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-15",
-          "punchIn": "09:39 AM",
-          "punchOut": "05:55 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 16m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-16",
-          "punchIn": "09:05 AM",
-          "punchOut": "06:06 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "9h 01m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-19",
-          "punchIn": "09:38 AM",
-          "punchOut": "05:49 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 11m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-20",
-          "punchIn": "09:04 AM",
-          "punchOut": "06:00 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 56m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-21",
-          "punchIn": "09:15 AM",
-          "punchOut": "06:11 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 56m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-22",
-          "punchIn": "09:26 AM",
-          "punchOut": "06:22 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 56m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-23",
-          "punchIn": "09:37 AM",
-          "punchOut": "06:33 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 56m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-26",
-          "punchIn": "09:25 AM",
-          "punchOut": "06:16 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 51m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-27",
-          "punchIn": "09:36 AM",
-          "punchOut": "06:27 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 51m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-28",
-          "punchIn": "09:02 AM",
-          "punchOut": "05:48 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 46m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-29",
-          "punchIn": "09:13 AM",
-          "punchOut": "05:59 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 46m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-30",
-          "punchIn": "09:24 AM",
-          "punchOut": "06:10 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 46m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-02",
-          "punchIn": "09:12 AM",
-          "punchOut": "05:53 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 41m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-03",
-          "punchIn": "09:23 AM",
-          "punchOut": "06:04 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 41m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-05",
-          "punchIn": "09:00 AM",
-          "punchOut": "06:26 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "9h 26m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-06",
-          "punchIn": "09:11 AM",
-          "punchOut": "06:04 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 41m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-04",
-          "punchIn": "09:23 AM",
-          "punchOut": "06:04 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 41m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-09",
-          "punchIn": "09:12 AM",
-          "punchOut": "05:53 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 41m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-10",
-          "punchIn": "09:11 AM",
-          "punchOut": null,
-          "locationIn": "IDC Building",
-          "locationOut": null,
-          "hours": null,
-          "absentReason": null,
-          "remarks": ""
-        }
-      ],
-      "leaveRequests": [
-        {
-          "id": "lr-kavya-1",
-          "from": "2026-11-17",
-          "to": "2026-11-18",
-          "type": "Earned Leave",
-          "reason": "Sister's wedding in Kochi",
-          "status": "pending",
-          "requestedAt": "2026-11-09",
-          "decidedAt": null,
-          "decidedBy": null
-        }
-      ],
-      "monthlyAttendance": [
-        {
-          "month": "2026-11",
-          "submittedOn": "2026-11-02",
-          "status": "pending",
-          "decidedAt": null,
-          "decidedBy": null,
-          "remarksByDate": {}
-        }
-      ]
-    },
-    {
-      "id": "seed-staff-member-arjun",
-      "kind": "member",
-      "empCode": "30008356",
-      "name": "Arjun Kulkarni",
-      "designation": "Project Research Assistant",
-      "grade": "A2",
-      "department": "Industrial Design Centre",
-      "project": "Accessible Wayfinding for Metro Stations",
-      "projectCode": "DRC/077/2026",
-      "projectTitle": "Accessible Wayfinding for Metro Stations",
-      "pi": "Anirudha Joshi",
-      "piCode": "A4J7O2",
-      "hiringType": "Regular",
-      "tenureRange": "10 Jun 2026 – 9 Dec 2026",
-      "duration": "6 months",
-      "email": "arjun.kulkarni@iitb.ac.in",
-      "salary": "₹31,000 / month",
-      "status": "Active",
-      "statusLabel": "Active / Joined",
-      "pendingWith": null,
-      "history": [
-        "Joined — Active"
-      ],
-      "commentLog": [],
-      "leaveBalance": {
-        "casualTotal": 8,
-        "casualUsed": 0,
-        "earnedTotal": 30,
-        "earnedUsed": 0
-      },
-      "attendance": [
-        {
-          "date": "2026-10-12",
-          "punchIn": "09:35 AM",
-          "punchOut": "05:46 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "8h 11m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-13",
-          "punchIn": "09:01 AM",
-          "punchOut": "05:57 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "8h 56m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-14",
-          "punchIn": "09:12 AM",
-          "punchOut": "06:08 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "8h 56m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-15",
-          "punchIn": "09:23 AM",
-          "punchOut": "06:19 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "8h 56m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-16",
-          "punchIn": "09:34 AM",
-          "punchOut": "06:30 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "8h 56m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-19",
-          "punchIn": "09:22 AM",
-          "punchOut": "06:13 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "8h 51m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-20",
-          "punchIn": "09:33 AM",
-          "punchOut": "06:24 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "8h 51m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-21",
-          "punchIn": "09:44 AM",
-          "punchOut": "05:45 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "8h 01m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-22",
-          "punchIn": "09:10 AM",
-          "punchOut": "05:56 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "8h 46m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-23",
-          "punchIn": "09:21 AM",
-          "punchOut": "06:07 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "8h 46m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-26",
-          "punchIn": "09:09 AM",
-          "punchOut": "05:50 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "8h 41m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-27",
-          "punchIn": "09:20 AM",
-          "punchOut": "06:01 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "8h 41m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-28",
-          "punchIn": "09:31 AM",
-          "punchOut": "06:12 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "8h 41m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-29",
-          "punchIn": "09:42 AM",
-          "punchOut": "06:23 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "8h 41m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-30",
-          "punchIn": "09:08 AM",
-          "punchOut": "06:34 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "9h 26m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-02",
-          "punchIn": "09:41 AM",
-          "punchOut": "06:17 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "8h 36m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-03",
-          "punchIn": "09:07 AM",
-          "punchOut": "06:28 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "9h 21m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-05",
-          "punchIn": "09:29 AM",
-          "punchOut": "06:00 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "8h 31m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-04",
-          "punchIn": "09:07 AM",
-          "punchOut": "06:28 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "9h 21m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-09",
-          "punchIn": "09:41 AM",
-          "punchOut": "06:17 PM",
-          "locationIn": "KReSIT Building",
-          "locationOut": "KReSIT Building",
-          "hours": "8h 36m",
-          "absentReason": null,
-          "remarks": ""
-        }
-      ],
-      "leaveRequests": [
-        {
-          "id": "lr-arjun-1",
-          "from": "2026-11-17",
-          "to": "2026-11-18",
-          "type": "Workshop",
-          "reason": "IEEE workshop, IIT Delhi",
-          "status": "pending",
-          "requestedAt": "2026-11-10",
-          "decidedAt": null,
-          "decidedBy": null
-        }
-      ],
-      "monthlyAttendance": []
-    },
-    {
-      "id": "seed-staff-member-neha",
-      "kind": "member",
-      "empCode": "30008372",
-      "name": "Neha Deshpande",
-      "designation": "Project Research Assistant",
-      "grade": "A2",
-      "department": "Industrial Design Centre",
-      "project": "Tactile Interfaces for Visually Impaired Users",
-      "projectCode": "DRP/301/2024",
-      "projectTitle": "Tactile Interfaces for Visually Impaired Users",
-      "pi": "Anirudha Joshi",
-      "piCode": "A4J7O2",
-      "hiringType": "Regular",
-      "tenureRange": "12 Mar 2026 – 11 Mar 2027",
-      "duration": "12 months",
-      "email": "neha.deshpande@iitb.ac.in",
-      "salary": "₹31,000 / month",
-      "status": "Active",
-      "statusLabel": "Active / Joined",
-      "pendingWith": null,
-      "history": [
-        "Joined — Active"
-      ],
-      "commentLog": [],
-      "leaveBalance": {
-        "casualTotal": 8,
-        "casualUsed": 0,
-        "earnedTotal": 30,
-        "earnedUsed": 0
-      },
-      "attendance": [
-        {
-          "date": "2026-10-12",
-          "punchIn": "09:19 AM",
-          "punchOut": "06:10 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 51m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-13",
-          "punchIn": "09:30 AM",
-          "punchOut": "06:21 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 51m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-14",
-          "punchIn": "09:41 AM",
-          "punchOut": "06:32 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 51m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-15",
-          "punchIn": "09:07 AM",
-          "punchOut": "05:53 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 46m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-16",
-          "punchIn": "09:18 AM",
-          "punchOut": "06:04 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 46m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-19",
-          "punchIn": "09:06 AM",
-          "punchOut": "05:47 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 41m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-20",
-          "punchIn": "09:17 AM",
-          "punchOut": "05:58 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 41m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-21",
-          "punchIn": "09:28 AM",
-          "punchOut": "06:09 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 41m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-26",
-          "punchIn": "09:38 AM",
-          "punchOut": "06:14 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 36m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-27",
-          "punchIn": "09:04 AM",
-          "punchOut": "06:25 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "9h 21m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-28",
-          "punchIn": "09:15 AM",
-          "punchOut": "05:46 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 31m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-29",
-          "punchIn": "09:26 AM",
-          "punchOut": "05:57 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 31m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-30",
-          "punchIn": "09:37 AM",
-          "punchOut": "06:08 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 31m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-02",
-          "punchIn": "09:25 AM",
-          "punchOut": "05:51 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 26m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-03",
-          "punchIn": "09:36 AM",
-          "punchOut": "06:02 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 26m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-05",
-          "punchIn": "09:13 AM",
-          "punchOut": "06:24 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "9h 11m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-06",
-          "punchIn": "09:24 AM",
-          "punchOut": "06:02 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 26m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-04",
-          "punchIn": "09:36 AM",
-          "punchOut": "06:02 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 26m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-09",
-          "punchIn": "09:25 AM",
-          "punchOut": "05:51 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 26m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-10",
-          "punchIn": "09:24 AM",
-          "punchOut": null,
-          "locationIn": "IDC Building",
-          "locationOut": null,
-          "hours": null,
-          "absentReason": null,
-          "remarks": ""
-        }
-      ],
-      "leaveRequests": [
-        {
-          "id": "lr-neha-1",
-          "from": "2026-10-22",
-          "to": "2026-10-23",
-          "type": "Casual Leave",
-          "reason": "Unwell",
-          "status": "approved",
-          "requestedAt": "2026-10-22",
-          "decidedAt": "2026-10-22",
-          "decidedBy": "Auto-approved (Casual Leave)"
-        },
-        {
-          "id": "lr-neha-2",
-          "from": "2026-11-10",
-          "to": "2026-11-10",
-          "type": "Casual Leave",
-          "reason": "Bank and passport office",
-          "status": "approved",
-          "requestedAt": "2026-11-03",
-          "decidedAt": "2026-11-03",
-          "decidedBy": "Auto-approved (Casual Leave)"
-        },
-        {
-          "id": "lr-neha-3",
-          "from": "2026-09-17",
-          "to": "2026-09-18",
-          "type": "Earned Leave",
-          "reason": "Trip home",
-          "status": "withdrawn",
-          "requestedAt": "2026-09-09",
-          "decidedAt": "2026-09-09",
-          "decidedBy": null,
-          "withdrawnAt": "2026-09-11",
-          "withdrawReason": "Plans changed"
-        }
-      ],
-      "monthlyAttendance": [
-        {
-          "month": "2026-11",
-          "submittedOn": "2026-11-03",
-          "status": "pending",
-          "decidedAt": null,
-          "decidedBy": null,
-          "remarksByDate": {}
-        }
-      ]
-    },
-    {
-      "id": "seed-staff-member-farhan",
-      "kind": "member",
-      "empCode": "30008395",
-      "name": "Farhan Qureshi",
-      "designation": "Project Research Assistant",
-      "grade": "A2",
-      "department": "Industrial Design Centre",
-      "project": "Ergonomic Redesign — Mahindra Assembly Line",
-      "projectCode": "DRC/198/2026",
-      "projectTitle": "Ergonomic Redesign — Mahindra Assembly Line",
-      "pi": "Anirudha Joshi",
-      "piCode": "A4J7O2",
-      "hiringType": "Regular",
-      "tenureRange": "10 Jul 2026 – 9 Jun 2027",
-      "duration": "11 months",
-      "email": "farhan.qureshi@iitb.ac.in",
-      "salary": "₹31,000 / month",
-      "status": "Active",
-      "statusLabel": "Active / Joined",
-      "pendingWith": null,
-      "history": [
-        "Joined — Active"
-      ],
-      "commentLog": [],
-      "leaveBalance": {
-        "casualTotal": 8,
-        "casualUsed": 0,
-        "earnedTotal": 30,
-        "earnedUsed": 0
-      },
-      "attendance": [
-        {
-          "date": "2026-10-12",
-          "punchIn": "09:32 AM",
-          "punchOut": "06:08 PM",
-          "locationIn": "Main Building",
-          "locationOut": "Main Building",
-          "hours": "8h 36m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-13",
-          "punchIn": "09:43 AM",
-          "punchOut": "06:19 PM",
-          "locationIn": "Main Building",
-          "locationOut": "Main Building",
-          "hours": "8h 36m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-14",
-          "punchIn": "09:09 AM",
-          "punchOut": "06:30 PM",
-          "locationIn": "Main Building",
-          "locationOut": "Main Building",
-          "hours": "9h 21m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-15",
-          "punchIn": "09:20 AM",
-          "punchOut": "05:51 PM",
-          "locationIn": "Main Building",
-          "locationOut": "Main Building",
-          "hours": "8h 31m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-16",
-          "punchIn": "09:31 AM",
-          "punchOut": "06:02 PM",
-          "locationIn": "Main Building",
-          "locationOut": "Main Building",
-          "hours": "8h 31m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-19",
-          "punchIn": "09:19 AM",
-          "punchOut": "05:45 PM",
-          "locationIn": "Main Building",
-          "locationOut": "Main Building",
-          "hours": "8h 26m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-20",
-          "punchIn": "09:30 AM",
-          "punchOut": "05:56 PM",
-          "locationIn": "Main Building",
-          "locationOut": "Main Building",
-          "hours": "8h 26m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-21",
-          "punchIn": null,
-          "punchOut": null,
-          "locationIn": null,
-          "locationOut": null,
-          "hours": null,
-          "absentReason": "Work From Home",
-          "remarks": "Fixture CAD revisions.",
-          "absentReasonStatus": "accepted"
-        },
-        {
-          "date": "2026-10-22",
-          "punchIn": "09:07 AM",
-          "punchOut": "06:18 PM",
-          "locationIn": "Main Building",
-          "locationOut": "Main Building",
-          "hours": "9h 11m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-23",
-          "punchIn": "09:18 AM",
-          "punchOut": "06:29 PM",
-          "locationIn": "Main Building",
-          "locationOut": "Main Building",
-          "hours": "9h 11m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-26",
-          "punchIn": "09:06 AM",
-          "punchOut": "06:12 PM",
-          "locationIn": "Main Building",
-          "locationOut": "Main Building",
-          "hours": "9h 06m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-27",
-          "punchIn": "09:17 AM",
-          "punchOut": "06:23 PM",
-          "locationIn": "Main Building",
-          "locationOut": "Main Building",
-          "hours": "9h 06m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-28",
-          "punchIn": "09:28 AM",
-          "punchOut": "06:34 PM",
-          "locationIn": "Main Building",
-          "locationOut": "Main Building",
-          "hours": "9h 06m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-29",
-          "punchIn": "09:39 AM",
-          "punchOut": "05:55 PM",
-          "locationIn": "Main Building",
-          "locationOut": "Main Building",
-          "hours": "8h 16m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-30",
-          "punchIn": null,
-          "punchOut": null,
-          "locationIn": null,
-          "locationOut": null,
-          "hours": null,
-          "absentReason": "On-site / Field Work",
-          "remarks": "Field visit, Mahindra Chakan plant"
-        },
-        {
-          "date": "2026-11-02",
-          "punchIn": "09:38 AM",
-          "punchOut": "05:49 PM",
-          "locationIn": "Main Building",
-          "locationOut": "Main Building",
-          "hours": "8h 11m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-03",
-          "punchIn": "09:20 AM",
-          "punchOut": null,
-          "locationIn": "Main Building",
-          "locationOut": null,
-          "hours": null,
-          "absentReason": "Forgot to Punch In / Out",
-          "remarks": "Missed punch-out, was in lab till 6"
-        },
-        {
-          "date": "2026-11-05",
-          "punchIn": "09:26 AM",
-          "punchOut": "06:22 PM",
-          "locationIn": "Main Building",
-          "locationOut": "Main Building",
-          "hours": "8h 56m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-06",
-          "punchIn": "09:37 AM",
-          "punchOut": null,
-          "locationIn": "Main Building",
-          "locationOut": null,
-          "hours": null,
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-09",
-          "punchIn": "09:38 AM",
-          "punchOut": "05:49 PM",
-          "locationIn": "Main Building",
-          "locationOut": "Main Building",
-          "hours": "8h 11m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-10",
-          "punchIn": "09:37 AM",
-          "punchOut": null,
-          "locationIn": "Main Building",
-          "locationOut": null,
-          "hours": null,
-          "absentReason": null,
-          "remarks": ""
-        }
-      ],
-      "leaveRequests": [
-        {
-          "id": "lr-farhan-1",
-          "from": "2026-10-19",
-          "to": "2026-10-19",
-          "type": "WFH",
-          "reason": "Fixture CAD revisions",
-          "status": "rejected",
-          "requestedAt": "2026-10-15",
-          "decidedAt": "2026-10-16",
-          "decidedBy": "Anirudha Joshi",
-          "remarks": "Needed on site for the line install that day."
-        },
-        {
-          "id": "lr-farhan-2",
-          "from": "2026-10-21",
-          "to": "2026-10-21",
-          "type": "WFH",
-          "reason": "Fixture CAD revisions",
-          "status": "approved",
-          "requestedAt": "2026-10-16",
-          "decidedAt": "2026-10-17",
-          "decidedBy": "Anirudha Joshi",
-          "resubmittedFrom": "lr-farhan-1"
-        }
-      ],
-      "monthlyAttendance": [
-        {
-          "month": "2026-11",
-          "submittedOn": "2026-11-03",
-          "status": "pending",
-          "decidedAt": null,
-          "decidedBy": null,
-          "remarksByDate": {}
-        }
-      ]
-    },
-    {
-      "id": "seed-staff-member-saptarshi",
-      "kind": "member",
-      "empCode": "24B2201",
-      "name": "Saptarshi Das",
-      "designation": "Student Intern",
-      "grade": "A1",
-      "department": "Industrial Design Centre",
-      "project": "Smart Campus Sensor Network",
-      "projectCode": "DRP/045/2026",
-      "projectTitle": "Smart Campus Sensor Network",
-      "pi": "Anirudha Joshi",
-      "piCode": "A4J7O2",
-      "hiringType": "Regular",
-      "tenureRange": "10 Jul 2026 – 9 Jul 2027",
-      "duration": "6 months",
-      "email": "saptarshi.das@iitb.ac.in",
-      "salary": "₹15,000 / month",
-      "status": "Active",
-      "statusLabel": "Active / Joined",
-      "pendingWith": null,
-      "history": [
-        "Joined — Active"
-      ],
-      "commentLog": [],
-      "leaveBalance": {
-        "casualTotal": 8,
-        "casualUsed": 0,
-        "earnedTotal": 0,
-        "earnedUsed": 0
-      },
-      "attendance": [
-        {
-          "date": "2026-10-15",
-          "punchIn": "09:04 AM",
-          "punchOut": "06:15 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "9h 11m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-16",
-          "punchIn": "09:15 AM",
-          "punchOut": "06:26 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "9h 11m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-19",
-          "punchIn": "09:03 AM",
-          "punchOut": "06:09 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "9h 06m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-20",
-          "punchIn": "09:14 AM",
-          "punchOut": "06:20 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "9h 06m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-21",
-          "punchIn": null,
-          "punchOut": null,
-          "locationIn": null,
-          "locationOut": null,
-          "hours": null,
-          "absentReason": "Forgot to Punch In / Out",
-          "remarks": "Missed punch"
-        },
-        {
-          "date": "2026-10-23",
-          "punchIn": "09:02 AM",
-          "punchOut": "06:03 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "9h 01m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-26",
-          "punchIn": "09:35 AM",
-          "punchOut": "05:46 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 11m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-27",
-          "punchIn": "09:01 AM",
-          "punchOut": "05:57 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 56m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-28",
-          "punchIn": "09:12 AM",
-          "punchOut": "06:08 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 56m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-29",
-          "punchIn": "09:23 AM",
-          "punchOut": "06:19 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 56m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-10-30",
-          "punchIn": "09:34 AM",
-          "punchOut": "06:30 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 56m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-02",
-          "punchIn": "09:22 AM",
-          "punchOut": "06:13 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 51m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-03",
-          "punchIn": "09:33 AM",
-          "punchOut": "06:24 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 51m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-05",
-          "punchIn": "09:10 AM",
-          "punchOut": "05:56 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 46m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-06",
-          "punchIn": "09:21 AM",
-          "punchOut": "06:24 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 51m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-04",
-          "punchIn": "09:33 AM",
-          "punchOut": "06:24 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 51m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-09",
-          "punchIn": "09:22 AM",
-          "punchOut": "06:13 PM",
-          "locationIn": "IDC Building",
-          "locationOut": "IDC Building",
-          "hours": "8h 51m",
-          "absentReason": null,
-          "remarks": ""
-        },
-        {
-          "date": "2026-11-10",
-          "punchIn": "09:21 AM",
-          "punchOut": null,
-          "locationIn": "IDC Building",
-          "locationOut": null,
-          "hours": null,
-          "absentReason": null,
-          "remarks": ""
-        }
-      ],
-      "leaveRequests": [
-        {
-          "id": "lr-sap-1",
-          "from": "2026-08-17",
-          "to": "2026-08-21",
-          "type": "Casual Leave",
-          "reason": "Semester exams",
-          "status": "approved",
-          "requestedAt": "2026-08-10",
-          "decidedAt": "2026-08-10",
-          "decidedBy": "Auto-approved (Casual Leave)"
-        },
-        {
-          "id": "lr-sap-2",
-          "from": "2026-10-12",
-          "to": "2026-10-14",
-          "type": "Casual Leave",
-          "reason": "Medical",
-          "status": "approved",
-          "requestedAt": "2026-10-12",
-          "decidedAt": "2026-10-12",
-          "decidedBy": "Auto-approved (Casual Leave)"
-        }
-      ],
-      "monthlyAttendance": [
-        {
-          "month": "2026-11",
-          "submittedOn": "2026-11-03",
-          "status": "pending",
-          "decidedAt": null,
-          "decidedBy": null,
-          "remarksByDate": {}
-        }
-      ]
     }
   ],
   "hiringRequests": [
@@ -5883,22 +3593,6 @@
       "account": "State Bank of India · IIT Powai",
       "pfmsScheme": "",
       "pfmsTxnId": "",
-      "utr": "UPI/CR/124919348629",
-      "reassigned": false,
-      "claimedBy": null,
-      "id": "cr-20264105",
-      "refNo": "20264105",
-      "amount": 826,
-      "dated": "2026-11-06",
-      "enteredOn": "2026-11-09",
-      "sender": "Meera Patil",
-      "narration": "06-11-2026 BY TRANSFER-UPI/CR/124919348629/MEERA PATIL/SBIN/UPI-- TRANSFER FROM 4897735162098 / 1109 826"
-    },
-    {
-      "currency": "INR",
-      "account": "State Bank of India · IIT Powai",
-      "pfmsScheme": "",
-      "pfmsTxnId": "",
       "utr": "IMPS/616910866824",
       "reassigned": false,
       "claimedBy": null,
@@ -5909,22 +3603,6 @@
       "enteredOn": "2026-11-07",
       "sender": "Northwind Analytics LLP",
       "narration": "06-11-2026 BY TRANSFER-IMPS/616910866824/NORTHWIND ANALYTICS LLP/Trans-- TRANSFER FROM 4698318162094 / 16209 281632"
-    },
-    {
-      "currency": "USD",
-      "account": "State Bank of India · Foreign contribution account",
-      "pfmsScheme": "",
-      "pfmsTxnId": "",
-      "utr": "SWIFT FT26309BX1182",
-      "reassigned": false,
-      "claimedBy": null,
-      "id": "cr-20264107",
-      "refNo": "20264107",
-      "amount": 12000,
-      "dated": "2026-11-05",
-      "enteredOn": "2026-11-07",
-      "sender": "Global Health Research Foundation, USA",
-      "narration": "05-11-2026 BY TRANSFER-SWIFT FT26309BX1182 GLOBAL HEALTH RESEARCH FOUNDATION USD 12,000.00 RESEARCH GRANT FIRST TRANCHE"
     },
     {
       "currency": "INR",
@@ -5957,22 +3635,6 @@
       "enteredOn": "2026-11-05",
       "sender": "K R Academy Trust",
       "narration": "04-11-2026 BY TRANSFER-RTGS UTR NO: SCBLR12026110400233-- K R ACADEMY TRUST TRANSFER FROM 4698335044308 / 4430 2360000"
-    },
-    {
-      "currency": "INR",
-      "account": "State Bank of India · IIT Powai",
-      "pfmsScheme": "",
-      "pfmsTxnId": "",
-      "utr": "CMP000000014836034",
-      "reassigned": false,
-      "claimedBy": null,
-      "id": "cr-20264110",
-      "refNo": "20264110",
-      "amount": 15000,
-      "dated": "2026-11-03",
-      "enteredOn": "2026-11-04",
-      "sender": "IIT Main Account",
-      "narration": "03-11-2026 BY TRANSFER-CMP IIT MAIN ACCOUNT-- CMP000000014836034 TRANSFER FROM 10725729128 IIT MAIN ACCOUNT / 99922 15000 (Honorarium for conference)"
     },
     {
       "currency": "INR",
