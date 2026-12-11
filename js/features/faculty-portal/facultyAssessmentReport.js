@@ -750,12 +750,56 @@
     const v = r ? (typeof r.cells[1] === 'object' ? r.cells[1].main : r.cells[1]) : '';
     return v && v !== '—' ? v : '';
   };
+  // Who changes what (LIST-30, user 11 Dec; field catalog v1.5 + v7): every field has one home. 'you' = the portal is
+  // its home, he edits it here. Every other field is a copy read from its home: read-only here; `crq` = he can ask that
+  // office for a correction (the office fixes its own record, the next sync brings it here).
+  const OWNER = {
+    'Full name': 'ASC', 'Date of birth': 'ASC', 'Employee ID (SAP)': 'ASC', 'Employee ID (legacy)': 'ASC', 'Institutional email': 'ASC',
+    'Phone': 'ASC', 'Present post': 'ASC', 'Academic unit': 'ASC', 'Date of joining IIT Bombay': 'ASC', 'Present residential address': 'ASC',
+    'Date of joining the present post': 'IITB Admin Office', 'Scopus Author ID': 'Dean FA Office', 'LDAP ID': 'Computer Centre',
+    'Area of specialization': 'you', 'Department email': 'you', 'Personal email': 'you', 'Website': 'you'
+  };
+  const CRQ_OWNERS = ['ASC', 'IITB Admin Office'];
+  // IDs stay as they are — no edit, no flag (user, 11 Dec): SAP and legacy here; LDAP and Scopus have no route anyway.
+  const FIXED_IDS = ['Employee ID (SAP)', 'Employee ID (legacy)'];
+  const OWNER_NOTE = {
+    ASC: 'ASC', 'IITB Admin Office': 'IITB Admin Office · from your promotion record',
+    'Dean FA Office': 'Dean FA Office and Library · write to the Dean FA Office to change it', 'Computer Centre': 'Computer Centre · your sign-in ID'
+  };
   const FIELDS = [
-    'Full name', 'Date of birth', 'Employee ID (SAP)', 'Employee ID (legacy)', 'Institutional email', 'Department email',
-    'Personal email', 'Phone', 'Present post', 'Date of joining the present post', 'Date of joining IIT Bombay', 'Academic unit',
-    'Present residential address', 'Area of specialization', 'Scopus Author ID', 'ORCID iD', 'Google Scholar', 'DBLP', 'LDAP ID', 'LinkedIn',
-    'Website', 'GitHub', 'YouTube', 'X (Twitter)', 'Instagram', 'Behance'
+    'Full name', 'Date of birth', 'Employee ID (SAP)', 'Employee ID (legacy)', 'LDAP ID', 'Institutional email', 'Phone',
+    'Present post', 'Academic unit', 'Date of joining IIT Bombay', 'Date of joining the present post', 'Present residential address',
+    'Scopus Author ID', 'Area of specialization', 'Department email', 'Personal email', 'Website'
   ].map((l) => [l, profileVal('personal-details', l) || profileVal('scopus-google-scholar-and-orcid', l)]);
+  const isMine = (label) => OWNER[label] === 'you';
+
+  // Profile links (user, 11 Dec): he chooses which show — a design professor may give Behance and YouTube, a computer
+  // scientist ORCID, Google Scholar and DBLP. One list, at most 5, shown in his order under the Scopus ID.
+  // [key, label, sprite icon, href from the value, shows the value as an ID (not an address)]
+  const LINK_MAX = 5;
+  const SITES = [
+    ['orcid', 'ORCID', 'link', (v) => `https://orcid.org/${encodeURIComponent(v.replace(/^https?:\/\/orcid\.org\//i, ''))}`, true],
+    ['scholar', 'Google Scholar', 'scholar'], ['dblp', 'DBLP', 'link'], ['youtube', 'YouTube', 'youtube'], ['behance', 'Behance', 'behance'],
+    ['linkedin', 'LinkedIn', 'linkedin'], ['github', 'GitHub', 'github'], ['x', 'X', 'twitter'], ['instagram', 'Instagram', 'instagram'],
+    ['other', 'Other', 'link']
+  ];
+  const siteOf = (key) => SITES.find((s) => s[0] === key) || SITES[SITES.length - 1];
+  const linkHref = (l) => { const s = siteOf(l.site); return s[3] ? s[3](l.value) : (/^(https?:)/i.test(l.value) ? l.value : `https://${l.value}`); };
+  const linkLabel = (l) => (l.site === 'other' ? String(linkHref(l)).replace(/^https?:\/\//i, '').replace(/^www\./i, '').split('/')[0] : siteOf(l.site)[1]);
+  let LINKS = [['orcid', 'ORCID iD'], ['scholar', 'Google Scholar'], ['dblp', 'DBLP']]
+    .map(([site, l]) => ({ site, value: profileVal('scopus-google-scholar-and-orcid', l) })).filter((l) => l.value);
+  const linkOf = (site) => (LINKS.find((l) => l.site === site) || {}).value || '';
+
+  // His saved edits, links and correction requests live in localStorage (like the plans, LIST-23); the sample is underneath.
+  const PROFILE_KEY = 'myiitb_v3_fsa_profile';
+  const profStore = () => { try { return JSON.parse(localStorage.getItem(PROFILE_KEY)) || {}; } catch (e) { return {}; } };
+  const profSave = (patch) => { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(Object.assign(profStore(), patch))); } catch (e) { /* private window */ } };
+  (() => {
+    const st = profStore();
+    Object.entries(st.fields || {}).forEach(([l, v]) => { const f = FIELDS.find(([x]) => x === l); if (f) f[1] = v; });
+    if (Array.isArray(st.links)) LINKS = st.links.slice(0, LINK_MAX);
+  })();
+  const corrections = () => profStore().corrections || [];
   const photoHtml = (cls, initials) => SAMPLE.photo
     ? `<div class="fsa-photo has-img${cls}"><img src="${esc(MyIITB.ROOT + SAMPLE.photo)}" alt="Profile photo of ${esc(fv('Full name'))}"></div>`
     : `<div class="fsa-photo${cls}" role="img" aria-label="Profile photo"><span>${esc(initials)}</span></div>`;
@@ -766,19 +810,15 @@
   const PROFILE_LINKS = [
     ['Institutional email', 'mail', 'Email', (v) => `mailto:${v}`],
     ['Website', 'globe', 'Website'],
-    ['LinkedIn', 'linkedin', 'LinkedIn'],
-    ['Google Scholar', 'scholar', 'Google Scholar'],
-    ['Scopus Author ID', 'link', 'Scopus profile', (v) => `https://www.scopus.com/authid/detail.uri?authorId=${encodeURIComponent(v)}`],
-    ['ORCID iD', 'link', 'ORCID profile', (v) => `https://orcid.org/${encodeURIComponent(v)}`],
-    ['Behance', 'behance', 'Behance'], ['GitHub', 'github', 'GitHub'], ['YouTube', 'youtube', 'YouTube'],
-    ['X (Twitter)', 'twitter', 'X (Twitter)'], ['Instagram', 'instagram', 'Instagram']
+    ['Scopus Author ID', 'link', 'Scopus profile', (v) => `https://www.scopus.com/authid/detail.uri?authorId=${encodeURIComponent(v)}`]
   ];
   const asUrl = (v) => (/^(https?:|mailto:)/i.test(v) ? v : `https://${v}`);
   function profileLinksHtml() {
     const links = PROFILE_LINKS.map(([field, ic, label, toHref]) => {
       const v = fv(field);
       return v ? { ic, label, href: toHref ? toHref(v) : asUrl(v) } : null;
-    }).filter(Boolean);
+    }).filter(Boolean)
+      .concat(LINKS.map((l) => ({ ic: siteOf(l.site)[2], label: linkLabel(l), href: linkHref(l) })));   // his chosen links
     if (!links.length) return '';
     return `<div class="fsa-profile-links">${links.map((l) => `<a class="fsa-profile-link" href="${esc(l.href)}" target="_blank" rel="noopener" title="${esc(l.label)}" aria-label="${esc(l.label)}">${icon(l.ic)}</a>`).join('')}</div>`;
   }
@@ -813,7 +853,7 @@
         ${meta.map((m, i) => `<p class="fsa-profile-meta${i === 0 ? ' is-primary' : ''}">${esc(m)}</p>`).join('')}
         <div class="fsa-profile-tags">${sinceTags().map((t) => `<span class="fsa-tag">${esc(t)}</span>`).join('')}</div>
       </div>
-      ${dl([['Employee ID (SAP)', fv('Employee ID (SAP)')], ['Employee ID (legacy)', fv('Employee ID (legacy)')], ['Scopus ID', fv('Scopus Author ID')], ['ORCID iD', fv('ORCID iD')]], 'fsa-profile-ids')}
+      ${dl([['Employee ID (SAP)', fv('Employee ID (SAP)')], ['Employee ID (legacy)', fv('Employee ID (legacy)')], ['Scopus ID', fv('Scopus Author ID')], ['ORCID iD', linkOf('orcid')]], 'fsa-profile-ids')}
       ${dl([['Email', fv('Institutional email')], ['Department email', fv('Department email')], ['Personal email', fv('Personal email')], ['Phone', fv('Phone')]], 'fsa-profile-reach')}`;
   }
 
@@ -909,8 +949,10 @@
     const sc = `From Scopus, ${SCOPUS.asOf}`;
     const gs = (since) => `From Google Scholar, ${SCHOLAR.asOf} · ${since} since ${SCHOLAR.since}`;
     // h-index, Citations, Publications, then a gap and the IDs (user, 10 Dec).
-    return [['h-index', String(SCHOLAR.hIndex), gs(SCHOLAR.hIndexSince)], ['Citations', SCHOLAR.citations.toLocaleString('en-IN'), gs(SCHOLAR.citationsSince)],
-      ['Publications', SCOPUS.docs.toLocaleString('en-IN'), sc]]   // i10-index dropped from the header (10 Dec, Jake)
+    // A figure shows only when its source is given (user, 11 Dec): Scholar figures need his Google Scholar link,
+    // Publications needs a Scopus ID.
+    const scholar = linkOf('scholar') ? [['h-index', String(SCHOLAR.hIndex), gs(SCHOLAR.hIndexSince)], ['Citations', SCHOLAR.citations.toLocaleString('en-IN'), gs(SCHOLAR.citationsSince)]] : [];
+    return scholar.concat(fv('Scopus Author ID') ? [['Publications', SCOPUS.docs.toLocaleString('en-IN'), sc]] : [])   // i10-index dropped from the header (10 Dec, Jake)
       .map(([l, v, tip]) => `<dt title="${esc(tip)}">${esc(l)}</dt><dd title="${esc(tip)}">${esc(v)}</dd>`).join('');
   }
   function sundryCounts() {
@@ -937,12 +979,13 @@
   // quote them. The ORCID iD shows in full and sets the column's width; the addresses are cut where it ends (user, 10 Dec).
   const displayUrl = (u) => String(u).replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '');
   function researchLinkRows() {
-    const L = [['Scopus ID', fv('Scopus Author ID'), (v) => `https://www.scopus.com/authid/detail.uri?authorId=${encodeURIComponent(v)}`, true],
-      ['ORCID', fv('ORCID iD'), (v) => `https://orcid.org/${encodeURIComponent(v)}`, true],
-      ['Google Scholar', fv('Google Scholar'), asUrl], ['DBLP', fv('DBLP'), asUrl]];   // Website moved to the contact lines (user, 10 Dec)
-    return L.map(([label, v, href, isId], k) => `<dt${k ? '' : ' class="is-gap"'}>${esc(label)}</dt>${v
-      ? `<dd class="${isId ? (k ? 'is-id' : 'is-gap') : 'is-url'}"><a href="${esc(href(v))}" target="_blank" rel="noopener" title="${esc(href(v))}">${esc(isId ? v : displayUrl(href(v)))}</a></dd>`
-      : `<dd class="is-missing${k ? '' : ' is-gap'}" title="Not added yet — use the pencil to add it">Not added</dd>`}`).join('');
+    // Scopus ID (institute-loaded) when there is one, then only the links he chose, in his order (user, 11 Dec).
+    // Website moved to the contact lines (user, 10 Dec). IDs (Scopus, ORCID) show in full; addresses are cut (markCutUrls).
+    const sc = fv('Scopus Author ID');
+    const L = (sc ? [['Scopus ID', sc, `https://www.scopus.com/authid/detail.uri?authorId=${encodeURIComponent(sc)}`, 'is-scopus']] : [])
+      .concat(LINKS.map((l) => [linkLabel(l), siteOf(l.site)[4] ? l.value.replace(/^https?:\/\/orcid\.org\//i, '') : displayUrl(linkHref(l)), linkHref(l), siteOf(l.site)[4] ? 'is-id' : 'is-url']));
+    const gap = researchFigRows() ? ' is-gap' : '';
+    return L.map(([label, text, href, cls], k) => `<dt${k ? '' : ` class="${gap.trim()}"`}>${esc(label)}</dt><dd class="${cls}${k ? '' : gap}"><a href="${esc(href)}" target="_blank" rel="noopener" title="${esc(href)}">${esc(text)}</a></dd>`).join('');
   }
   const researchHtml = () => `<dl class="fsa-home-ids fsa-home-research">${researchFigRows()}${researchLinkRows()}</dl>`;
   // Round 2 (Jake, 8 Dec, "follow AJ on most"): no since line; IDs one per line; current roles by name; the sundry
@@ -1107,12 +1150,110 @@
     return true;
   }
 
-  function profileCardHtml(b) {
-    const inputs = FIELDS.map(([label], i) => `
+  // Edit panel (LIST-30, user 11 Dec): his own fields and links as inputs; institute records read-only with where they
+  // come from, and an inline "Ask for a correction" to ASC or the IITB Admin Office (no modal).
+  const linkRowHtml = (l) => `<div class="fsa-link-row" data-link-row>
+      <select class="field-select fsa-link-site" aria-label="Site">${SITES.map(([k, lab]) => `<option value="${k}"${k === l.site ? ' selected' : ''}>${esc(lab)}</option>`).join('')}</select>
+      <input class="field-input fsa-field-input fsa-link-value" type="text" value="${esc(l.value)}" placeholder="${l.site === 'orcid' ? '0000-0000-0000-0000' : 'Address'}" aria-label="Link">
+      <button type="button" class="fsa-icon-btn fsa-link-up" data-link-up aria-label="Move up">${icon('chevron-down')}</button>
+      <button type="button" class="fsa-icon-btn fsa-del-btn" data-link-del aria-label="Remove link">${icon('trash')}</button>
+    </div>`;
+  function linksEditHtml(list) {
+    return `${list.map(linkRowHtml).join('')}
+      ${list.length < LINK_MAX ? `<button type="button" class="btn-outline fsa-link-add" data-link-add>${icon('plus')} Add link</button>` : `<p class="fsa-fields-note">${LINK_MAX} links at most.</p>`}`;
+  }
+  // Institute fields are typed over directly (user, 11 Dec; v7 idea): the record doesn't change — saving flags the
+  // field and sends the new value to the office that keeps it; "<office> will get back to you". Scopus ID and LDAP
+  // have no such route and stay plain text.
+  const lastCorrection = (label) => { const l = corrections(); for (let i = l.length - 1; i >= 0; i--) if (l[i].field === label) return [l[i], i]; return [null, -1]; };
+  function theirFieldHtml(label, v) {
+    const can = CRQ_OWNERS.includes(OWNER[label]) && !FIXED_IDS.includes(label);
+    const [c, idx] = lastCorrection(label);
+    const waiting = c && c.status === 'waiting';
+    const value = can
+      ? `<input class="field-input fsa-field-input${waiting ? ' is-flagged' : ''}" type="text" data-crq-label="${esc(label)}" value="${esc(waiting ? c.to : (v || ''))}" placeholder="—" aria-label="${esc(label)}">`
+      : `<span class="fsa-field-value">${esc(v || '—')}</span>`;
+    const flag = !c ? '' : waiting
+      ? `<span class="fsa-crq-sent is-waiting">Flagged · sent to ${esc(c.owner)} ${esc(c.at)} · on record: ${esc(c.from || '—')} · ${esc(c.owner)} will get back to you
+          <button type="button" class="fsa-crq-sim" data-crq-sim="${idx}">Prototype: ${esc(c.owner)} corrected it</button></span>`
+      : `<span class="fsa-crq-sent">Corrected by ${esc(c.owner)} · ${esc(c.at)}</span>`;
+    return `<div class="fsa-field is-readonly${WIDE_FIELDS.includes(label) ? ' is-wide' : ''}">
+        <span class="fsa-field-label">${esc(label)}</span>
+        ${value}
+        <span class="fsa-field-source">${esc(OWNER_NOTE[OWNER[label]] || OWNER[label])}</span>${flag}
+      </div>`;
+  }
+  const theirsHtml = () => FIELDS.filter(([l]) => !isMine(l)).map(([l, v]) => theirFieldHtml(l, v)).join('');
+  function renderTheirs() {
+    const box = document.querySelector('[data-theirs]');
+    if (box) box.innerHTML = theirsHtml();
+  }
+  function fieldsPanelHtml(draftLinks) {
+    const mine = FIELDS.map(([label, v], i) => (isMine(label) ? `
       <label class="fsa-field${WIDE_FIELDS.includes(label) ? ' is-wide' : ''}">
         <span class="fsa-field-label">${esc(label)}</span>
-        <input class="field-input fsa-field-input" type="text" data-field-idx="${i}" placeholder="—">
-      </label>`).join('');
+        <input class="field-input fsa-field-input" type="text" data-field-idx="${i}" value="${esc(v || '')}" placeholder="—">
+      </label>` : '')).join('');
+    return `<p class="fsa-fields-group">Your details</p>
+      <div class="fsa-fields-grid">${mine}</div>
+      <p class="fsa-fields-group is-sub">Profile links</p>
+      <p class="fsa-fields-note">Shown under your Scopus ID, in this order — only the ones you give. Up to ${LINK_MAX}.</p>
+      <div class="fsa-links-edit" data-links-edit>${linksEditHtml(draftLinks)}</div>
+      <p class="fsa-fields-group">From institute records</p>
+      <p class="fsa-fields-note">These come from ASC and other offices. Type a correction over a value and save: it is sent to that office and changes here once they fix their record.</p>
+      <div class="fsa-fields-grid" data-theirs>${theirsHtml()}</div>`;
+  }
+  // Links as typed in the panel (not saved until the tick / Enter).
+  // "Other" with a known site's address becomes that site (behance.net → Behance), so he needn't pick it.
+  const SITE_HOSTS = [['orcid', /orcid\.org/], ['scholar', /scholar\.google\./], ['dblp', /dblp\./], ['youtube', /youtube\.com|youtu\.be/],
+    ['behance', /behance\.net/], ['linkedin', /linkedin\.com/], ['github', /github\.com/], ['x', /(^|\/\/|\.)(x|twitter)\.com/], ['instagram', /instagram\.com/]];
+  const guessSite = (site, value) => (site !== 'other' ? site : ((SITE_HOSTS.find(([, re]) => re.test(value)) || ['other'])[0]));
+  const draftLinksFromPanel = () => [...document.querySelectorAll('[data-link-row]')]
+    .map((r) => { const value = r.querySelector('.fsa-link-value').value.trim(); return { site: guessSite(r.querySelector('.fsa-link-site').value, value), value }; });
+  function renderLinksEdit(list) {
+    const box = document.querySelector('[data-links-edit]');
+    if (box) box.innerHTML = linksEditHtml(list);
+  }
+  // On save: an institute field typed over becomes a correction request (the record itself is untouched); set back
+  // to what is on record, the waiting request is dropped.
+  function flagChanges(panel) {
+    let list = corrections();
+    const at = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+    panel.querySelectorAll('[data-crq-label]').forEach((inp) => {
+      const field = inp.dataset.crqLabel;
+      const to = inp.value.trim();
+      const w = list.find((c) => c.field === field && c.status === 'waiting');
+      if (to === fv(field) || !to) { if (w) list = list.filter((c) => c !== w); return; }
+      if (w && w.to === to) return;
+      if (w) list = list.filter((c) => c !== w);
+      list = list.concat([{ field, from: fv(field), to, owner: OWNER[field], at, status: 'waiting' }]);
+    });
+    profSave({ corrections: list });
+  }
+  // Stands in for the office fixing its record and the next sync bringing it here.
+  function simulateCorrected(idx) {
+    const list = corrections();
+    const c = list[idx];
+    if (!c) return;
+    c.status = 'corrected';
+    const f = FIELDS.find(([l]) => l === c.field);
+    if (f) f[1] = c.to;
+    const st = profStore();
+    profSave({ corrections: list, fields: Object.assign(st.fields || {}, { [c.field]: c.to }) });
+    const panel = document.querySelector('[data-fields-panel]');
+    const open = panel && !panel.hidden;
+    if (open) renderTheirs();
+    refreshProfile();
+    if (open) {   // the header (and its pencil) was redrawn: keep the pencil showing "save"
+      const btn = document.querySelector('[data-profile-card] [data-profile-edit]');
+      btn.setAttribute('aria-expanded', 'true');
+      btn.classList.add('is-open');
+      btn.querySelector('use').setAttribute('href', '#icon-check');
+      btn.setAttribute('aria-label', 'Save personal details');
+    }
+  }
+
+  function profileCardHtml(b) {
     return `<div class="fsa-block" id="${slug(b.title)}">
       <h3 class="sr-only">${esc(b.title)}</h3>
       <div class="fsa-fields-card" data-profile-card>
@@ -1121,7 +1262,7 @@
           ${OLD_PROFILE ? `<button type="button" class="fsa-icon-btn fsa-profile-edit" data-profile-edit aria-expanded="false" aria-label="Edit personal details">${icon('edit')}</button>` : ''}
         </div>
         ${OLD_PROFILE ? `<div class="fsa-profile-stats is-new" data-profile-stats>${profileStatsHtml()}</div>` : ''}
-        <div class="fsa-fields-panel" data-fields-panel hidden><div class="fsa-fields-grid">${inputs}</div></div>
+        <div class="fsa-fields-panel" data-fields-panel hidden></div>
       </div>
       ${OLD_PROFILE ? '' : `<div class="fsa-home-cards" data-home-cards>${homeCardsHtml()}</div>`}
       ${promotionHtml()}
@@ -1156,8 +1297,13 @@
       return width(a);
     };
     // Every address ends where the ORCID iD ends (user, 10 Dec) — the full iD sets the width.
-    const orcid = document.querySelector('.fsa-home-research dd.is-id a');
-    const avail = Math.min(dds[0].clientWidth, orcid ? width(orcid) : Infinity);
+    // He may give no ORCID (user, 11 Dec): then an ORCID-length sample sets the width, so the column stays as narrow.
+    let ref = document.querySelector('.fsa-home-research dd.is-id a');
+    let probe = null;
+    if (!ref) { probe = links[0].cloneNode(); probe.textContent = '0000-0000-0000-0000'; probe.style.position = 'absolute'; probe.style.visibility = 'hidden'; links[0].parentNode.appendChild(probe); ref = probe; }
+    const avail = Math.min(probe ? Infinity : dds[0].clientWidth, width(ref));
+    if (probe) probe.remove();
+    dds.forEach((dd) => { dd.style.minWidth = probe ? `${avail}px` : ''; });   // no ID to size the column: hold it at that width
     const cut = links.filter((a) => width(a) > avail + 0.5);
     if (!cut.length) return;
     const limit = Math.min(...cut.map((a) => fit(a, avail)));
@@ -1166,11 +1312,26 @@
   function setProfileEdit(open, save) {
     const card = document.querySelector('[data-profile-card]');
     if (!card) return;
-    const inputs = card.querySelectorAll('.fsa-field-input');
-    if (open) inputs.forEach((inp) => { inp.value = FIELDS[Number(inp.dataset.fieldIdx)][1] || ''; });
-    if (!open && save) { inputs.forEach((inp) => { FIELDS[Number(inp.dataset.fieldIdx)][1] = inp.value.trim(); }); refreshProfile(); }
+    const panel = card.querySelector('[data-fields-panel]');
+    // Fresh from the saved values each time it opens, so Esc discards.
+    if (open) { panel.innerHTML = fieldsPanelHtml(LINKS); }
+    if (!open && save) {
+      // Only his own fields and links are saved (LIST-30); institute records never change here.
+      const fields = Object.assign({}, profStore().fields);
+      panel.querySelectorAll('[data-field-idx]').forEach((inp) => {
+        const f = FIELDS[Number(inp.dataset.fieldIdx)];
+        if (!isMine(f[0])) return;
+        f[1] = inp.value.trim();
+        fields[f[0]] = f[1];
+      });
+      LINKS = draftLinksFromPanel().filter((l) => l.value).slice(0, LINK_MAX);
+      profSave({ fields, links: LINKS });
+      flagChanges(panel);
+      refreshProfile();
+    }
+    const inputs = panel.querySelectorAll('.fsa-field-input');
     const btn = card.querySelector('[data-profile-edit]');
-    card.querySelector('[data-fields-panel]').hidden = !open;
+    panel.hidden = !open;
     btn.setAttribute('aria-expanded', String(open));
     btn.classList.toggle('is-open', open);
     btn.querySelector('use').setAttribute('href', open ? '#icon-check' : '#icon-edit');
@@ -1678,6 +1839,14 @@
       // Profile card: pencil opens / saves every field; a stat value jumps to its table on its own page.
       const pencil = e.target.closest('[data-profile-edit]');
       if (pencil) { const open = pencil.getAttribute('aria-expanded') !== 'true'; setProfileEdit(open, !open); return; }
+      // Profile links and correction requests in the edit panel (LIST-30).
+      if (e.target.closest('[data-link-add]')) { const l = draftLinksFromPanel(); l.push({ site: 'other', value: '' }); renderLinksEdit(l); const v = document.querySelectorAll('.fsa-link-value'); if (v.length) v[v.length - 1].focus(); return; }
+      const del = e.target.closest('[data-link-del]');
+      if (del) { const rows = [...document.querySelectorAll('[data-link-row]')]; const l = draftLinksFromPanel(); l.splice(rows.indexOf(del.closest('[data-link-row]')), 1); renderLinksEdit(l); return; }
+      const up = e.target.closest('[data-link-up]');
+      if (up) { const rows = [...document.querySelectorAll('[data-link-row]')]; const k = rows.indexOf(up.closest('[data-link-row]')); const l = draftLinksFromPanel(); if (k > 0) { [l[k - 1], l[k]] = [l[k], l[k - 1]]; renderLinksEdit(l); } return; }
+      const sim = e.target.closest('[data-crq-sim]');
+      if (sim) { simulateCorrected(Number(sim.dataset.crqSim)); return; }
       const go = e.target.closest('[data-goto]');
       if (go) {
         // A profile number jumps to its table — in a merged table, with only its chips ticked and Overall on.

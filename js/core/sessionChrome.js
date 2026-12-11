@@ -40,7 +40,7 @@
     { title: "Dean's office", ids: ['dean', 'adean'] },
     { title: 'IRCC desks', ids: ['mou', 'ipr', 'legal', 'admin'] },
     { title: 'Accounts', ids: ['accounts-ircc', 'accounts-dealing'] },
-    { title: 'Staff and candidates', ids: ['staff', 'candidate'] }
+    { title: 'Students, staff and candidates', ids: ['student', 'staff', 'candidate'] }
   ];
 
   function roleGroups(roles) {

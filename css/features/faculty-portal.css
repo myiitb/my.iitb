@@ -400,6 +400,27 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 
 .fsa-field-input { width: 100%; min-width: 0; padding: var(--space-2) var(--space-3); }
 
+/* Who changes what (LIST-30, 11 Dec): his fields as inputs, institute records read-only with their source (UI-32 look),
+   his chosen profile links, and the inline correction request. */
+.fsa-fields-group { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-body1); line-height: var(--lh-interface-body); font-weight: 600; color: var(--gray-700); }
+.fsa-fields-panel > .fsa-fields-group:first-child { margin-top: 0; }
+.fsa-fields-group.is-sub { margin-top: var(--space-3); }
+.fsa-fields-note { margin: 0 0 var(--space-2); font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); }
+.fsa-field.is-readonly .fsa-field-value { font-size: var(--text-body1); line-height: var(--lh-interface-body); font-weight: 500; color: var(--gray-700); overflow-wrap: anywhere; }
+.fsa-field.is-readonly .fsa-field-source { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); }
+.fsa-links-edit { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; max-width: 40rem; }
+.fsa-link-row { display: grid; grid-template-columns: 10rem minmax(0, 1fr) auto auto; gap: var(--space-2); align-items: center; width: 100%; }
+.fsa-link-row:first-child .fsa-link-up { visibility: hidden; }
+.fsa-link-up .icon { transform: rotate(180deg); }
+.fsa-link-add { display: inline-flex; align-items: center; gap: var(--space-1); }
+.fsa-link-add .icon { width: 0.875rem; height: 0.875rem; }
+/* Correct in place (v7 idea, 11 Dec): "Correct" beside the label, the value becomes a box with Send to <office>. */
+.fsa-crq-open { margin-left: var(--space-2); padding: 0; border: 0; background: none; font: inherit; color: var(--teal-600); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.fsa-crq-edit { display: flex; flex-direction: column; gap: var(--space-2); }
+.fsa-crq-actions { display: flex; gap: var(--space-2); }
+.fsa-crq-sent { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-500); }
+.fsa-crq-sim { display: block; padding: 0; border: 0; background: none; font: inherit; color: var(--teal-600); text-decoration: underline; cursor: pointer; }
+
 /* Overview: Yearly Reports card, slim CV line, new records to verify */
 .fsa-card {
   background: var(--surface);
@@ -922,3 +943,6 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 .app-main:has(> .fsa-page[data-panel="profile"]:not([hidden])) { padding-top: var(--space-5); }
 .fsa-page[data-panel="profile"] > .main-heading { margin-bottom: 0; }
 .fsa-page[data-panel="profile"] > #personal-details { margin-top: 0; }
+/* A typed-over institute field waits on its office (user, 11 Dec): amber edge on the box, amber line under it. */
+.fsa-field-input.is-flagged { border-color: var(--warning); }
+.fsa-crq-sent.is-waiting { color: var(--gray-700); }

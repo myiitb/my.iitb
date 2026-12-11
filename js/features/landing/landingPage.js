@@ -1236,6 +1236,27 @@
       </div>`;
   }
 
+  /** Student tab (2026-12-11, user; spec student-landing.md): own profile only, read-only, View Q&A style (UI-45). */
+  function studentGridHtml(role) {
+    const UI = MyIITB.UI;
+    const p = role.studentProfile || {};
+    const field = (label, value) => `
+          <div class="detail-field"><p class="d-label">${UI.escapeHtml(label)}</p><p class="d-value${value ? '' : ' is-empty'}">${UI.escapeHtml(value || '—')}</p></div>`;
+    return `
+      <div class="landing-grid" data-tab="Student" hidden>
+        <section class="card card-tall">
+          <div class="card-header">${cardIcon(ICONS.people)}<div class="card-title">Profile</div></div>
+          <div class="card-body">
+            <div class="view-qa project-qa">${[
+              ['Name', role.name], ['Roll no.', p.rollNo], ['Programme', p.programme], ['Department', p.department],
+              ['Guide', p.guide], ['Joined', p.joined], ['Hostel', p.hostel], ['Email', p.email], ['Phone', p.phone]
+            ].map(([l, v]) => field(l, v)).join('')}
+            </div>
+          </div>
+        </section>
+      </div>`;
+  }
+
   function employeeGridHtml(isFaculty) {
     const promo = isFaculty ? promotionRow() : null;
     // My attendance applet removed from the Employee tab (user, 2026-11-16).
@@ -1560,6 +1581,10 @@
       }
       if (t === 'IRCC') {
         grids += irccGridHtml(stats, role.id);
+        return;
+      }
+      if (t === 'Student') {
+        grids += studentGridHtml(role);
         return;
       }
       if (t === 'Staff' && role.id === 'staff') {

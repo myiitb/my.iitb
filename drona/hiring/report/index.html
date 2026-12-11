@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>window.MyIITB = window.MyIITB || {}; MyIITB.ROOT = '../../../';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report — MyIITB V3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../css/app.css?v=20261211rem">
+<script src="../../../js/core/fitZoom.js?v=20261211rem"></script>
+</head>
+<body>
+<script src="../../../js/core/iconSprite.js?v=20261127dir"></script>
+<!-- Report and sign-off (Regular) / Report, compliance and sign-off (Adhoc) — outcomes, attendance per day (signing only), compliance, per-member sign-off, submit to Admin.
+     ?id=<hiringRequest id>. "MyIITB Hiring Flow – Current Specs" + "Updated PI Pages Spec", phase 2 (2026-11-10). -->
+<header class="app-header">
+  <div class="header-left">
+    <button class="back-btn" type="button" id="hireBackBtn" aria-label="Back">
+      <svg class="icon" aria-hidden="true"><use href="#icon-back"></use></svg>
+    </button>
+    <img class="header-crest" src="../../../assets/logos/iit-bombay-logo.svg" alt="IIT Bombay">
+    <div class="portal-title"><strong>DRONA</strong><span>Indian Institute of Technology Bombay</span></div>
+  </div>
+  <div class="header-right"><button class="icon-btn" type="button" data-settings aria-label="Settings" title="Settings"><svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg></button><div class="avatar">A</div></div>
+</header>
+
+<div class="app-shell detail-shell">
+  <main class="form-page app-main">
+    <div class="hire-wizard" id="hireRoot"><p class="list-sub">Loading…</p></div>
+  </main>
+</div>
+
+<script src="../../../js/components/uiComponents.js?v=20261209chips4"></script>
+<script src="../../../js/core/stateManager.js?v=20261210drn3"></script>
+<script src="../../../js/data/seedData.js?v=20261211stud"></script>
+<script src="../../../js/core/mockData.js?v=20261127dir"></script>
+<script src="../../../js/core/sessionChrome.js?v=20261211stud"></script>
+<script src="../../../js/core/storeObserver.js?v=20261127dir"></script>
+<script src="../../../js/features/hiring/hiringEngine.js?v=20261127dir"></script>
+<script src="../../../js/data/facultyDirectorySeed.js?v=20261127dir"></script>
+<script src="../../../js/features/hiring/hiringStages.js?v=20261127dir"></script>
+<script src="../../../js/features/hiring/hireReport.js?v=20261127dir"></script>
+</body>
+</html>

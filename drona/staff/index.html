@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>window.MyIITB = window.MyIITB || {}; MyIITB.ROOT = '../../';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff — MyIITB V3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/app.css?v=20261211rem">
+<script src="../../js/core/fitZoom.js?v=20261211rem"></script>
+</head>
+<body>
+<script src="../../js/core/iconSprite.js?v=20261127dir"></script>
+<header class="app-header">
+  <div class="header-left">
+    <button class="back-btn" type="button" onclick="location.href='../?view=team'" aria-label="Back">
+      <svg class="icon" aria-hidden="true"><use href="#icon-back"></use></svg>
+    </button>
+    <img class="header-crest" src="../../assets/logos/iit-bombay-logo.svg" alt="IIT Bombay">
+    <div class="portal-title"><strong id="detailPortalStrong">DRONA</strong><span id="detailPortalSpan">Indian Institute of Technology Bombay</span></div>
+  </div>
+  <div class="header-right"><button class="icon-btn" type="button" data-settings aria-label="Settings" title="Settings"><svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg></button><div class="avatar">A</div></div>
+</header>
+
+<div class="app-shell detail-shell" id="detailRoot">
+  <nav class="app-sidebar" aria-label="Directory views">
+    <div class="nav-list">
+      <a class="nav-item" data-view="projects" href="../?view=projects"><svg class="icon" aria-hidden="true"><use href="#icon-briefcase"></use></svg>Projects</a>
+      <a class="nav-item" data-view="mous" href="../?view=mous"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>MOUs and agreements</a>
+      <a class="nav-item" data-view="team" href="../?view=team"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Human resources</a>
+      <a class="nav-item" data-view="ipr" href="../ipr/"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>IPR</a>
+      <span class="nav-item is-disabled" data-view="ethics" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>Ethics</span>
+      <span class="nav-item is-disabled" data-view="internships" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Internships</span>
+    </div>
+  </nav>
+  <main class="app-main">
+    <div class="page-wrap">
+      <div class="main-heading">
+        <h1 data-bind="title">—</h1>
+        <span class="detail-status-line" data-bind="statusLine"></span>
+      </div>
+      <section class="detail-card" id="sec-details">
+        <div data-bind="body"></div>
+      </section>
+      <section class="detail-card wizard-cards-wrap" id="sec-log" data-bind="log" hidden></section>
+      <section class="detail-card" id="sec-actions" hidden>
+        <h2>Decision</h2>
+        <div data-bind="actions"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="../../js/components/uiComponents.js?v=20261209chips4"></script>
+<script src="../../js/core/stateManager.js?v=20261210drn3"></script>
+<script src="../../js/data/seedData.js?v=20261211stud"></script>
+<script src="../../js/data/facultyDirectorySeed.js?v=20261127dir"></script>
+<script src="../../js/core/mockData.js?v=20261127dir"></script>
+<script src="../../js/core/sessionChrome.js?v=20261211stud"></script>
+<script src="../../js/core/storeObserver.js?v=20261127dir"></script>
+<script src="../../js/features/drona/detailRenderer.js?v=20261210drn4"></script>
+
+<template id="staffEditTpl">
+<div class="app-shell detail-shell">
+  <nav class="app-sidebar" aria-label="Directory views">
+    <div class="nav-list">
+      <a class="nav-item" data-view="projects" href="../?view=projects"><svg class="icon" aria-hidden="true"><use href="#icon-briefcase"></use></svg>Projects</a>
+      <a class="nav-item" data-view="mous" href="../?view=mous"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>MOUs and agreements</a>
+      <a class="nav-item active" data-view="team" href="../?view=team"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Human resources</a>
+      <a class="nav-item" data-view="ipr" href="../ipr/"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>IPR</a>
+      <span class="nav-item is-disabled" data-view="ethics" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg>Ethics</span>
+      <span class="nav-item is-disabled" data-view="internships" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#icon-people"></use></svg>Internships</span>
+    </div>
+  </nav>
+<main class="form-page app-main">
+  <div class="hire-wizard">
+    <div class="form-page-header">
+      <div>
+        <p>V2 workflow — Regular publishes an ad; Adhoc runs schedule → committee report → joining.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-outline" type="button" id="saveDraftBtn">Save draft</button>
+      </div>
+    </div>
+
+    <p class="readonly-line" id="staffGuideLine"><strong>—</strong></p>
+    <div class="form-errors" id="hireFormErrors" hidden></div>
+
+    <!-- Hire intake — role content first; position meta secondary -->
+    <div class="wizard-body-card" id="posSection">
+      <div class="form-field">
+        <label for="posProject">Project*</label>
+        <select class="field-select" id="posProject"></select>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>Hiring Type*</label>
+          <div class="toggle-group" id="hiringTypeToggle">
+            <button class="toggle-btn active" type="button" data-val="regular">Regular</button>
+            <button class="toggle-btn" type="button" data-val="adhoc">Adhoc</button>
+          </div>
+          <span class="hint">Regular → Publish Ad goes live (no Admin gate). Adhoc → committee report → Admin verify.</span>
+        </div>
+        <div class="form-field">
+          <label for="posGuidelines">Guidelines*</label>
+          <select class="field-select" id="posGuidelines">
+            <option>IRCC Guidelines</option>
+            <option>DST Guidelines</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="reveal-panel" id="projectInfoPanel" style="margin-top:var(--space-1);"></div>
+
+      <h2 class="section-heading" style="margin-top:var(--space-5);">Role — what you need</h2>
+      <p class="list-sub" style="margin:calc(var(--space-1) * -1) 0 var(--space-3);">Describe the work and who can do it. Designation comes after.</p>
+      <div class="form-field">
+        <label for="posJobDescription">Job Description*</label>
+        <textarea class="field-textarea" id="posJobDescription" rows="5" placeholder="Role, responsibilities — appears in the advertisement"></textarea>
+      </div>
+      <div class="form-field">
+        <label for="posQual">Qualification &amp; Experience*</label>
+        <textarea class="field-textarea" id="posQual" rows="4" placeholder="Minimum qualification and experience required"></textarea>
+      </div>
+
+      <h2 class="section-heading" style="margin-top:var(--space-5);">Position details</h2>
+      <div class="split-row" style="margin-bottom:var(--space-3);">
+        <div class="form-field">
+          <label for="posDesignation">Designation*</label>
+          <select class="field-select" id="posDesignation"></select>
+        </div>
+        <div class="form-field">
+          <label for="posNoOfPosts">No. of Posts*</label>
+          <input class="field-input" type="number" id="posNoOfPosts" value="1" min="1">
+        </div>
+        <div class="form-field">
+          <label for="posDuration">Duration of Appointment*</label>
+          <select class="field-select" id="posDuration">
+            <option value="6">6 Months</option>
+            <option value="12" selected>1 Year</option>
+            <option value="36">3 Years</option>
+          </select>
+          <input class="field-input" type="text" id="posDurationAdhoc" value="89 Days" disabled hidden>
+          <span class="hint" id="posDurationAdhocHint" hidden>Fixed — Adhoc appointments are capped at 89 days.</span>
+        </div>
+      </div>
+
+      <h2 class="section-heading" style="margin-top:var(--space-2);">Budget estimate</h2>
+      <div class="reveal-panel" id="budgetEstimate"></div>
+
+      <div id="regularOnlyFields" style="margin-top:var(--space-5);">
+        <div class="form-field">
+          <label>Select Selection Committee members now?</label>
+          <div class="toggle-group" id="earlyCommitteeToggle">
+            <button class="toggle-btn active" type="button" data-val="no">No</button>
+            <button class="toggle-btn" type="button" data-val="yes">Yes</button>
+          </div>
+          <span class="hint">Optional for Regular — applications / scrutiny come later.</span>
+        </div>
+        <div class="reveal-panel" id="earlyCommitteePanel" hidden>
+          <div class="committee-grid">
+            <div class="committee-role fixed"><div class="cr-label">PI</div><div class="cr-value" data-pi-name>—</div></div>
+            <div class="committee-role fixed"><div class="cr-label">Head of Department</div><div class="cr-value">Venkatesh Rajamanickam</div></div>
+            <div class="committee-role"><div class="cr-label">Departmental Faculty</div><select class="field-select" id="earlyDeptFaculty"></select></div>
+            <div class="committee-role"><div class="cr-label">Institute-level Faculty</div><select class="field-select" id="earlyInstFaculty"></select></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="adhocOnlyFields" hidden style="margin-top:var(--space-5);">
+        <h2 class="section-heading">Candidates</h2>
+        <div id="adhocCandidatesList"></div>
+        <button class="btn-tag" type="button" id="addCandidateBtn" hidden>+ Add Candidate</button>
+        <p class="list-sub" style="margin-top:var(--space-3);">Adhoc skips advertisement — schedule interviews, then form the committee with the report.</p>
+      </div>
+
+      <div class="form-field" style="margin-top:var(--space-4);">
+        <label for="posRemarks">Remarks</label>
+        <textarea class="field-textarea" id="posRemarks" placeholder="Optional"></textarea>
+      </div>
+
+      <div class="wizard-footer" id="viewAdFooter">
+        <button class="btn-primary" type="button" id="topActionBtn">Save and View Ad</button>
+      </div>
+
+      <div id="adPreviewPanel" hidden style="margin-top:var(--space-5);padding-top:var(--space-5);border-top:1px solid var(--gray-100);">
+        <h2 class="section-heading">Advertisement preview</h2>
+        <p class="list-sub" style="margin:calc(var(--space-1) * -1) 0 var(--space-3);">The ad as candidates will see it. Publishing opens once it has been viewed.</p>
+        <div class="reveal-panel" style="margin:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-2);gap:var(--space-3);flex-wrap:wrap;">
+            <label style="font-size: var(--text-body1);font-weight:600;">Read-only preview</label>
+            <div style="display:flex;gap:var(--space-2);">
+              <button class="btn-outline" type="button" id="editAfterAdBtn">Edit details</button>
+              <button class="btn-tag" type="button" id="regenAdBtn">Regenerate</button>
+            </div>
+          </div>
+          <div class="ad-readonly" id="adText"></div>
+        </div>
+        <div class="wizard-footer">
+          <button class="btn-primary" type="button" id="publishAdBtn">Publish Ad</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Schedule (Adhoc; also used if Regular scrutiny ever opens) -->
+    <div class="wizard-body-card" id="scheduleSection" hidden>
+      <h2 class="section-heading">Schedule Interview</h2>
+      <p class="list-sub">Pick a date and per-candidate slot length.</p>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="schedDate">Interview Date*</label>
+          <input class="field-input" type="date" id="schedDate">
+        </div>
+        <div class="form-field">
+          <label for="schedStartTime">Start Time*</label>
+          <input class="field-input" type="time" id="schedStartTime" value="10:00">
+        </div>
+      </div>
+      <div class="form-field" style="max-width:15rem;">
+        <label for="schedSlotDuration">Slot Duration*</label>
+        <select class="field-select" id="schedSlotDuration">
+          <option value="15">15 minutes</option>
+          <option value="20" selected>20 minutes</option>
+          <option value="30">30 minutes</option>
+          <option value="45">45 minutes</option>
+        </select>
+      </div>
+      <button class="btn-tag" type="button" id="genSlotsBtn" style="margin-bottom:var(--space-3);">Generate Slots</button>
+      <div id="scheduleList"></div>
+      <div class="wizard-footer">
+        <button class="btn-primary" type="button" id="scheduleNextBtn">Save and next</button>
+      </div>
+    </div>
+
+    <!-- Committee (Regular path if early committee was No — kept for V2 parity; Adhoc uses report stage) -->
+    <div class="wizard-body-card" id="committeeSection" hidden>
+      <h2 class="section-heading">Selection Committee</h2>
+      <p class="list-sub">PI and Head are fixed; pick one departmental and one institute-level member.</p>
+      <div class="committee-grid">
+        <div class="committee-role fixed"><div class="cr-label">PI</div><div class="cr-value" data-pi-name>—</div></div>
+        <div class="committee-role fixed"><div class="cr-label">Head of Department</div><div class="cr-value">Venkatesh Rajamanickam</div></div>
+        <div class="committee-role"><div class="cr-label">Departmental Faculty</div><select class="field-select" id="regDeptFaculty"></select></div>
+        <div class="committee-role"><div class="cr-label">Institute-level Faculty</div><select class="field-select" id="regInstFaculty"></select></div>
+      </div>
+      <div class="wizard-footer">
+        <button class="btn-primary" type="button" id="committeeNextBtn">Save and next</button>
+      </div>
+    </div>
+
+    <!-- Report -->
+    <div class="wizard-body-card" id="reportSection" hidden>
+      <h2 class="section-heading" id="reportHeading">Committee Report</h2>
+      <p class="list-sub" id="reportSub">PI selects the candidate to hire; the rest of the committee concurs.</p>
+      <div id="reportAdhocCommittee" hidden>
+        <div class="committee-grid" style="margin-bottom:var(--space-4);">
+          <div class="committee-role fixed"><div class="cr-label">PI</div><div class="cr-value" data-pi-name>—</div></div>
+          <div class="committee-role fixed"><div class="cr-label">Head of Department</div><div class="cr-value">Venkatesh Rajamanickam</div></div>
+          <div class="committee-role"><div class="cr-label">Departmental Faculty</div><select class="field-select" id="adhocDeptFaculty"></select></div>
+          <div class="committee-role"><div class="cr-label">Institute-level Faculty</div><select class="field-select" id="adhocInstFaculty"></select></div>
+        </div>
+      </div>
+      <div id="reportCandidateList"></div>
+      <div class="form-field">
+        <label for="reportRemarks">Remarks</label>
+        <textarea class="field-textarea" id="reportRemarks" placeholder="Optional"></textarea>
+      </div>
+      <div class="committee-agree" id="committeeAgreeRow" hidden></div>
+      <div id="committeeApprovalBox" hidden>
+        <h3 class="section-heading" style="font-size: var(--text-h3);margin-top:var(--space-5);">Selection Committee Window</h3>
+        <p class="list-sub">Submitted — waiting on each member to accept. Continues when everyone has.</p>
+        <div id="committeeApprovalList"></div>
+      </div>
+      <div class="wizard-footer">
+        <button class="btn-primary" type="button" id="reportSubmitBtn">Submit Report</button>
+        <button class="btn-primary" type="button" id="reportNextBtn" hidden>Continue</button>
+      </div>
+    </div>
+
+    <!-- Joining -->
+    <div class="wizard-body-card" id="joiningSection" hidden>
+      <h2 class="section-heading">Joining</h2>
+      <div class="notice-line" id="joiningLetterNotice"></div>
+      <div class="form-field" style="max-width:17.5rem;">
+        <label for="joinDate">Date of Joining*</label>
+        <input class="field-input" type="date" id="joinDate">
+      </div>
+      <div class="wizard-footer">
+        <button class="btn-primary" type="button" id="confirmJoinBtn">Confirm Joining</button>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+</template>
+<script src="../../js/features/hiring/newStaffForm.js?v=20261127dir"></script>
+
+<script>
+let currentId = null;
+
+function paintStaff() {
+  if (!currentId) return;
+  const record = MyIITB.State.findById('staff', currentId);
+  if (!record) {
+    document.querySelector('[data-bind="body"]').innerHTML =
+      MyIITB.UI.emptyState('No staff record found.');
+    return;
+  }
+  MyIITB.Detail.renderGenericDetail(document.getElementById('detailRoot'), record, 'staff');
+}
+
+const mode = (MyIITB.UI.qs('mode') || '').toLowerCase();
+const hash = (location.hash || '').replace(/^#/, '').toLowerCase();
+const isEdit = mode === 'edit' || mode === 'create' || mode === 'new' || hash === 'edit' || hash === 'create' || hash === 'new';
+// 2026-11-10: create moved to ../hiring/request/ (Updated PI Pages Spec). The old wizard
+// (js/newStaffForm.js) stays loadable with ?legacy=1 for reference only.
+if (isEdit && MyIITB.UI.qs('legacy') !== '1') {
+  location.replace('../hiring/request/');
+} else if (isEdit) {
+  /* Header always reads Drona (2026-11-24, user). */
+  const span = document.getElementById('detailPortalSpan');
+  if (span) span.textContent = 'Indian Institute of Technology Bombay';
+  const tpl = document.getElementById('staffEditTpl');
+  const detail = document.getElementById('detailRoot');
+  detail.replaceWith(tpl.content.cloneNode(true));
+  MyIITB.NewStaff.boot().catch((err) => {
+    alert('Hire form failed: ' + (err && err.message ? err.message : err));
+  });
+} else {
+  MyIITB.MockData.boot().then((state) => {
+    MyIITB.Chrome.applyHeader();
+    MyIITB.Chrome.bindHubNav('team');
+    let record = MyIITB.State.resolveViewRecord('staff', 'staff') || (state.staff || [])[0];
+    if (!record) {
+      document.querySelector('[data-bind="body"]').innerHTML =
+        MyIITB.UI.emptyState('No staff record. Add seed data to staff[].');
+      return;
+    }
+    currentId = record.id || record.empCode;
+    paintStaff();
+    if (MyIITB.StoreObserver) MyIITB.StoreObserver.subscribe(paintStaff);
+  }).catch((err) => {
+    document.querySelector('[data-bind="body"]').innerHTML = MyIITB.UI.emptyState(err.message);
+  });
+}
+</script>
+</body>
+</html>

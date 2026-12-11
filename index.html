@@ -1,10 +1,162 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>MyIITB — Faculty Portal</title>
-<meta http-equiv="refresh" content="0; url=faculty-portal/">
-<script>location.replace('faculty-portal/' + location.search + location.hash);</script>
+<script>window.MyIITB = window.MyIITB || {}; MyIITB.ROOT = '';</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyIITB — Roles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=20261211rem">
+<script src="js/core/fitZoom.js?v=20261211rem"></script>
+<!-- Role launcher (NAV-23, 2026-12-03, user): replaces the LDAP sign-in page. Every cast role on one screen,
+     grouped (groups in sessionChrome.js ROLE_GROUPS); a click opens that landing in a new tab. -->
 </head>
-<body><p><a href="faculty-portal/">Open the Faculty Portal</a></p></body>
+<body>
+<script src="js/core/iconSprite.js?v=20261127dir"></script>
+
+<div class="launcher">
+  <header class="launcher-head">
+    <img src="assets/logos/iit-bombay-logo.svg" alt="IIT Bombay">
+    <div>
+      <h1>MyIITB prototype</h1>
+      <p>Pick a role — it opens in a new tab. Every tab shares the same data.</p>
+    </div>
+  </header>
+  <main class="launcher-grid" id="launcherGrid" aria-label="Roles"></main>
+  <!-- Other pages (NAV-23, 2026-12-11, user): localhost only — Standalone and External, two columns.
+       External servers start from here through the V3 static server (.claude/static-server.js /__launch). -->
+  <section class="launcher-pages" id="launcherPages" aria-label="Other pages" hidden>
+    <div class="launcher-group">
+      <h2>Standalone</h2>
+      <div class="launcher-links" id="standaloneLinks"></div>
+    </div>
+    <div class="launcher-group">
+      <h2>External</h2>
+      <div class="launcher-links" id="externalLinks"></div>
+    </div>
+  </section>
+  <p class="launcher-foot" id="bootMeta">Loading…</p>
+</div>
+
+<script src="js/components/uiComponents.js?v=20261207chain"></script>
+<script src="js/core/stateManager.js?v=20261210drn3"></script>
+<script src="js/data/seedData.js?v=20261211stud"></script>
+<script src="js/core/mockData.js?v=20261127dir"></script>
+<script src="js/core/sessionChrome.js?v=20261211stud"></script>
+<script>
+/* Other pages (NAV-23, 2026-12-11, user) — only on a local server, never on the GitHub Pages copy.
+   Standalone = our pages made to share or still in development; External = files shared by others.
+   Servers (started from here) come first in their column — list and column in .claude/static-server.js. */
+const STANDALONE_PAGES = [
+  ['Component gallery', 'dev/components/'],
+  ['Faculty Portal', 'standalone/Faculty Portal.html'],
+  ['New project cards', 'dev/project-form-cards/'],
+  ['Faculty application (draft)', 'dev/apply-faculty-draft/']
+];
+const EXTERNAL_PAGES = [
+  ['v7 new', 'faculty-portal/v7 new.html']
+];
+
+function renderOtherPages(UI) {
+  if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+  const link = ([name, href]) => `
+    <a class="launcher-link" href="${UI.escapeHtml(encodeURI(href))}" target="_blank" rel="noopener">
+      <span class="launcher-link-name">${UI.escapeHtml(name)}</span>
+      <span class="launcher-link-meta">${UI.escapeHtml(href)}</span>
+    </a>`;
+  document.getElementById('standaloneLinks').innerHTML =
+    '<div class="server-links" data-group="standalone"></div>' + STANDALONE_PAGES.map(link).join('');
+  document.getElementById('externalLinks').innerHTML =
+    '<div class="server-links" data-group="external"></div>' + EXTERNAL_PAGES.map(link).join('');
+  document.getElementById('launcherPages').hidden = false;
+  loadServers(UI);
+}
+
+// Vite servers (V4) listen on localhost only, the node static servers on every address.
+const serverUrl = (s) => `http://${s.host || location.hostname}:${s.port}/`;
+
+async function loadServers(UI) {
+  const boxes = document.querySelectorAll('.server-links');
+  let list;
+  try { list = await (await fetch('/__servers', { cache: 'no-store' })).json(); }
+  catch (e) { boxes[1].innerHTML = '<p class="launcher-link-meta">Server list needs the V3 server (.claude/static-server.js) — restart it.</p>'; return; }
+  boxes.forEach((box) => { box.innerHTML = list.filter((s) => (s.group || 'external') === box.dataset.group).map((s) => `
+    <a class="launcher-link" href="${UI.escapeHtml(serverUrl(s))}" target="_blank" rel="noopener" data-server="${UI.escapeHtml(s.id)}">
+      <span class="launcher-link-name">${UI.escapeHtml(s.label)}</span>
+      <span class="launcher-link-meta">${UI.escapeHtml(s.note)} · port ${s.port}</span>
+      <span class="launcher-status${s.up ? ' is-up' : ''}" data-status>${s.up ? 'Running' : 'Off · click to start'}</span>
+    </a>`).join(''); });
+  document.querySelectorAll('[data-server]').forEach((a) => a.addEventListener('click', (ev) => startAndOpen(ev, a, list)));
+}
+
+async function startAndOpen(ev, a, list) {
+  const s = list.find((x) => x.id === a.dataset.server);
+  const status = a.querySelector('[data-status]');
+  if (status.classList.contains('is-up')) return; // already running — the link opens it
+  ev.preventDefault();
+  // Open the tab now (inside the click) so the popup blocker allows it; point it at the server once it answers.
+  const tab = window.open('about:blank', '_blank');
+  status.textContent = 'Starting…';
+  try {
+    await fetch('/__launch?id=' + encodeURIComponent(s.id), { method: 'POST' });
+    for (let i = 0; i < 60; i += 1) { // up to ~60 s (Vite servers take a few)
+      await new Promise((r) => setTimeout(r, 1000));
+      const now = await (await fetch('/__servers', { cache: 'no-store' })).json();
+      if (now.find((x) => x.id === s.id && x.up)) {
+        status.textContent = 'Running'; status.classList.add('is-up');
+        if (tab) tab.location.href = serverUrl(s); else window.open(serverUrl(s), '_blank');
+        return;
+      }
+    }
+    status.textContent = 'Did not start — check the terminal';
+  } catch (e) {
+    status.textContent = 'Could not start — ' + e.message;
+  }
+  if (tab) tab.close();
+}
+
+MyIITB.MockData.boot().then((state) => {
+  MyIITB.State.clearSession();
+  const UI = MyIITB.UI;
+  const Chrome = MyIITB.Chrome;
+  const roles = MyIITB.State.roleDefs(state).filter((r) => r.home);
+  // "Dean (RnD)" → "Dean RnD" (no brackets in a title).
+  const label = (r) => String(r.label || r.id).replace(/\s*\(([^)]+)\)/g, ' $1').trim();
+
+  // Tiles in the ESTEM approval-strip style (2026-12-03, user): avatar · role · dept, then the name.
+  // Department short form; skipped when it repeats the role, is "External", or is too long for the tile.
+  const dept = (r) => {
+    const d = r.dept && UI.deptShort ? UI.deptShort(r.dept) : r.dept || '';
+    if (!d || /^external$/i.test(d) || d.length > 12 || label(r).toLowerCase().includes(d.toLowerCase())) return '';
+    return d;
+  };
+  document.getElementById('launcherGrid').innerHTML = Chrome.roleGroups(roles).map((g) => `
+    <section class="launcher-group">
+      <h2>${UI.escapeHtml(g.title)}</h2>
+      ${g.roles.map((r) => `
+        <a class="launcher-tile" href="${UI.escapeHtml(MyIITB.State.toPagePath(r.home))}" target="_blank" rel="noopener">
+          <span class="launcher-dot">${UI.escapeHtml(Chrome.initial(r.name || r.label))}</span>
+          <span class="launcher-meta"><span>${UI.escapeHtml(label(r))}</span>${dept(r) ? `<span>${UI.escapeHtml(dept(r))}</span>` : ''}</span>
+          <span class="launcher-name">${UI.escapeHtml(r.name || label(r))}</span>
+        </a>`).join('')}
+    </section>`).join('');
+
+  renderOtherPages(UI);
+
+  document.getElementById('bootMeta').innerHTML =
+    'Prototype · no sign-in · <button type="button" id="resetSeed">Reset store from JSON</button>';
+  document.getElementById('resetSeed').addEventListener('click', async () => {
+    await MyIITB.MockData.boot({ forceReset: true });
+    // Faculty portal plans + 2026 submission (LIST-23) live in their own key — reset them too.
+    try { localStorage.removeItem('myiitb_v3_fsa_plans'); } catch (e) { /* private window */ }
+    location.reload();
+  });
+}).catch((err) => {
+  document.getElementById('bootMeta').textContent =
+    'Could not load data/initial_state.json. Serve Prototype V3 over HTTP, then reload. ' + err.message;
+});
+</script>
+</body>
 </html>

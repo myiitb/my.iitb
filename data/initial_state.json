@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "seedRevision": "2026-12-11.2",
+  "seedRevision": "2026-12-11.3",
   "updated": "2026-11-16",
   "description": "MyIITB Prototype V3 — single runtime seed. Boot into one shared store; roles are views of the same data. No Excel.",
   "storageKeys": {
@@ -312,6 +312,33 @@
         ],
         "landingDefaultTab": "Today",
         "welcomeName": "Priya"
+      },
+      {
+        "id": "student",
+        "label": "Student",
+        "name": "Rohan Mehta",
+        "code": "23D1300XX",
+        "dept": "Industrial Design Centre",
+        "home": "home/student/",
+        "blurb": "Own profile; student apps come later.",
+        "landingTabs": [
+          "Today",
+          "Campus",
+          "Student"
+        ],
+        "landingDefaultTab": "Today",
+        "welcomeName": "Rohan",
+        "fictional": true,
+        "studentProfile": {
+          "rollNo": "23D1300XX",
+          "programme": "PhD",
+          "department": "Industrial Design Centre",
+          "guide": "Anirudha Joshi",
+          "joined": "July 2023",
+          "hostel": "Hostel 12, Room 418",
+          "email": "rohan.mehta@iitb.ac.in",
+          "phone": "+91 98200 X0418"
+        }
       }
     ]
   },
