@@ -1214,13 +1214,9 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   border: none; background: none; border-radius: 6px; cursor: pointer; color: var(--error, #EB5757); }
 .mou-form .party-del:hover { background: var(--gray-50); }
 .mou-form .party-del svg { width: 1.25rem; height: 1.25rem; }
-.mou-form .party-del:focus-visible, .mou-form .vd-add:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
-/* Add party: icon + text, a noted exception to UI-6 (as ESTEM; user, 1 Dec). */
-.mou-form .vd-add { appearance: none; display: inline-flex; align-items: center; gap: 0.6875rem; padding: var(--space-2) 0;
-  margin-bottom: var(--space-4); border: none; background: none; font: inherit; font-size: var(--text-h3); font-weight: 400;
-  line-height: 1.5; color: var(--teal-600); cursor: pointer; }
-.mou-form .vd-add:hover { color: var(--teal-700); text-decoration: underline; }
-.mou-form .vd-add svg { display: block; flex-shrink: 0; width: 1.25rem; height: 1.25rem; }
+.mou-form .party-del:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+/* Add party: the shared .vd-add (components.css, UI-6 exception as ESTEM), with room under it. */
+.mou-form .vd-add { margin-bottom: var(--space-4); }
 
 .mou-form .mou-inline-radios { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); } /* ladder: 24 side by side, 8 wrapped (UI-60) */
 
@@ -1402,6 +1398,9 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 /* B13 (2026-11-24): "Read IITB's standard terms" sits under the T&C tick, lined up with its text. */
 .std-terms-link { display: inline-block; margin: var(--space-1) 0 0 calc(12px + var(--space-2)); font-size: var(--text-body2); line-height: var(--lh-supporting-text); }
+/* Meta line under the Yes text, lined up with it: radio 1rem + its 4 px gap (PRJ-9, user 14 Dec). */
+.std-terms-yes { display: flex; flex-direction: column; align-items: flex-start; }
+.std-terms-yes .std-terms-link { margin: var(--space-1) 0 0 1.25rem; }
 
 /* Ethics clearance status on New Project (2026-11-24, user — Drona stories 1.8 / 14.2). */
 .ethics-apply [hidden], .ethics-apply[hidden] { display: none !important; }
@@ -2157,12 +2156,17 @@ textarea.field-textarea.disc-input { font: var(--role-interface-body); }
 .form-cards #financialSection > .budget-heading-row:first-child .budget-heading { margin: 0; font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); }
 
 /* Ethics by committee (PRJ-12, PRJ-13, 2026-12-10): option on the left, its status on the right of the same row. */
-.ethics-list { display: flex; flex-direction: column; gap: var(--space-2); }
-.ethics-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-4); min-height: 2.25rem; }
-.ethics-row > .radio-option { flex: 1 1 22rem; margin: 0; }
-.ethics-side { display: inline-flex; align-items: center; gap: var(--space-3); }
-.ethics-side .field-select { width: auto; min-width: 0; }
-.ethics-side .ethics-doc.has-file { color: var(--teal-600, var(--primary)); }
+.ethics-list { display: flex; flex-direction: column; gap: var(--space-4); } /* 16 px between rows (user 14 Dec) */
+/* Ethics and Safety rows (PRJ-12, user 11 and 14 Dec): the statement, its examples 4 px under it, then notice and status 8 px under that. */
+.ethics-row { display: flex; flex-direction: column; gap: 0; }
+.ethics-main { display: flex; align-items: flex-start; gap: var(--space-4); }
+.ethics-main > .radio-option { flex: 1 1 auto; margin: 0; align-items: flex-start; }
+.ethics-main .link-btn { flex: none; appearance: none; border: 0; background: none; padding: 0; color: var(--teal-600); text-decoration: underline; cursor: pointer; font: inherit; }
+.ethics-examples { margin: var(--space-1) 0 0 1rem; } /* 1rem = the checkbox + gap, so it lines up under the statement */
+.ethics-side { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-2) 0 0 1rem; }
+.ethics-notice { margin: 0; font-size: 0.875rem; line-height: 1.125rem; }
+.ethics-status-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+.ethics-side .field-select { width: auto; min-width: 0; max-width: 100%; }
 .ethics-apply .ethics-where p { margin: 0; }
 .ethics-apply .ethics-where p + p { margin-top: var(--space-1); }
 .ethics-apply { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); margin-top: var(--space-3); }
@@ -2173,3 +2177,6 @@ textarea.field-textarea.disc-input { font: var(--role-interface-body); }
 .mou-link-contact-wrap > .hint { margin: 0; }
 #mouLinkContact.mou-link-contact-wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
 #mouLinkContact:empty { display: none; }
+
+/* MOU team IITB-template tick on the latest version (MOU-20, user 11 Dec). */
+.version-tpl-tick { margin-top: var(--space-2); }

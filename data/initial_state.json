@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "seedRevision": "2026-12-11.3",
+  "seedRevision": "2026-12-12.1",
   "updated": "2026-11-16",
   "description": "MyIITB Prototype V3 — single runtime seed. Boot into one shared store; roles are views of the same data. No Excel.",
   "storageKeys": {
@@ -3710,6 +3710,74 @@
       "enteredOn": "2026-11-10",
       "sender": "Indus Valley Textiles Ltd",
       "narration": "10-11-2026 BY TRANSFER-RTGS UTR NO: ICICR52026111000218-- INDUS VALLEY TEXTILES LTD TRANSFER FROM 3027716504118 / 3186000"
+    }
+  ],
+  "industryRequests": [
+    {
+      "code": "IR/2026/031",
+      "title": "Low-cost air-quality sensors for factory floors",
+      "client": "Xenith Biologics Pvt Ltd",
+      "forwardedTo": "A4J7O2",
+      "forwardedOn": "2026-12-02",
+      "status": "open"
+    },
+    {
+      "code": "IR/2026/044",
+      "title": "Wayfinding signage audit for metro stations",
+      "client": "National Bureau of Urban Mobility",
+      "forwardedTo": "A4J7O2",
+      "forwardedOn": "2026-12-05",
+      "status": "open"
+    },
+    {
+      "code": "IR/2026/052",
+      "title": "Fatigue testing of composite drone frames",
+      "client": "Meridian Aerospace Corp.",
+      "forwardedTo": "A4J7O2",
+      "forwardedOn": "2026-12-09",
+      "status": "open"
+    }
+  ],
+  "clearances": [
+    {
+      "code": "IRB/2026/014",
+      "board": "irb",
+      "title": "User study of a low-literacy banking app",
+      "piCode": "A4J7O2",
+      "status": "in-process",
+      "validTill": "",
+      "doc": "",
+      "linkedProjects": []
+    },
+    {
+      "code": "IRB/2025/088",
+      "board": "irb",
+      "title": "Interviews with rural health workers",
+      "piCode": "A4J7O2",
+      "status": "active",
+      "validTill": "2027-03-31",
+      "doc": "IRB-2025-088-approval.pdf",
+      "linkedProjects": []
+    },
+    {
+      "code": "IEC/2026/007",
+      "board": "iec",
+      "title": "Usability of a maternal health records tool",
+      "piCode": "A4J7O2",
+      "status": "active",
+      "validTill": "2027-06-30",
+      "doc": "IEC-2026-007-approval.pdf",
+      "linkedProjects": []
+    },
+    {
+      "code": "IBSC/2026/003",
+      "board": "ibsc",
+      "title": "Paper microfluidics for field diagnostics",
+      "piCode": "A4J7O2",
+      "status": "in-process",
+      "validTill": "",
+      "doc": "",
+      "linkedProjects": []
     }
   ]
 }

@@ -1128,12 +1128,13 @@
   // window is open; it is a deep link into the Pragati portal, where the application is made — no download / upload
   // form and no status here (AJ: "It has to go to the Pragati portal… There's a deep link available"). Opens in a new
   // tab. PRAGATI_APPLY_URL is a placeholder until we have the real deep link: the button says so on hover and does
-  // nothing. ?promotion=closed hides it for a demo.
+  // nothing. Not eligible = no card at all, no "not eligible" line (#36, user 11 Dec), like a 0 figure: ?promotion=none
+  // (or the older closed) shows that case.
   const PROMO_CLOSES = '15 January 2027';   // month in full here (user, 10 Dec), over UI-22's short month
   const PRAGATI_APPLY_URL = 'https://pragati.iitb.ac.in/b/mlauth/';   // Pragati sign-in (user, 10 Dec); the deep link to the form itself isn't known
   const promoParam = (new URLSearchParams(location.search).get('promotion') || '').toLowerCase();
   function promotionHtml() {
-    if (promoParam === 'closed') return '';
+    if (promoParam === 'none' || promoParam === 'closed') return '';
     const href = PRAGATI_APPLY_URL
       ? `href="${esc(PRAGATI_APPLY_URL)}" target="_blank" rel="noopener" title="Opens the Pragati portal in a new tab"`
       : 'href="#" data-pragati-placeholder title="Opens the Pragati portal — link to come"';

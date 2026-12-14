@@ -1643,6 +1643,8 @@ input[type="checkbox"] { width: 0.75rem; height: 0.75rem; }
 .data-table input[type="checkbox"],
 .radio-option input[type="checkbox"],
 .declare-row input[type="checkbox"] { width: 0.75rem; height: 0.75rem; }
+/* A tick sits on its text first line, not the top of the line box (user 14 Dec): centred on one line of the label. */
+.radio-option input[type="checkbox"] { align-self: flex-start; font: inherit; line-height: inherit; margin-top: calc((1lh - 0.75rem) / 2); }
 
 .proto-skip { font-size: var(--text-body2); line-height: var(--lh-supporting-text); }
 
@@ -1659,6 +1661,15 @@ input[type="checkbox"] { width: 0.75rem; height: 0.75rem; }
 .contact-box-head { margin-bottom: var(--space-3); }
 .contact-box-title { margin: 0; font-weight: 600; }
 .add-contact-btn { margin-top: var(--space-3); }
+/* Add actions inside a form (UI-6 exception, as ESTEM; user 1 and 14 Dec): teal round plus with text. */
+.vd-add { appearance: none; display: inline-flex; align-items: center; gap: 0.6875rem; padding: var(--space-2) 0;
+  border: none; background: none; font: inherit; font-size: var(--text-h3); font-weight: 400; line-height: 1.5;
+  color: var(--teal-600); cursor: pointer; }
+.vd-add:hover { color: var(--teal-700); text-decoration: underline; }
+.vd-add:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+.vd-add svg { display: block; flex-shrink: 0; width: 1.25rem; height: 1.25rem; }
+/* Half-width field (PRJ-10, user 14 Dec). */
+.form-field.is-half { max-width: calc(50% - var(--space-2)); }
 .view-contact-box { margin-top: var(--space-3); }
 .view-contact-box .contact-box-title { margin-bottom: var(--space-3); }
 
@@ -2109,25 +2120,6 @@ textarea.field-textarea-line, .field-textarea.field-textarea-line { min-height: 
 /* New Project form: the strip sits under the title, above the form card (PRJ-3). */
 .approval-chain { margin: 0 0 var(--space-4); }
 
-/* Approval strip as pills (UI-42, 2026-12-04, user — ESTEM request-new-v3): every stage, status dot + name; hover or
-   focus floats the people card under the pill (not a modal: nothing is blocked, it closes when the pointer leaves). */
-.ap-chain { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.ap-step { position: relative; flex: 0 0 auto; }
-.ap-pill { display: inline-flex; align-items: center; gap: 0.4375rem; height: 2rem; margin: 0; padding: 0 0.875rem 0 0.375rem;
-  border: 1px solid transparent; border-radius: 999px; background: var(--gray-100); color: var(--gray-700); font: inherit;
-  font-size: var(--text-body1); font-weight: 500; line-height: 1; white-space: nowrap; cursor: default; }
-.ap-pill:hover, .ap-step:focus-within .ap-pill { background: var(--gray-200); }
-.ap-pill:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
-.ap-step.is-current .ap-pill { font-weight: 600; }
-.ap-step.is-todo .ap-pill { color: var(--gray-500); }
-.ap-step.is-mine .ap-pill { background: var(--warning-bg); border-color: var(--warning); }
-.ap-count { font-weight: 400; color: var(--gray-500); }
-.ap-count::before { content: "· "; }
-.ap-dot { flex: 0 0 auto; position: relative; width: 1.25rem; height: 1.25rem; border-radius: 50%; display: grid; place-items: center; }
-.ap-dot svg { width: 0.75rem; height: 0.75rem; }
-.ap-dot.is-done { background: var(--success); color: #fff; }
-.ap-dot.is-ended { background: var(--error); color: #fff; }
-.ap-dot.is-ended svg { width: 0.625rem; height: 0.625rem; }
 /* Approval chain as threads (PRJ-3, 2026-12-07 — AJ's sketch, ESTEM stepper look): rows Project · MOU · Ethics on
    shared columns. Lines run through the node centres (0.875rem down); the MOU rises into the project line at the left
    edge of the Dean's column. */
@@ -2139,45 +2131,47 @@ textarea.field-textarea-line, .field-textarea.field-textarea-line { min-height: 
 .at-stage::before { left: 0; right: 50%; }
 .at-stage::after { left: 50%; right: 0; }
 .at-stage.is-first::before, .at-stage.is-last::after { display: none; }
-.at-stage.is-done::after, .at-stage.is-done + .at-stage::before { background: var(--teal-500); }
+.at-stage.is-done::after, .at-stage.is-done + .at-stage::before { background: var(--success); }
 .at-side.is-start::after { left: 50%; right: 0; }
 .at-side.is-line::after { left: 0; right: 0; }
 .at-side.is-end::before { left: 0; right: 50%; }
 .at-stage.has-join { background: linear-gradient(var(--gray-200), var(--gray-200)) 0 0.875rem / 2px calc(100% - 0.875rem) no-repeat; }
 .at-side.is-join { background: linear-gradient(var(--gray-200), var(--gray-200)) 0 0 / 2px 0.875rem no-repeat; }
+/* Side row's last node under the stage it joins (no co-PIs): a straight line up through the middle; the stage's own
+   name and role sit on white so the line shows only below them (user 14 Dec). */
+.at-stage.has-join-mid { background: linear-gradient(var(--gray-200), var(--gray-200)) 50% 0.875rem / 2px calc(100% - 0.875rem) no-repeat; }
+.at-stage.has-join-mid .at-node-wrap { background: #fff; }
+.at-side.is-node-join { background: linear-gradient(var(--gray-200), var(--gray-200)) 50% 0 / 2px 0.875rem no-repeat; }
+.at-side.is-node-join::before { content: ""; position: absolute; top: 0.875rem; left: 0; right: 50%; height: 2px; margin-top: -1px; background: var(--gray-200); }
 .at-node-wrap { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 0.375rem; max-width: 100%; padding: 0 0.25rem; text-align: center; }
 .at-node { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: #fff; color: var(--gray-400); box-shadow: inset 0 0 0 1.5px var(--gray-300); }
 .at-node svg { width: 1rem; height: 1rem; }
-.at-node-wrap.is-done .at-node { background: var(--teal-500); color: #fff; box-shadow: none; }
-.at-node-wrap.is-current .at-node { background: var(--teal-50); color: var(--teal-600); box-shadow: inset 0 0 0 2px var(--teal-500); }
+/* Status colours, not ESTEM's all-teal (PRJ-3, burst 7, user 11 Dec): green done · yellow with them now · blue waiting on
+   the other side of a back-and-forth · grey to come · red rejected. */
+.at-node-wrap.is-done .at-node { background: var(--success); color: #fff; box-shadow: none; }
+.at-node-wrap.is-current .at-node { background: var(--warning-bg); color: var(--warning); box-shadow: inset 0 0 0 2px var(--warning); }
+.at-node-wrap.is-wait .at-node { background: var(--info-bg); color: var(--info); box-shadow: inset 0 0 0 2px var(--info); }
 .at-node-wrap.is-ended .at-node { background: var(--error); color: #fff; box-shadow: none; }
 .at-name { font-size: 0.8125rem; line-height: 1.25; color: var(--gray-500); overflow-wrap: anywhere; }
 .at-role { margin-top: -0.25rem; font-size: 0.75rem; line-height: 1.25; color: var(--gray-400); overflow-wrap: anywhere; }
 .at-node-wrap.is-done .at-name { color: var(--gray-700); }
-.at-node-wrap.is-current .at-name { color: var(--teal-700); font-weight: 600; }
+.at-node-wrap.is-current .at-name { color: var(--gray-700); font-weight: 600; }
+.at-node-wrap.is-wait .at-name { color: var(--gray-700); }
+/* A node with people is a button: a click shows them under the chain (UI-42). */
+button.at-node-wrap { appearance: none; border: 0; background: none; font: inherit; cursor: pointer; border-radius: var(--radius-md); }
+button.at-node-wrap:hover .at-name { text-decoration: underline; }
+button.at-node-wrap:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+button.at-node-wrap[aria-expanded="true"] .at-node { outline: 2px solid var(--gray-300); outline-offset: 2px; }
+.at-pop { margin: var(--space-2) 0 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--gray-200); border-radius: var(--radius-md); background: #fff; }
+.at-pop[hidden] { display: none; }
+.at-pop-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.at-pop-list li { display: flex; flex-direction: column; gap: 2px; }
+.at-pop-name { font-size: var(--text-body2); font-weight: 600; color: var(--gray-700); }
+.at-pop-meta, .at-pop-line { font-size: 0.75rem; line-height: 1.25; color: var(--gray-500); }
 .at-note { margin: var(--space-1) 0 0; }
 .approval-threads { margin-top: var(--space-6); }
 .approval-threads > h3 { margin: 0 0 var(--space-4); font-size: 0.875rem; font-weight: 600; line-height: 1.4; color: var(--gray-700); }
 
-.ap-dot.is-current { background: var(--warning); }
-.ap-dot.is-current::after { content: ""; width: 0.625rem; height: 0.5625rem; background: #fff; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.ap-dot.is-todo { background: #fff; box-shadow: inset 0 0 0 1.5px var(--gray-300); }
-.ap-pop { position: absolute; z-index: 20; top: calc(100% + var(--space-2)); left: 0; min-width: 16rem; max-width: min(22rem, 90vw);
-  padding: var(--space-3) 0.875rem; background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-menu);
-  box-shadow: var(--shadow-menu); display: none; }
-.ap-step:hover > .ap-pop, .ap-step:focus-within > .ap-pop { display: block; }
-.ap-step.is-right > .ap-pop { left: auto; right: 0; } /* pills in the right half open leftwards (set by UI.alignApPops) */
-.ap-pop-title, .ap-pop-group { margin: 0 0 var(--space-2); font-size: var(--text-body2); font-weight: 700; letter-spacing: 0.04em;
-  text-transform: uppercase; color: var(--gray-500); }
-.ap-pop-list + .ap-pop-group { margin-top: var(--space-3); }
-.ap-pop-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
-.ap-pop-item { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-2); row-gap: 0.125rem; align-items: start; }
-.ap-pop-item + .ap-pop-item { padding-top: var(--space-2); border-top: 1px solid var(--gray-100); }
-.ap-pop-item > .ap-dot { grid-row: span 3; margin-top: 0.0625rem; }
-.ap-pop-item.is-mine .ap-pop-line { color: var(--gray-700); font-weight: 600; }
-.ap-pop-role { font-size: var(--text-body2); font-weight: 600; color: var(--gray-500); }
-.ap-pop-name { font-size: var(--text-body1); font-weight: 600; color: var(--gray-700); }
-.ap-pop-line { font-size: var(--text-body2); color: var(--gray-500); }
 .ap-phone { font-family: var(--font-mono); white-space: nowrap; cursor: help; }
 
 /* Section cards (UI-51, 2026-12-04, user — ESTEM request-new-v3): the form is no box itself; each .form-section is a
@@ -2210,20 +2204,30 @@ textarea.field-textarea-line, .field-textarea.field-textarea-line { min-height: 
 /* Step form (PRJ-2, 2026-12-08, user): New Project shows one step at a time. ESTEM stepper look (same nodes as the
    approval threads): circles on a 2px line, labels under; current = teal ring, done = teal fill with a tick. */
 .is-stepped [data-step]:not(.is-step-on) { display: none !important; }
-.form-stepper { display: flex; list-style: none; margin: 0 0 var(--space-5); padding: var(--space-4) 0 0; scroll-margin-top: 6rem; }
-.fs-step { position: relative; flex: 1 1 0; min-width: 0; }
-.fs-step + .fs-step::before { content: ""; position: absolute; top: calc(var(--space-4) - var(--space-4) + 0.8125rem); right: 50%; width: 100%; height: 2px; background: var(--gray-200); }
-.fs-step.is-done + .fs-step::before, .fs-step.is-done + .fs-step.is-current::before { background: var(--teal-500); }
-.fs-btn { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 0.375rem; width: 100%; padding: 0 0.25rem; border: 0; background: none; font: inherit; cursor: pointer; text-align: center; }
-.fs-btn:disabled { cursor: default; }
-.fs-node { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: #fff; color: var(--gray-400); box-shadow: inset 0 0 0 1.5px var(--gray-300); font-size: 0.8125rem; font-weight: 600; }
-.fs-node svg { width: 1rem; height: 1rem; }
-.fs-step.is-done .fs-node { background: var(--teal-500); color: #fff; box-shadow: none; }
-.fs-step.is-current .fs-node { background: var(--teal-50); color: var(--teal-600); box-shadow: inset 0 0 0 2px var(--teal-500); }
-.fs-label { font-size: 0.8125rem; line-height: 1.25; color: var(--gray-500); }
-.fs-step.is-done .fs-label { color: var(--gray-700); }
-.fs-step.is-current .fs-label { color: var(--teal-700); font-weight: 600; }
-.fs-btn:not(:disabled):hover .fs-label { text-decoration: underline; }
+/* Form stepper (PRJ-2, DS — Abhikalpa Stepper.tsx, user 11 Dec): 48 px circles; across from a 640 px container, down under it. */
+.form-stepper { container: fsx / inline-size; margin: 0 0 var(--space-5); padding: var(--space-4) 0 0; scroll-margin-top: 6rem; }
+.fsx-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.fsx-step { position: relative; display: flex; flex-direction: column; min-width: 0; padding-bottom: var(--space-5); }
+.fsx-step:last-child { padding-bottom: 0; }
+.fsx-target { display: flex; align-items: flex-start; gap: var(--space-3); min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--gray-700); font: inherit; text-align: start; }
+button.fsx-target { cursor: pointer; border-radius: var(--radius-sm); }
+button.fsx-target:hover .fsx-name { text-decoration: underline; }
+button.fsx-target:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+.fsx-circle { display: grid; place-items: center; flex-shrink: 0; box-sizing: border-box; width: var(--space-8); height: var(--space-8); border-radius: 50%; border: 1px solid var(--gray-200); background: #fff; color: var(--gray-500); font: var(--role-compact-heading); }
+.fsx-circle svg { width: 1.25rem; height: 1.25rem; }
+.fsx-step.is-done .fsx-circle, .fsx-step.is-current .fsx-circle { border-color: var(--teal-500); background: var(--teal-500); color: #fff; }
+.fsx-words { display: flex; flex-direction: column; min-width: 0; }
+.fsx-num { font: var(--role-supporting-text); color: var(--gray-500); }
+.fsx-name { font: var(--role-compact-text); overflow-wrap: break-word; }
+.fsx-step.is-off .fsx-target { opacity: 0.4; cursor: default; }
+.fsx-line { position: absolute; left: calc(var(--space-8) / 2 - 0.5px); top: calc(var(--space-8) + var(--space-1)); bottom: var(--space-1); width: 1px; background: var(--gray-200); }
+.fsx-line.is-passed { background: var(--teal-500); }
+@container fsx (min-width: 640px) {
+  .fsx-list { flex-direction: row; }
+  .fsx-step { flex: 1 1 0; padding-bottom: 0; }
+  .fsx-target { flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
+  .fsx-line { top: calc(var(--space-8) / 2 - 0.5px); bottom: auto; left: calc(50% + var(--space-8) / 2 + var(--space-2)); width: calc(100% - var(--space-8) - var(--space-4)); height: 1px; }
+}
 .step-nav .wizard-footer { margin-top: var(--space-5); }
 /* Step 3 — Start the MOU (PRJ-10, 2026-12-08): what earlier steps said, read-only, then the few MOU questions. */
 .mou-step-lede { margin: 0 0 var(--space-3); }

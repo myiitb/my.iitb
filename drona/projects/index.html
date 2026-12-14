@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../css/app.css?v=20261211rem">
+<link rel="stylesheet" href="../../css/app.css?v=20261214d">
 <script src="../../js/core/fitZoom.js?v=20261211rem"></script>
 </head>
 <body>
@@ -57,15 +57,15 @@
   </main>
 </div>
 
-<script src="../../js/components/uiComponents.js?v=20261209chips4"></script>
-<script src="../../js/core/stateManager.js?v=20261210drn3"></script>
-<script src="../../js/data/seedData.js?v=20261211stud"></script>
+<script src="../../js/components/uiComponents.js?v=20261214d"></script>
+<script src="../../js/core/stateManager.js?v=20261213b6"></script>
+<script src="../../js/data/seedData.js?v=20261212b4"></script>
 <script src="../../js/data/facultyDirectorySeed.js?v=20261127dir"></script>
 <script src="../../js/data/clientDirectorySeed.js?v=20261209party"></script>
 <script src="../../js/core/mockData.js?v=20261127dir"></script>
 <script src="../../js/core/sessionChrome.js?v=20261211stud"></script>
 <script src="../../js/core/storeObserver.js?v=20261127dir"></script>
-<script src="../../js/features/drona/detailRenderer.js?v=20261210drn4"></script>
+<script src="../../js/features/drona/detailRenderer.js?v=20261214d"></script>
 
 <template id="projectEditTpl">
 <div class="app-shell detail-shell" id="newProjectRoot">
@@ -91,10 +91,10 @@
           <button class="btn-primary" type="button" id="saveDraftBtn">Save draft</button>
         </div>
       </div>
-      <!-- Step form (PRJ-2, 2026-12-08, user): one page, one step at a time — Project and people · Client and agreement ·
-           MOU (only when a new agreement is needed) · Budget. Next checks that step's * fields; done steps can be reopened.
-           View / Approve stay one long page with the same sections (UI-45). -->
-      <ol class="form-stepper" id="projStepper" aria-label="Steps"></ol>
+      <!-- Step form (PRJ-2, AJ review 10 Dec, user 11 Dec): Project details · Client · Agreement · Ethics and Safety · Budget,
+           always all five; a step the project doesn't need is greyed out. Next checks that step's * fields; seen steps
+           can be reopened. View / Approve stay one long page with the same sections (UI-45). -->
+      <nav class="form-stepper" id="projStepper" aria-label="Steps"></nav>
       <!-- ========== Project Info (same field order as project-detail View) ========== -->
       <!-- UI-51 (4 Dec, ESTEM request-new-v3): one white card per section, each with its heading. -->
       <section class="form-card form-cards" id="sec-overview">
@@ -187,12 +187,32 @@
           </div>
           <!-- RDF shares (2026-11-19, user): the PI picks each co-PI and sets their share; the PI's row keeps the rest. -->
           <div class="copi-shares" id="coPiChips"></div>
+          <!-- DDF shares (PRJ-20, user 11 Dec): under the co-PI table, only when the project runs outside the PI's own
+               department; the parent department's % is typed here, the rest worked out by RDF share. -->
+          <div class="copi-shares ddf-shares" id="ddfTable" hidden></div>
         </div>
         </div>
         </div>
 
+        <!-- Industry request (PRJ-48; user 11 and 14 Dec): its own card above the Client card, no heading; picking a
+             request fills the client. Step 2 only shows when the type has a client. -->
+        <div class="card-section section-card industry-card" data-step="2">
+          <div class="form-field coi-question-row" id="industryRow">
+            <label>Did this project come from an industry request forwarded by IRCC?*</label>
+            <div class="radio-group yn-group" id="industryToggle">
+              <label class="radio-option"><input type="radio" name="fIndustry" value="yes"> <span>Yes</span></label>
+              <label class="radio-option"><input type="radio" name="fIndustry" value="no" checked> <span>No</span></label>
+            </div>
+          </div>
+          <div class="form-field" id="industryPick" hidden>
+            <label for="fIndustryReq">Which industry request is this project from?*</label>
+            <select class="field-select" id="fIndustryReq"><option value="">Select an industry request open to you</option></select>
+            <span class="hint">Open industry requests IRCC has forwarded to you.</span>
+          </div>
+        </div>
+
         <div class="card-section section-card" data-step="2">
-          <h2 class="section-heading">Client and agreement</h2>
+          <h2 class="section-heading">Client</h2>
         <div class="card-group">
         <div id="clientSection" class="client-details-form">
           <div class="form-field typeahead-wrap">
@@ -231,9 +251,32 @@
           </div>
           <!-- Contacts (PRJ-7, 2026-12-08, user): a sub-box per contact person inside the client box; + Add contact outside it. -->
           <div id="clientContactBlock">
+            <!-- Legal contact first (PRJ-7, MOU-8, user 11 and 13 Dec; New MOU's pattern): same as the project contact by default;
+                 untick for the legal contact's own box(es). The new agreement takes these. -->
+            <div class="form-field legal-same-row"><label class="radio-option"><input type="checkbox" id="fLegalSame" checked> <span>Legal contact: same as project contact</span></label></div>
+            <div id="legalContactBlock" hidden>
+              <div class="contact-boxes" data-owner="legal">
+                <div class="contact-box" data-k="0">
+                  <div class="contact-box-head"><p class="contact-box-title">Legal contact</p></div>
+                  <div class="form-row">
+                    <div class="form-field"><label for="fLegalName">Name <span class="opt-mark">(optional)</span></label>
+                      <input class="field-input" id="fLegalName" data-f="name" placeholder="Enter contact name"></div>
+                    <div class="form-field"><label for="fLegalDesignation">Designation <span class="opt-mark">(optional)</span></label>
+                      <input class="field-input" id="fLegalDesignation" data-f="designation" placeholder="Enter designation"></div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-field"><label for="fLegalPhone">Phone <span class="opt-mark">(optional)</span></label>
+                      <input class="field-input" id="fLegalPhone" data-f="phone" placeholder="Enter contact number"></div>
+                    <div class="form-field"><label for="fLegalEmail">Email <span class="opt-mark">(optional)</span></label>
+                      <input class="field-input" id="fLegalEmail" data-f="email" type="email" placeholder="Enter email"></div>
+                  </div>
+                </div>
+              </div>
+              <button class="vd-add add-contact-btn" type="button" data-owner="legal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="12" fill="currentColor"/><path d="M11 13H5V11H11V5H13V11H19V13H13V19H11V13Z" fill="#fff"/></svg>Add legal contact</button>
+            </div>
             <div class="contact-boxes" data-owner="main">
               <div class="contact-box" data-k="0">
-                <div class="contact-box-head"><p class="contact-box-title">Contact person</p></div>
+                <div class="contact-box-head"><p class="contact-box-title">Project contact</p></div>
                 <div class="form-row">
                   <div class="form-field"><label for="fContactName">Name <span class="opt-mark">(optional)</span></label>
                     <input class="field-input" id="fContactName" data-f="name" placeholder="Enter contact name"></div>
@@ -248,53 +291,48 @@
                 </div>
               </div>
             </div>
-            <button class="btn-tag add-contact-btn" type="button" data-owner="main">+ Add contact</button>
+            <button class="vd-add add-contact-btn" type="button" data-owner="main"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="12" fill="currentColor"/><path d="M11 13H5V11H11V5H13V11H19V13H13V19H11V13Z" fill="#fff"/></svg>Add contact</button>
           </div>
         </div>
 
         <div id="additionalInstitutions"></div>
 
-        <button class="btn-tag" type="button" id="addInstitutionBtn">+ Add client</button>
+        <button class="vd-add" type="button" id="addInstitutionBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="12" fill="currentColor"/><path d="M11 13H5V11H11V5H13V11H19V13H13V19H11V13Z" fill="#fff"/></svg>Add client</button>
         </div>
+        </div>
+
+        <div class="card-section section-card" data-step="3">
+          <h2 class="section-heading">Agreement</h2>
         <div class="card-group">
         <div id="agreementSection">
-          <div class="form-field coi-question-row">
-            <label>Agreement Type*</label>
-            <div class="radio-group" id="agreementRadioGroup">
-              <label class="radio-option"><input type="radio" name="fAgreementType" value="standard" checked> <span>Standard Terms &amp; Conditions</span></label>
-              <label class="radio-option"><input type="radio" name="fAgreementType" value="master"> <span>Master Agreement</span></label>
-              <label class="radio-option"><input type="radio" name="fAgreementType" value="specific"> <span>Specific Agreement</span></label>
+          <!-- First on the Agreement step (PRJ-9; user 11 and 14 Dec): one question, no default. Yes is the agreement to
+               share IITB's terms and ends the step; No asks about an agreement. The terms link is a meta line under Yes. -->
+          <div class="form-field">
+            <label>Does this project follow IITB's standard terms and conditions?*</label>
+            <div class="radio-group radio-stack" id="agreementRadioGroup">
+              <div class="std-terms-yes"><label class="radio-option"><input type="radio" name="fAgreementType" value="standard"> <span>Yes, I agree to share the IITB standard terms and conditions with the party.</span></label>
+                <a class="doc-link std-terms-link" href="../document/?doc=iitb.std-terms" target="_blank" rel="noopener">Read IITB's standard terms</a></div>
+              <label class="radio-option"><input type="radio" name="fAgreementType" value="separate"> <span>No, my project requires a separate agreement.</span></label>
             </div>
           </div>
-          <!-- Standard T&C tick (2026-11-23, user — IRCC demo): shown only with Standard Terms & Conditions; not mandatory. -->
-          <div class="form-field proj-std-terms" id="projStdTermsRow">
-            <label class="radio-option"><input type="checkbox" id="fStdTerms"> <span>I agree to share the IITB standard terms and conditions with the party.</span></label>
-            <!-- B13 (AJ review, 2026-11-24): the terms are linked wherever they come up (placeholder document). -->
-            <a class="doc-link std-terms-link" href="../document/?doc=iitb.std-terms" target="_blank" rel="noopener">Read IITB's standard terms</a>
-          </div>
           <div class="form-field coi-question-row" id="mouQuestionField" style="display:none;">
-            <label>Is there already an MOU for this project?*</label>
+            <label>Do you have an agreement signed or in process for the project?*</label>
             <div class="radio-group yn-group" id="mouToggle">
               <label class="radio-option"><input type="radio" name="fMouActive" value="yes"> <span>Yes</span></label>
-              <label class="radio-option"><input type="radio" name="fMouActive" value="no" checked> <span>No</span></label>
+              <label class="radio-option"><input type="radio" name="fMouActive" value="no"> <span>No</span></label>
             </div>
           </div>
           <div class="form-field" id="mouBlock" style="display:none; margin-bottom:0;">
             <div id="mouContext"></div>
-            <!-- No MOU yet (PRJ-10, PRJ-33, 10 Dec, user — step 3 folded into step 2): the client's draft or the IITB
-                 templates. On submit the MOU is saved as the PI's Draft; the PI submits it from the MOU page. -->
+            <!-- No MOU yet (PRJ-10, PRJ-33; user 11 Dec): no questions — the notice, the IITB templates, an optional draft
+                 and a comment, always on view. On submit the MOU is saved as the PI's Draft; the PI submits it from the
+                 MOU page. The MOU team marks the IITB template, not the PI. -->
             <div id="mouNewBox" hidden>
-              <div class="info-notice mou-new-notice">Project approval is subject to MOU approval. When you submit, the MOU is saved as your draft; submit it to the MOU team from its page.</div>
-              <div class="form-field">
-                <label>Do you have the client's draft?*</label>
-                <div class="radio-group" id="msDraftGroup">
-                  <label class="radio-option"><input type="radio" name="msDraft" value="upload"> <span>Yes, upload it now</span></label>
-                  <label class="radio-option"><input type="radio" name="msDraft" value="template"> <span>Not yet</span></label>
-                </div>
-              </div>
-              <div id="msUploadRow" hidden>
-                <div class="form-field">
-                  <label>Client's draft*</label>
+              <!-- Order (PRJ-10, user 14 Dec): upload first, then the templates for a PI with no draft, the comment, and the
+                   notice last, next to what it describes (what happens on submit). -->
+              <div id="msUploadRow">
+                <div class="form-field is-half">
+                  <label>Draft agreement <span class="opt-mark">(optional)</span></label>
                   <div class="file-upload-control mou-upload" id="msFileDrop">
                     <span class="file-name" id="msFileName">Upload the draft</span>
                     <button class="file-upload-btn" type="button" id="msFileBtn">Upload</button>
@@ -302,34 +340,29 @@
                   <input type="file" id="msFile" accept=".pdf,.doc,.docx" hidden>
                   <span class="hint">(PDF or Word file upload, max 10MB)</span>
                 </div>
-                <!-- The PI marks the draft's IITB template at upload (MOU-20, PRJ-10, user 10 Dec). -->
-                <div class="form-field">
-                  <label>Is this on the IITB template?*</label>
-                  <div class="radio-group" id="msIitbTplGroup">
-                    <label class="radio-option"><input type="radio" name="msIitbTpl" value="yes"> <span>Yes</span></label>
-                    <label class="radio-option"><input type="radio" name="msIitbTpl" value="no"> <span>No</span></label>
-                  </div>
-                </div>
-                <!-- Several clients (MOU-9): which one sent the draft — Version 1 is always a client's. -->
-                <div class="form-field" id="msDraftedField" hidden>
-                  <label>Drafted by*</label>
-                  <div class="radio-group" id="msDraftedGroup" role="radiogroup" aria-label="Drafted by"></div>
-                </div>
               </div>
-              <!-- Not yet: the IITB templates as links, the agreement type's match first (filled by syncMouStart). -->
-              <div class="form-field" id="msTemplateRow" hidden>
-                <label>IITB templates</label>
+              <div class="form-field" id="msTemplateRow">
+                <label>No draft yet? Start from one of these IITB templates:</label>
                 <div class="doc-link-list" id="msTemplateList"></div>
-                <p class="hint">Download one and share it with the client. Upload the client's draft on the MOU page, then submit it to the MOU team.</p>
               </div>
+              <!-- Several clients and a file (MOU-9): which one sent the draft. -->
+              <div class="form-field" id="msDraftedField" hidden>
+                <label>Drafted by*</label>
+                <div class="radio-group" id="msDraftedGroup" role="radiogroup" aria-label="Drafted by"></div>
+              </div>
+              <div class="form-field">
+                <label for="msComment">Comment <span class="opt-mark">(optional)</span></label>
+                <textarea class="field-textarea" id="msComment" placeholder="Who is drafting it, and why it's needed"></textarea>
+              </div>
+              <div class="info-notice mou-new-notice">Project approval waits for the agreement to be signed. When you submit, the agreement is saved as your draft; submit it to the MOU team from its page.</div>
             </div>
           </div>
         </div>
         </div>
         </div>
 
-        <div class="card-section section-card" data-step="2">
-          <h2 class="section-heading">Clearances and facilities</h2>
+        <div class="card-section section-card" data-step="4">
+          <h2 class="section-heading">Ethics and Safety</h2>
         <div class="card-group">
         <div class="form-field coi-question-row">
           <label>Will there be a conflict of interest?*</label>
@@ -344,24 +377,18 @@
         </div>
         </div>
         <div class="card-group">
-        <div class="form-field">
-          <label for="fFacilities">Specific IITB facilities needed</label>
-          <textarea class="field-textarea" id="fFacilities" placeholder="For example: extra lab space, computing resources, equipment or instrumentation, technical staff"></textarea>
-        </div>
-        </div>
-        <div class="card-group">
-        <!-- Ethics by committee (PRJ-12, PRJ-13, 2026-12-10, user): any combination; each board option has its status on
-             the right of its row; Chemicals or radiation is an acknowledgement; "None of these" is exclusive. Rows are
-             drawn by newProjectForm.js renderEthicsRows() from State.ethicsOptions. -->
+        <!-- Ethics and safety (PRJ-12, PRJ-13; AJ review 10 Dec, user 11 Dec): one tickable statement per row, examples
+             as a meta line under it; a ticked committee row shows its notice and status right under it. "None of these" and the
+             rows grey each other out. Rows drawn by newProjectForm.js renderEthicsRows() from State.ethicsOptions. -->
         <div class="form-field" style="margin-bottom:0;">
           <label>Institute ethics / biosafety clearance*</label>
           <div class="ethics-list" id="ethicsChecks"></div>
-          <div class="ethics-apply" id="ethicsMeta" hidden>
-            <div class="info-notice ethics-where" id="ethicsWhere"></div>
-            <label class="radio-option" id="ethicsSafetyAckRow" hidden><input type="checkbox" id="fEthicsSafetyAck"> <span>I will follow the institute's safety guidelines for these.</span></label>
-            <label class="radio-option" id="ethicsDeclRow" hidden><input type="checkbox" id="fEthicsDecl"> <span>I declare that I will get these approvals and upload them before the project starts.</span></label>
-            <button type="button" class="btn-outline" id="ethicsApplyBtn" title="Coming soon" hidden>Apply for clearance</button>
-          </div>
+        </div>
+        </div>
+        <div class="card-group">
+        <div class="form-field">
+          <label for="fFacilities">IITB facilities needed</label>
+          <textarea class="field-textarea" id="fFacilities" placeholder="For example: extra lab space, computing resources, equipment or instrumentation, technical staff"></textarea>
         </div>
         </div>
         </div>
@@ -382,8 +409,8 @@
         </div>
       </div>
 
-      <!-- ========== Financial — step 4 (Budget), with Upload, the approval chain and Submit ========== -->
-      <div class="card-section section-card" id="sec-financial" data-step="4" style="display:none;">
+      <!-- ========== Financial — step 5 (Budget), with Upload, the approval chain and Submit ========== -->
+      <div class="card-section section-card" id="sec-financial" data-step="5" style="display:none;">
         <div id="financialSection">
         <!-- Currency on the heading line (PRJ-46, 2026-12-10, user): a compact control, as invoicing tools do; the
              symbol on every amount says the rest. Any client can pay in any currency; INR by default. -->
@@ -445,7 +472,7 @@
         <div class="budget-band">
           <div class="seed-block-header"><h3>Base Seed Grant Setup Budget</h3></div>
           <div id="seedBaseRows"></div>
-          <button class="btn-tag" type="button" id="addBaseItemBtn">+ Add Another Item</button>
+          <button class="vd-add" type="button" id="addBaseItemBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="12" fill="currentColor"/><path d="M11 13H5V11H11V5H13V11H19V13H13V19H11V13Z" fill="#fff"/></svg>Add another item</button>
           <div class="seed-total-row">
             <span>Total <span id="seedBaseTotal">₹0</span></span>
             <span class="balance">Balance <span id="seedBaseBalance">₹0</span></span>
@@ -454,7 +481,7 @@
         <div class="budget-band">
           <div class="seed-block-header"><h3>Extended Seed Grant Setup Budget</h3></div>
           <div id="seedExtRows"></div>
-          <button class="btn-tag" type="button" id="addExtItemBtn">+ Add Another Item</button>
+          <button class="vd-add" type="button" id="addExtItemBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="12" fill="currentColor"/><path d="M11 13H5V11H11V5H13V11H19V13H13V19H11V13Z" fill="#fff"/></svg>Add another item</button>
           <div class="seed-total-row">
             <span>Total <span id="seedExtTotal">₹0</span></span>
             <span class="balance">Balance <span id="seedExtBalance">₹0</span></span>
@@ -497,7 +524,7 @@
   </main>
 </div>
 </template>
-<script src="../../js/features/projects/newProjectForm.js?v=20261210drn3"></script>
+<script src="../../js/features/projects/newProjectForm.js?v=20261214e"></script>
 
 <script>
 let currentId = null;

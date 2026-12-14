@@ -308,109 +308,126 @@
       (p.sub ? '<span class="strip-sub">' + escapeHtml(p.sub) + '</span>' : '') +
       '</div>';
   }
-  /** Approval strip (UI-42, 2026-12-04, user — ESTEM request-new-v3): one row of pills, every stage in order, each a
-   *  status dot + the stage name. Hover / focus floats a card with the people (no modal, no click needed).
-   *  stage = { state: 'done' | 'current' | 'todo' | 'ended', pill (short name, else role), role, name, contact, email,
-   *  sub, endedText, mine, groups: [{ title, people: [{ role, name, contact, email, done, mine, sub }] }], summary }. */
-  const AP_STATUS = { done: 'Done', current: 'Waiting', todo: 'To come', ended: 'Ended' };
-  function apDot(state) {
-    const st = state === 'ended' ? 'ended' : state === 'done' ? 'done' : state === 'current' ? 'current' : 'todo';
-    const icon = st === 'done' ? '<svg aria-hidden="true"><use href="#icon-check"></use></svg>'
-      : st === 'ended' ? '<svg aria-hidden="true"><use href="#icon-close"></use></svg>' : '';
-    return '<span class="ap-dot is-' + st + '">' + icon + '</span>';
-  }
   function apContact(c, email) {
     c = c || {};
     const last4 = c.landline ? landlineExt(c.landline) : '';
     const tip = [c.landline ? 'Landline ' + c.landline : '', c.mobile ? 'Mobile ' + c.mobile : '', email || ''].filter(Boolean).join(' · ');
     return last4 ? ' · <span class="ap-phone" title="' + escapeHtml(tip) + '">' + escapeHtml(last4) + '</span>' : '';
   }
-  function apPerson(p, stageState) {
-    const state = p.done ? 'done' : stageState === 'done' ? 'done' : stageState === 'ended' ? 'ended' : stageState === 'current' ? 'current' : 'todo';
-    const status = p.sub || (state === 'current' && p.mine ? 'Your move' : AP_STATUS[state]);
-    return '<li class="ap-pop-item' + (p.mine && state === 'current' ? ' is-mine' : '') + '">' + apDot(state) +
-      '<span class="ap-pop-role">' + escapeHtml(p.role || '') + '</span>' +
-      '<span class="ap-pop-name">' + escapeHtml(p.name || '—') + '</span>' +
-      '<span class="ap-pop-line">' + escapeHtml(status || '') + apContact(p.contact, p.email) + '</span></li>';
+  /** Form stepper (PRJ-2, DS: Abhikalpa Stepper.tsx, user 11 Dec): 48 px circles, done / current filled teal with a tick
+   *  or the number, upcoming edged grey; "Step N" over the name; the line teal once passed. Across from a 640 px
+   *  container, down the page under it. Our one addition: 'off' = not needed for this project, greyed, never clickable.
+   *  steps: [{ go, label, state: 'done'|'current'|'upcoming'|'off', can }] — can = clickable. */
+  function formStepperHtml(steps) {
+    const cur = steps.findIndex((s) => s.state === 'current');
+    const words = { done: 'Completed', current: 'Current step', upcoming: 'Not started', off: 'Not needed for this project' };
+    return '<ol class="fsx-list">' + steps.map((s, i) => {
+      const circle = s.state === 'done' ? '<svg aria-hidden="true"><use href="#icon-check"></use></svg>' : String(i + 1);
+      const inner = '<span class="fsx-circle" aria-hidden="true">' + circle + '</span><span class="fsx-words">' +
+        '<span class="fsx-num">Step ' + (i + 1) + '</span><span class="fsx-name">' + escapeHtml(s.label) + '</span>' +
+        '<span class="sr-only">, ' + words[s.state] + '</span></span>';
+      const line = i < steps.length - 1 ? '<span class="fsx-line' + (i < cur ? ' is-passed' : '') + '" aria-hidden="true"></span>' : '';
+      const target = s.can && s.state !== 'off' && s.state !== 'current'
+        ? '<button type="button" class="fsx-target" data-go="' + s.go + '">' + inner + '</button>'
+        : '<div class="fsx-target"' + (s.state === 'off' ? ' title="Not needed for this project"' : '') + '>' + inner + '</div>';
+      return '<li class="fsx-step is-' + s.state + '"' + (s.state === 'current' ? ' aria-current="step"' : '') + '>' + line + target + '</li>';
+    }).join('') + '</ol>';
   }
-  function approvalStripHtml(stages, opts) {
-    opts = opts || {};
-    const list = (stages || []).filter(Boolean);
-    if (!list.length) return '';
-    const pill = (s, i) => {
-      const state = s.state || 'todo';
-      const grouped = Array.isArray(s.groups) && s.groups.some((g) => g.people && g.people.length);
-      const mine = s.mine && state === 'current';
-      const name = (state === 'ended' && s.endedText ? s.endedText + ' · ' : '') + (s.pill || s.role || s.name || 'Stage');
-      const people = grouped
-        ? s.groups.filter((g) => g.people && g.people.length).map((g) =>
-          '<p class="ap-pop-group">' + escapeHtml(g.title) + '</p><ul class="ap-pop-list">' +
-          g.people.map((p) => apPerson(p, state)).join('') + '</ul>').join('')
-        : '<ul class="ap-pop-list">' + apPerson(Object.assign({}, s, { done: false }), state) + '</ul>';
-      return '<li class="ap-step is-' + state + (mine ? ' is-mine' : '') + '"' + (state === 'current' ? ' aria-current="step"' : '') + '>' +
-        '<button type="button" class="ap-pill" aria-describedby="apPop' + (opts.id || '') + i + '">' + apDot(state) +
-        '<span class="ap-name">' + escapeHtml(name) + '</span>' +
-        (grouped && s.summary ? '<span class="ap-count">' + escapeHtml(s.summary) + '</span>' : '') +
-        '<span class="sr-only"> — ' + escapeHtml(mine ? 'your move' : AP_STATUS[state] || '') + '</span></button>' +
-        '<div class="ap-pop" role="tooltip" id="apPop' + (opts.id || '') + i + '">' +
-        (grouped ? '<p class="ap-pop-title">' + escapeHtml(s.role || s.pill || '') + '</p>' : '') + people + '</div></li>';
-    };
-    return '<ol class="ap-chain" aria-label="' + escapeHtml(opts.label || 'Approval chain') + ', ' + list.length + ' stages">' +
-      list.map(pill).join('') + '</ol>';
-  }
-  /** Approval chain as threads (PRJ-3, 2026-12-07, user — AJ's sketch; look = ESTEM's stepper): one row per thread on
-   *  shared columns. Each stage is a round node with its label under it; a stage can stack several people (co-PIs,
-   *  Heads). MOU (optional) starts under the first stage and rises into the project line just before stage `joinAt`
-   *  (the Dean). Ethics (optional) starts under the first stage and ends at its own node under `joinAt`, never joining.
-   *  o = { stages:[{state, people:[{name, role, state}]}], joinAt, mou:{name, role, state}, ethics:{name, role, end}, label, note } */
-  const AT_ICON = { todo: 'icon-clock', current: 'icon-alert-circle', done: 'icon-check', ended: 'icon-close' };
+  /** Approval chain as threads (PRJ-3, UI-42; AJ's sketch 7 Dec, ESTEM's stepper, burst 7 on 14 Dec): one row per thread
+   *  on shared columns; a stage can stack several people (co-PIs, Heads). Only people in the approval chain show.
+   *  Node colours are our status colours, not ESTEM's all-teal: done green (tick) · current yellow, with them now ·
+   *  wait blue, a back-and-forth waiting on the other side · todo grey (clock) · ended red (cross).
+   *  Agreement row (o.mou): its nodes one per column from the left, rising into the project line at `joinAt` (the Dean);
+   *  when its last node lands in that column it sits under the Dean with a straight line up. Ethics row (o.ethics): its
+   *  nodes one per column, never joining. More nodes than columns fold into the last one.
+   *  A node with `people` [{name, role, contact, email, line}] is a button; a click shows them under the chain.
+   *  o = { stages:[{state, people:[node]}], joinAt, mou:{label, nodes:[node]}, ethics:{nodes:[node]}, label, note }
+   *  node = { name, role, state, people } */
+  const AT_ICON = { todo: 'icon-clock', current: 'icon-alert-circle', wait: 'icon-undo', done: 'icon-check', ended: 'icon-close' };
+  const AT_STATUS = { done: 'Done', current: 'With them now', wait: 'Waiting on the other side', todo: 'To come', ended: 'Rejected' };
+  let atSeq = 0;
   function approvalThreadsHtml(o) {
     o = o || {};
     const stages = (o.stages || []).filter(Boolean);
     if (!stages.length) return '';
     const n = stages.length;
     const joinAt = Math.min(Math.max(1, o.joinAt == null ? n - 1 : o.joinAt), n - 1);
+    const pops = [];
     const node = (p, state) => {
       const st = AT_ICON[p.state || state] ? (p.state || state) : 'todo';
-      return '<div class="at-node-wrap is-' + st + '"' + (st === 'current' ? ' aria-current="step"' : '') + '>' +
-        '<span class="at-node"><svg aria-hidden="true"><use href="#' + AT_ICON[st] + '"></use></svg></span>' +
+      const inner = '<span class="at-node"><svg aria-hidden="true"><use href="#' + AT_ICON[st] + '"></use></svg></span>' +
         '<span class="at-name">' + escapeHtml(p.name || '') + '</span>' +
         (p.role ? '<span class="at-role">' + escapeHtml(p.role) + '</span>' : '') +
-        '<span class="sr-only"> — ' + escapeHtml(AP_STATUS[st] || '') + '</span></div>';
+        '<span class="sr-only"> — ' + escapeHtml(AT_STATUS[st] || '') + '</span>';
+      const cls = 'at-node-wrap is-' + st;
+      const cur = st === 'current' ? ' aria-current="step"' : '';
+      const people = (p.people || []).filter((x) => x && x.name);
+      if (!people.length) return '<div class="' + cls + '"' + cur + '>' + inner + '</div>';
+      const id = 'atPop' + (++atSeq);
+      pops.push('<div class="at-pop" id="' + id + '" hidden><ul class="at-pop-list">' + people.map((x) =>
+        '<li><span class="at-pop-name">' + escapeHtml(x.name) + '</span>' +
+        '<span class="at-pop-meta">' + escapeHtml(x.role || '') + apContact(x.contact, x.email) + '</span>' +
+        (x.line ? '<span class="at-pop-line">' + escapeHtml(x.line) + '</span>' : '') + '</li>').join('') + '</ul></div>');
+      return '<button type="button" class="' + cls + '"' + cur + ' aria-expanded="false" aria-controls="' + id + '">' + inner + '</button>';
     };
+    const fold = (list, max) => {
+      list = (list || []).filter(Boolean);
+      if (list.length <= max) return list;
+      const rest = list.slice(max - 1);
+      return list.slice(0, max - 1).concat([{ name: rest.map((p) => p.name).join(' · '), role: rest[rest.length - 1].role,
+        state: rest.some((p) => p.state === 'current') ? 'current' : rest[rest.length - 1].state,
+        people: [].concat.apply([], rest.map((p) => p.people || [])) }]);
+    };
+    const mouNodes = o.mou ? fold(o.mou.nodes || [o.mou], joinAt + 1) : [];
+    const mouUnderJoin = mouNodes.length === joinAt + 1; // the last node sits under the stage it joins: a straight line up
     const cell = (cls, inner) => '<div class="at-cell ' + cls + '">' + (inner || '') + '</div>';
     const label = (t) => '<div class="at-label">' + escapeHtml(t) + '</div>';
     let html = label('Project');
     stages.forEach((s, i) => {
       const pos = i === 0 ? ' is-first' : i === n - 1 ? ' is-last' : '';
-      const join = o.mou && i === joinAt ? ' has-join' : '';
+      const join = o.mou && i === joinAt ? (mouUnderJoin ? ' has-join-mid' : ' has-join') : '';
       html += cell('at-stage' + pos + join + ' is-' + (s.state || 'todo'), (s.people || []).map((p) => node(p, s.state)).join(''));
     });
-    // Side thread: node under the first stage, a line across, then the rise (MOU) or an end node (ethics).
-    const side = (name, t, endNode) => {
-      let row = label(name);
+    // Agreement: nodes from the left, a line on to the join, then the rise.
+    if (o.mou) {
+      html += label(o.mou.label || 'Agreement');
       for (let i = 0; i < n; i++) {
-        if (i === 0) row += cell('at-side is-start', node(t, t.state || 'todo'));
-        else if (i < joinAt) row += cell('at-side is-line', '');
-        else if (i === joinAt) row += endNode ? cell('at-side is-end', node({ name: endNode }, 'todo')) : cell('at-side is-join', '');
-        else row += cell('at-side is-empty', '');
+        const p = mouNodes[i];
+        if (p && i === joinAt) html += cell('at-side is-node-join', node(p, 'todo'));
+        else if (p) html += cell(i === 0 ? 'at-side is-start' : 'at-side is-line', node(p, 'todo'));
+        else if (i < joinAt) html += cell('at-side is-line', '');
+        else if (i === joinAt) html += cell('at-side is-join', '');
+        else html += cell('at-side is-empty', '');
       }
-      return row;
-    };
-    if (o.mou) html += side('MOU', o.mou, '');
-    if (o.ethics) html += side('Ethics', o.ethics, o.ethics.end || 'Ethics committee');
-    return '<div class="at-chain" role="group" aria-label="' + escapeHtml(o.label || 'Approval chain') + '" style="--at-cols:' + n + '">' +
-      html + '</div>' + (o.note ? '<p class="hint at-note">' + escapeHtml(o.note) + '</p>' : '');
-  }  // Pills in the right half of their row open their card leftwards, so it never runs off the page.
+    }
+    // Ethics: nodes from the left, joined by a line, ending at the last one.
+    if (o.ethics) {
+      const en = fold(o.ethics.nodes || [], n);
+      html += label('Ethics');
+      for (let i = 0; i < n; i++) {
+        const p = en[i];
+        if (!p) html += cell('at-side is-empty', '');
+        else html += cell('at-side ' + (en.length === 1 ? 'is-solo' : i === 0 ? 'is-start' : i === en.length - 1 ? 'is-end' : 'is-line'), node(p, 'todo'));
+      }
+    }
+    const chain = '<div class="at-chain" role="group" aria-label="' + escapeHtml(o.label || 'Approval chain') + '" style="--at-cols:' + n + '">' + html + '</div>';
+    const note = o.note ? '<p class="hint at-note">' + escapeHtml(o.note) + '</p>' : '';
+    return pops.length ? '<div class="at-wrap">' + chain + pops.join('') + note + '</div>' : chain + note;
+  }
+  // A node with people opens them under its chain; one open at a time (UI-42, no modal).
   if (typeof document !== 'undefined') {
-    const alignPop = (e) => {
-      const li = e.target && e.target.closest ? e.target.closest('.ap-step') : null;
-      if (!li) return;
-      const r = li.getBoundingClientRect();
-      li.classList.toggle('is-right', r.left + 352 > document.documentElement.clientWidth);
-    };
-    document.addEventListener('mouseover', alignPop);
-    document.addEventListener('focusin', alignPop);
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('.at-node-wrap[aria-controls]') : null;
+      if (!btn) return;
+      const wrap = btn.closest('.at-wrap');
+      const pop = wrap && wrap.querySelector('#' + btn.getAttribute('aria-controls'));
+      if (!pop) return;
+      const open = pop.hidden;
+      wrap.querySelectorAll('.at-pop').forEach((x) => { x.hidden = true; });
+      wrap.querySelectorAll('.at-node-wrap[aria-controls]').forEach((x) => x.setAttribute('aria-expanded', 'false'));
+      pop.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+    });
   }
   // UI-61: list pages pin their column headings right under the sticky .hub-top block, so each panel needs that
   // block's height (it changes when chips, filters or the standards line show or hide).
@@ -944,7 +961,7 @@
     statusBadgeClass: statusBadgeClass,
     chipHtml: chipHtml,
     approvalChainHtml: approvalChainHtml,
-    approvalStripHtml: approvalStripHtml,
+    formStepperHtml: formStepperHtml,
     peopleTilesHtml: peopleTilesHtml,
     recordHeadHtml: recordHeadHtml,
     withBadge: withBadge,
@@ -957,6 +974,7 @@
     clarifyAnswerHtml: clarifyAnswerHtml,
     tableCardHeadHtml: tableCardHeadHtml,
     deptShort: deptShort,
+    departmentNames: () => Object.keys(DEPT_SHORT),   // every department, A–Z (PRJ-1)
     personContactHtml: personContactHtml,
     landlineExt: landlineExt,
     contactLinesHtml: contactLinesHtml,

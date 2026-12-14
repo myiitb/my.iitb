@@ -610,7 +610,7 @@
       : '<div class="todo-item"><p class="todo-title">You\'re all caught up</p><p class="todo-desc">Nothing waiting on you.</p></div>';
     const remHtml = rem.length
       ? rem.map((i) => listRow(i.title, i.sub || '', i.href, null, Object.assign({}, i.opts, { reminder: true, pill: i.pill, pillTone: i.pillTone, warn: i.warn }))).join('')
-      : '<p class="list-sub" style="margin:0;">No reminders yet.</p>';
+      : '<p class="list-sub" style="margin:0;">No updates yet.</p>';
     return { todoHtml, remHtml };
   }
 
@@ -644,7 +644,7 @@
           </div>
         </section>
         <section class="card std-card card-reminder">
-          <div class="card-header">${cardIcon(ICONS.clock)}<div class="card-title">Reminder</div></div>
+          <div class="card-header">${cardIcon(ICONS.clock)}<div class="card-title">Updates</div></div>
           <div class="card-body">${feed.remHtml}</div>
         </section>
         <section class="card card-tall">
@@ -1303,7 +1303,7 @@
         </div>
         ${btn}
       </div>`;
-    }).join('') || '<p class="list-sub" style="margin:0;">No reminders — set a desired field on your profile to hear about matching posts, or wait for selection updates.</p>';
+    }).join('') || '<p class="list-sub" style="margin:0;">No updates — set a desired field on your profile to hear about matching posts, or wait for selection updates.</p>';
   }
 
   function candidateTodayGridHtml(stats) {
@@ -1362,7 +1362,7 @@
           </div>
         </section>
         <section class="card std-card">
-          <div class="card-header">${cardIcon(ICONS.clock)}<div class="card-title">Reminder</div></div>
+          <div class="card-header">${cardIcon(ICONS.clock)}<div class="card-title">Updates</div></div>
           <div class="card-body">${reminders}</div>
         </section>
         <section class="card card-tall">

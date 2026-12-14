@@ -689,7 +689,7 @@
     // Admin gates Adhoc verification (and future scrutiny) — not Regular ads.
     if (role === 'admin' && pw === 'admin' && /adhoc/i.test(row.hiringType || '')) {
       add('accept', 'Confirm joining', 'accept');
-      add('clarify', 'Request clarification from PI', 'clarify', true);
+      add('clarify', 'Clarify', 'clarify', true);
       add('reject', 'Reject', 'reject', true);
     }
     if (role === 'pi' && pw === 'pi') {
@@ -858,7 +858,7 @@
 
     if (role === 'ipr' && (pw === 'iprt' || pw === 'office')) {
       if (/under ipr review/i.test(status)) {
-        add('clarifyPi', 'Request clarification from PI', 'clarify', true);
+        add('clarifyPi', 'Clarify', 'clarify', true);
         add('forwardDean', 'Forward to Dean', 'accept');
         add('reject', 'Reject', 'reject', true);
       } else if (/approved by dean/i.test(status)) {
@@ -876,23 +876,23 @@
 
     if (role === 'legal' && pw === 'legal' && /under legal review/i.test(status)) {
       add('clearLegal', 'Clear for filing', 'accept');
-      add('clarifyTeam', 'Request clarification from team', 'clarify', true);
+      add('clarifyTeam', 'Clarify', 'clarify', true);
       add('reject', 'Reject', 'reject', true);
     }
 
     if (role === 'ipr' && pw === 'iprt' && /pending dean approval/i.test(status)) {
-      add('clarifyPi', 'Request clarification from PI', 'clarify', true);
+      add('clarifyPi', 'Clarify', 'clarify', true);
       add('forwardDean', 'Forward to Dean', 'accept');
     }
 
     if (role === 'ipr' && pw === 'iprt' && /under legal review/i.test(status)) {
-      add('clarifyPi', 'Request clarification from PI', 'clarify', true);
+      add('clarifyPi', 'Clarify', 'clarify', true);
       add('forwardLegal', 'Forward to Lawyers', 'accept');
     }
 
     if (role === 'dean' && pw === 'dean' && /pending dean approval/i.test(status)) {
       add('deanApprove', 'Approve filing', 'accept');
-      add('clarifyTeam', 'Request clarification from team', 'clarify', true);
+      add('clarifyTeam', 'Clarify', 'clarify', true);
       add('reject', 'Reject', 'reject', true);
     }
 
@@ -3019,8 +3019,8 @@
       uploadedRole: session.role || '',
       at: v.at || todayLabel(),
       comment: String(v.comment || '').trim(),
-      // The PI's answer on their draft upload (MOU-20, user 10 Dec).
-      iitbTemplate: !isTeam && /^(yes|no)$/.test(String(v.iitbTemplate || '')) ? String(v.iitbTemplate) : '',
+      // The MOU team's tick on its own upload (MOU-20, user 11 Dec): 'no' = not on the IITB template; others leave it blank.
+      iitbTemplate: isTeam ? (v.iitbTemplate === 'no' ? 'no' : 'yes') : '',
       // An unassigned MOU goes to the team, not to a person (MOU-18, 10 Dec).
       withKey: holder ? holder.key : '', withRole: holder ? holder.role : '',
       withName: !holder ? '' : holder.role === 'mou' && !(mou.mouMember && mou.mouMember.name) ? 'MOU team' : holder.name,
@@ -3177,15 +3177,32 @@
   }
 
   /* Ethics / biosafety options (PRJ-12, PRJ-13, 2026-12-10, user; boards from rnd.iitb.ac.in). A board option needs
-   * that committee's clearance; Chemicals or radiation is an acknowledgement only (no IITB committee found — PENDING). */
+   * that committee's clearance; Chemicals or radiation is an agreement only (no IITB committee found — PENDING).
+   * `sentence` = AJ's wording for the form row (AJ review 10 Dec, 28:51); `name` / `examples` for compact places. */
   const ETHICS_OPTIONS = [
-    { key: 'irb', name: 'People', examples: 'surveys, interviews, user studies, focus groups', board: 'IRB', boardName: 'Institutional Review Board', what: 'research with people', url: 'https://rnd.iitb.ac.in/institute_review_board' },
-    { key: 'iec', name: 'People, health or medical', examples: 'clinical studies, blood or tissue samples, health records', board: 'IEC', boardName: 'Institute Ethics Committee', what: 'biomedical and health research with people', url: 'https://rnd.iitb.ac.in/iec' },
-    { key: 'iaec', name: 'Animals', examples: 'animal participants, animal tissue', board: 'IAEC', boardName: 'Institute Animal Ethics Committee', what: 'research with animals', url: 'https://rnd.iitb.ac.in/iaec' },
-    { key: 'ibsc', name: 'Micro-organisms or genetic material', examples: 'bacteria, viruses, rDNA, GMOs', board: 'IBSC', boardName: 'Institute Biosafety Committee', what: 'micro-organisms and genetic material', url: 'https://rnd.iitb.ac.in/index.php/ibsc' },
-    { key: 'chem', name: 'Chemicals or radiation', examples: 'solvents, drugs or drug intermediates, radioactive material, X-ray sources' }
+    { key: 'irb', sentence: 'This project involves human participation, for activities like surveys, interviews or product evaluations.', name: 'People', examples: 'surveys, interviews, user studies, focus groups', board: 'IRB', boardName: 'Institutional Review Board', what: 'research with people', url: 'https://rnd.iitb.ac.in/institute_review_board' },
+    { key: 'iec', sentence: 'This project involves human participation for clinical or medical work, such as health records, blood or tissue samples.', name: 'People, health or medical', examples: 'clinical studies, blood or tissue samples, health records', board: 'IEC', boardName: 'Institute Ethics Committee', what: 'biomedical and health research with people', url: 'https://rnd.iitb.ac.in/iec' },
+    { key: 'iaec', sentence: 'This project involves animal participation.', name: 'Animals', examples: 'animal participants, animal tissue', board: 'IAEC', boardName: 'Institute Animal Ethics Committee', what: 'research with animals', url: 'https://rnd.iitb.ac.in/iaec' },
+    { key: 'ibsc', sentence: 'This project involves micro-organisms or genetic material.', name: 'Micro-organisms or genetic material', examples: 'bacteria, viruses, rDNA, GMOs', board: 'IBSC', boardName: 'Institute Biosafety Committee', what: 'micro-organisms and genetic material', url: 'https://rnd.iitb.ac.in/index.php/ibsc' },
+    { key: 'chem', sentence: 'This project involves hazardous chemicals, solvents or radiation. I agree to keep safety the top priority and follow the institute’s safety guidelines.', name: 'Chemicals or radiation', examples: 'solvents, drugs or drug intermediates, radioactive material, X-ray sources' }
   ];
-  const ETHICS_STATUS_LABEL = { none: 'Not initiated', review: 'In process', received: 'Received' };
+  const ETHICS_STATUS_LABEL = { none: 'Clearance not initiated', review: 'In process', received: 'Received' };
+  /** The PI's own clearances for a committee that can be linked to a new project (PRJ-13, user 11 Dec): In process or
+      Active (seeded `clearances[]`). */
+  function linkableClearances(piCode, board) {
+    return list('clearances').filter((c) => c && c.board === board && (!piCode || c.piCode === piCode) &&
+      (c.status === 'in-process' || c.status === 'active'));
+  }
+
+  /** The MOU team marks a version "not on the IITB template" (MOU-20, user 11 Dec): 'no' ticked, 'yes' unticked. */
+  function setMouVersionTemplate(mouId, n, value) {
+    const mou = findById('mous', mouId);
+    if (!mou) return null;
+    const versions = (mou.versions || []).map((v) => v.n === n ? Object.assign({}, v, { iitbTemplate: value === 'no' ? 'no' : 'yes' }) : v);
+    const who = (getSession() || {}).name || 'MOU team';
+    return upsert('mous', Object.assign({}, mou, { versions,
+      history: appendMouHistory(mou, 'Version ' + n + (value === 'no' ? ' marked not on the IITB template' : ' marked on the IITB template') + ' by ' + who) }));
+  }
 
   function linkMouToProject(projectId, mouId) {
     const project = findById('projects', projectId);
@@ -3231,6 +3248,8 @@
     mouContactsOf,
     ethicsOptions: ETHICS_OPTIONS,
     ethicsStatusLabel: ETHICS_STATUS_LABEL,
+    linkableClearances,
+    setMouVersionTemplate,
     mouTeamStaff,
     assignMou,
     MOU_STATUS,

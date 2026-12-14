@@ -270,7 +270,7 @@
   /* ---------- Draft or not → Documents (MOU-9, AJ 3 Dec, user 9 Dec) ----------
      No → only the IITB templates as links, right under the question, the category's match first. The PI downloads one,
      saves the form as a draft, makes the draft with the party and uploads it here later.
-     Both → Version 1 as the Versions row in Documents: upload + "on an IITB template?" + comment, Drafted by Client · PI
+     Both → Version 1 as the Versions row in Documents: upload + comment, Drafted by Client · PI
      under it. Submit stays greyed until the file is in; it always goes to the MOU team. */
   function syncShape() {
     const mode = radio('mouMode');
@@ -280,7 +280,6 @@
     $('mouV1Wrap').hidden = !mode;
     $('mouV1Upload').hidden = !mode;
     $('mouTplLinks').hidden = mode !== 'create';
-    if (mode === 'create' && !radio('mouIitbTpl')) setRadio('mouIitbTpl', 'yes');
     const c = categoryFor(), first = c && c.tpl ? c.tpl : '';
     const list = $('mouTplList');
     if (list.dataset.first !== first || !list.innerHTML) {
@@ -724,7 +723,8 @@
   /* ---------- Approval chain (UI-42, MOU-9, AJ 3 Dec, user 9 Dec) ----------
      At the end, above Submit, as New Project's threads (UI.approvalThreadsHtml). Always the agreement: You → co-PIs (one
      stacked step) → MOU team → Dean R&D (signs) → the party (signs). With a linked project, the project's own line
-     under it, where it stands now. Redrawn as the form changes. */
+     under it, where it stands now, ending at the Dean: only people in the approval chain show (PRJ-3, user 14 Dec).
+     Redrawn as the form changes. */
   const deptShort = (d) => (d && UI.deptShort ? UI.deptShort(d) : d || '');
   function projectThreadStages(p) {
     const stt = String(p.status || '');
@@ -741,21 +741,18 @@
     const deanId = /consult/i.test(String(p.type || p.typeLabel || '')) ? 'adean' : 'dean';
     const dean = (State.findRole && State.findRole(deanId)) || {};
     stages.push({ key: 'dean', people: [{ name: dean.name || (deanId === 'adean' ? 'Associate Dean R&D' : 'Dean R&D'), role: deanId === 'adean' ? 'Associate Dean R&D' : 'Dean R&D' }] });
-    stages.push({ key: 'accounts', people: [{ name: 'Accounts', role: 'IRCC Accounts' }] });
     const at = (k) => stages.findIndex((s) => s.key === k);
     const headOrDean = at('head') >= 0 ? at('head') : at('dean');
-    let cur = headOrDean, ended = false, waiting = false;
-    if (/^(active|closed|complete)/.test(stt)) cur = stages.length; // all done
+    let cur = headOrDean, ended = false;
+    if (/^(dean-accepted|claim-funds|active|closed|complete)/.test(stt)) cur = stages.length; // the Dean has approved: all done
     else if (!stt || stt === 'draft') cur = 0;
     else if (/^(awaiting-copi|copi-declined)$/.test(stt)) cur = at('copi') >= 0 ? at('copi') : headOrDean;
     else if (stt === 'clarification') cur = c.from === 'dean' ? at('dean') : headOrDean;
     else if (stt === 'awaiting-dean') cur = at('dean');
-    else if (stt === 'dean-accepted') { cur = at('accounts'); waiting = true; } // the Dean accepted; it waits on the MOU
-    else if (stt === 'claim-funds') cur = at('accounts');
     else if (stt === 'rejected') { ended = true; const rej = log.slice().reverse().find((x) => x.kind === 'reject'); cur = rej && rej.role === 'hod' ? headOrDean : at('dean'); }
     else if (stt === 'withdrawn') { ended = true; cur = p.headApprovedAt ? at('dean') : headOrDean; }
     return stages.map((s, i) => ({ people: s.people,
-      state: i < cur ? 'done' : i === cur ? (ended ? 'ended' : waiting ? 'todo' : 'current') : 'todo' }));
+      state: i < cur ? 'done' : i === cur ? (ended ? 'ended' : 'current') : 'todo' }));
   }
   function renderChain() {
     const el = $('mouApprovalChain');
@@ -866,7 +863,7 @@
       duration: '',
       endDate: '',
       validity: '—',
-      iitbTemplate: radio('mouIitbTpl') || '',
+      iitbTemplate: '', // the MOU team marks it (MOU-20)
       signingDate: '',
       value: '—',
       supportingDocs: supportDocs.slice(),
@@ -899,7 +896,7 @@
     const who = { name: draftedBy || draftParties()[0] || party || 'Client', role: 'client' }; // always the party (user 9 Dec)
     return [{ n: 1, by: who.name, byRole: who.role,
       uploadedBy: session.name || piName, uploadedRole: session.role || 'pi', at,
-      file: mouUploadedFile, template: '', iitbTemplate: radio('mouIitbTpl'),
+      file: mouUploadedFile, template: '', iitbTemplate: '',
       comment: note || 'Draft for review', kind: 'draft',
       withKey: 'mou', withName: 'MOU team', withRole: 'mou' }]; // not yet assigned to anyone (MOU-18)
   }
@@ -1000,7 +997,6 @@
         need(o.contactPhone.trim(), `Party ${n} contact phone`, at('contactPhone'));
       });
       if (draftParties().length > 1) need(draftedBy, 'Drafted by — which party sent the draft', $('mouDraftedOpts'));
-      need(radio('mouIitbTpl'), 'Is this draft on an IITB template?');
     }
     if (missing.length) {
       // Listed above the buttons — no modals.
