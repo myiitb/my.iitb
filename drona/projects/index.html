@@ -57,7 +57,7 @@
   </main>
 </div>
 
-<script src="../../js/components/uiComponents.js?v=20261214d"></script>
+<script src="../../js/components/uiComponents.js?v=20261214f"></script>
 <script src="../../js/core/stateManager.js?v=20261213b6"></script>
 <script src="../../js/data/seedData.js?v=20261212b4"></script>
 <script src="../../js/data/facultyDirectorySeed.js?v=20261127dir"></script>
@@ -85,7 +85,7 @@
       <!-- Draft band (2026-11-23, user): the strip between the header and the form (where "New Project" used to be).
            Delete draft + Save draft show there once a field is filled; no floating, no sticky. -->
       <div class="form-draftband" id="projectSaveBar">
-        <h1 class="form-band-title">New project</h1>
+        <h1 class="form-band-title">New proposal</h1>
         <div class="form-draftband-inner" id="draftBarIdle" hidden>
           <button class="btn-outline" type="button" id="deleteDraftBtn">Delete draft</button>
           <button class="btn-primary" type="button" id="saveDraftBtn">Save draft</button>
@@ -508,7 +508,7 @@
       <!-- Approval chain (PRJ-3, 2026-12-07, user — AJ's sketch): at the end, above Submit, as threads — Project ·
            MOU (joins before the Dean) · Ethics (ends at the committee). Look from ESTEM's stepper. -->
       <div class="approval-threads">
-        <h3>Who approves this project</h3>
+        <h3>What happens after you submit</h3>
         <div class="approval-chain" id="approvalChain"></div>
       </div>
 
@@ -524,7 +524,7 @@
   </main>
 </div>
 </template>
-<script src="../../js/features/projects/newProjectForm.js?v=20261214e"></script>
+<script src="../../js/features/projects/newProjectForm.js?v=20261214f"></script>
 
 <script>
 let currentId = null;

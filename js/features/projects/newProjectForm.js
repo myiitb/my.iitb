@@ -2286,7 +2286,7 @@
     if (needsMou) notes.push('The agreement runs alongside: submit it to the MOU team from its page. The project moves on once it is signed.');
     if (needsEthics) notes.push('Ethics clearance runs on its own and does not hold the approval.');
     el.innerHTML = UI.approvalThreadsHtml({
-      label: 'Who approves this project', stages, joinAt: deanAt,
+      label: 'What happens after you submit', mainLabel: 'Proposal', stages, joinAt: deanAt,
       mou: needsMou ? { label: 'Agreement', nodes: [
         { name: 'You', role: 'Drafts and submits' },
         { name: (document.getElementById('fClientName').value || '').trim() || 'Client', role: 'Agrees the terms' },
