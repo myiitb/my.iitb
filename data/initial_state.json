@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "seedRevision": "2026-12-12.1",
+  "seedRevision": "2026-12-16.1",
   "updated": "2026-11-16",
   "description": "MyIITB Prototype V3 — single runtime seed. Boot into one shared store; roles are views of the same data. No Excel.",
   "storageKeys": {
@@ -421,8 +421,8 @@
       "contactPhone": "011-2345xxxx",
       "contactEmail": "contact@dst.gov.in",
       "agreementType": "Standard Terms & Conditions",
-      "mouRequired": true,
-      "mouStatus": "Yes — Active (MOU/2026/045)",
+      "mouRequired": false,
+      "mouStatus": "Not required",
       "duration": "3 Years",
       "endDate": "24 Oct 2029",
       "ethics": "Not Required",
@@ -513,9 +513,9 @@
       "code": "DRP/301/2024",
       "title": "Tactile Interfaces for Visually Impaired Users",
       "typeLabel": "Sponsored",
-      "status": "active",
-      "statusLabel": "Active",
-      "statusNote": "Ends Mar 2027 · 5 months left",
+      "status": "closed",
+      "statusLabel": "Closed",
+      "statusNote": "Closed on 30 Sep 2026",
       "pi": "Anirudha Joshi",
       "piCode": "A4J7O2",
       "dept": "Industrial Design Centre",
@@ -531,7 +531,7 @@
       "mouRequired": false,
       "mouStatus": "Not required",
       "duration": "3 Years",
-      "endDate": "11 Apr 2027",
+      "endDate": "30 Sep 2026",
       "ethics": "Not Required",
       "facilities": [],
       "instituteResources": {
@@ -613,16 +613,17 @@
         "part": "Instalment 3 of 3",
         "sentOn": "14 Aug 2026",
         "paidOn": "2 Sep 2026"
-      }
+      },
+      "closedAt": "30 Sep 2026"
     },
     {
       "id": "seed-proj-consultancy-077",
       "code": "DRC/077/2026",
       "title": "Accessible Wayfinding for Metro Stations",
       "typeLabel": "Consultancy",
-      "status": "active",
-      "statusLabel": "Active",
-      "statusNote": "Ends Nov 2026 · 1 month left",
+      "status": "closed",
+      "statusLabel": "Closed",
+      "statusNote": "Closed on 31 Oct 2026",
       "pi": "Anirudha Joshi",
       "piCode": "A4J7O2",
       "dept": "Industrial Design Centre",
@@ -638,7 +639,7 @@
       "mouRequired": false,
       "mouStatus": "Not required",
       "duration": "1 Year",
-      "endDate": "9 Dec 2026",
+      "endDate": "31 Oct 2026",
       "ethics": "Not Required",
       "facilities": [],
       "instituteResources": {
@@ -729,16 +730,17 @@
         "part": "Full amount",
         "sentOn": "30 Oct 2026"
       },
-      "piDays": 8
+      "piDays": 8,
+      "closedAt": "31 Oct 2026"
     },
     {
       "id": "seed-proj-consultancy-198",
       "code": "DRC/198/2026",
       "title": "Ergonomic Redesign — Mahindra Assembly Line",
       "typeLabel": "Consultancy",
-      "status": "active",
-      "statusLabel": "Active",
-      "statusNote": "Ends Feb 2027 · 4 months left",
+      "status": "closed",
+      "statusLabel": "Closed",
+      "statusNote": "Closed on 15 Oct 2026",
       "pi": "Anirudha Joshi",
       "piCode": "A4J7O2",
       "dept": "Industrial Design Centre",
@@ -754,7 +756,7 @@
       "mouRequired": true,
       "mouStatus": "Yes — Active (MOU/2024/018)",
       "duration": "10 Months",
-      "endDate": "23 Feb 2027",
+      "endDate": "15 Oct 2026",
       "ethics": "Not Required",
       "facilities": [],
       "instituteResources": {
@@ -845,113 +847,8 @@
         "part": "Full amount",
         "sentOn": "14 Oct 2026"
       },
-      "piDays": 13
-    },
-    {
-      "id": "seed-proj-sponsored-118",
-      "code": "DRP/118/2026",
-      "title": "Tactile Maps for Visually Impaired Museum Visitors",
-      "typeLabel": "Sponsored",
-      "status": "awaiting-copi",
-      "pendingWith": "copi",
-      "statusLabel": "Waiting for Co-PI approval",
-      "statusNote": "Waiting for co-PIs to accept",
-      "pi": "Anirudha Joshi",
-      "piCode": "A4J7O2",
-      "dept": "Industrial Design Centre",
-      "agency": "Department of Science and Technology",
-      "clientName": "Department of Science and Technology",
-      "clientType": "Government",
-      "nationality": "Indian",
-      "clientAddress": "Technology Bhavan, New Mehrauli Road, New Delhi 110016",
-      "contactPerson": "Dr. Meera Nair, Scientist E",
-      "contactPhone": "011-2659xxxx",
-      "contactEmail": "meera.nair@dst.gov.in",
-      "agreementType": "Standard Terms & Conditions",
-      "mouRequired": false,
-      "mouStatus": "Not required",
-      "duration": "2 Years",
-      "endDate": "—",
-      "ethics": "Not Required",
-      "facilities": [],
-      "instituteResources": {
-        "additionalSpace": "nil",
-        "computingResources": "nil",
-        "equipmentFacilities": "IDC signage prototyping bay — ongoing",
-        "technicalStaff": "1"
-      },
-      "coPis": [],
-      "coi": "No",
-      "brief": "Designing and testing tactile maps and audio guides that let visually impaired visitors find their way through museum galleries on their own.",
-      "total": "₹12,00,000",
-      "balance": "₹0",
-      "allotted": "₹0",
-      "dealingStaff": "—",
-      "dealingStaffEmail": "",
-      "commentLog": [
-        {
-          "by": "Anirudha Joshi",
-          "role": "pi",
-          "text": "Submitted. Avinash, please accept the co-PI invite so it can go to the Head.",
-          "at": "8 Nov 2026"
-        }
-      ],
-      "budgetLines": [
-        {
-          "label": "Equipment",
-          "amount": "₹3,00,000"
-        },
-        {
-          "label": "Salary",
-          "amount": "₹5,00,000"
-        },
-        {
-          "label": "All other heads",
-          "amount": "₹2,00,000"
-        },
-        {
-          "label": "Overheads @ 20%",
-          "amount": "₹2,00,000",
-          "note": "GST not applicable — Government client."
-        },
-        {
-          "label": "Total",
-          "amount": "₹12,00,000"
-        }
-      ],
-      "staff": "",
-      "submittedAt": "8 Nov 2026",
-      "viewers": [
-        "PI"
-      ],
-      "coPiInvites": [
-        {
-          "code": "P34590",
-          "name": "Avinash Shende",
-          "dept": "Industrial Design Centre",
-          "share": 30,
-          "status": "invited"
-        }
-      ],
-      "dealingStaffPhone": "",
-      "hasCoPi": "Yes",
-      "rdfShares": [
-        {
-          "name": "Anirudha Joshi",
-          "code": "A4J7O2",
-          "role": "PI",
-          "dept": "Industrial Design Centre",
-          "share": 70
-        },
-        {
-          "name": "Avinash Shende",
-          "code": "P34590",
-          "role": "Co-PI",
-          "dept": "Industrial Design Centre",
-          "share": 30
-        }
-      ],
-      "withSince": "8 Nov 2026"
+      "piDays": 13,
+      "closedAt": "15 Oct 2026"
     },
     {
       "id": "seed-dean-402",
@@ -1342,134 +1239,6 @@
   ],
   "mous": [
     {
-      "id": "seed-mou-045",
-      "code": "MOU/2026/045",
-      "title": "Smart Campus Sensor Network",
-      "party": "Department of Science & Technology",
-      "partyType": "Government",
-      "partyAddress": "Technology Bhavan, New Mehrauli Road, New Delhi 110016",
-      "purpose": "Terms for the DST-sponsored project DRP/045/2026, including project staff the grant may support",
-      "projectCode": "DRP/045/2026",
-      "projectTitle": "Smart Campus Sensor Network",
-      "project": "(DRP/045/2026) Smart Campus Sensor Network",
-      "guide": "(A4J7O2) Anirudha Joshi · Industrial Design Centre",
-      "piCode": "A4J7O2",
-      "pi": "Anirudha Joshi",
-      "status": "Active",
-      "statusLabel": "Active",
-      "pendingWith": null,
-      "category": "Sponsored research",
-      "mouType": "Research Agreement",
-      "duration": "Until Oct 2029",
-      "validity": "Until Oct 2029",
-      "signingDate": "27 Oct 2026",
-      "value": "₹25,00,000",
-      "remarks": "",
-      "submittedAt": "13 Oct 2026",
-      "attachments": [
-        "Draft_DST_Sponsored_Research_Agreement.docx",
-        "DST_Agreement_v2_MOU_team.docx",
-        "DST_Agreement_v3_final.docx",
-        "DST_Sponsored_Research_Agreement_DRP045_signed.pdf"
-      ],
-      "staffPositions": [
-        {
-          "grade": "A3",
-          "title": "Project Research Assistant",
-          "allowed": 3
-        },
-        {
-          "grade": "A2",
-          "title": "Project Associate",
-          "allowed": 2
-        },
-        {
-          "grade": "O3",
-          "title": "Junior Research Fellow",
-          "allowed": 1
-        },
-        {
-          "grade": "O2",
-          "title": "Senior Research Fellow",
-          "allowed": 1
-        }
-      ],
-      "staffClauseNote": "Clause 6 — Project staff, paid from the Salary head for the project term.",
-      "history": [
-        "Submitted to the MOU Team",
-        "Cleared by Legal",
-        "Dean R&D signed",
-        "DST countersigned"
-      ],
-      "commentLog": [],
-      "statusTrail": [
-        {
-          "at": "MOU Team",
-          "when": "2026-10-13T10:00:00.000Z",
-          "note": "Submitted by PI"
-        },
-        {
-          "at": "Lawyers",
-          "when": "2026-10-29T10:00:00.000Z",
-          "note": "Cleared"
-        },
-        {
-          "at": "Dean",
-          "when": "2026-11-19T10:00:00.000Z",
-          "note": "Signed"
-        },
-        {
-          "at": "Active",
-          "when": "2026-11-27T10:00:00.000Z",
-          "note": "Countersigned by DST"
-        }
-      ],
-      "versions": [
-        {
-          "n": 1,
-          "file": "Draft_DST_Sponsored_Research_Agreement.docx",
-          "by": "Anirudha Joshi",
-          "byRole": "pi",
-          "at": "13 Oct 2026",
-          "comment": "First draft from the DST template",
-          "kind": "draft"
-        },
-        {
-          "n": 2,
-          "file": "DST_Agreement_v2_MOU_team.docx",
-          "by": "MOU team",
-          "byRole": "mou",
-          "at": "18 Oct 2026",
-          "comment": "IP and publication clauses aligned with IITB terms",
-          "kind": "draft"
-        },
-        {
-          "n": 3,
-          "file": "DST_Agreement_v3_final.docx",
-          "by": "MOU team",
-          "byRole": "mou",
-          "at": "22 Oct 2026",
-          "comment": "Agreed with DST",
-          "kind": "final"
-        },
-        {
-          "n": 4,
-          "file": "DST_Sponsored_Research_Agreement_DRP045_signed.pdf",
-          "by": "MOU team",
-          "byRole": "mou",
-          "at": "27 Oct 2026",
-          "comment": "Signed copy",
-          "kind": "signed"
-        }
-      ],
-      "mouMember": {
-        "name": "Shraddha Ganu",
-        "designation": "Senior Project Technical Assistant",
-        "email": "shraddhak@iitb.ac.in",
-        "ext": "0175"
-      }
-    },
-    {
       "id": "seed-mou-042",
       "code": "MOU/2026/042",
       "title": "Joint Research and Student Exchange",
@@ -1488,6 +1257,11 @@
           "at": "MOU Team",
           "when": "2026-11-07T10:00:00.000Z",
           "note": "Submitted by PI"
+        },
+        {
+          "at": "PI",
+          "when": "2026-12-12T10:00:00.000Z",
+          "note": "MOU team asked the PI"
         }
       ],
       "projectCode": "",
@@ -1496,15 +1270,16 @@
       "guide": "(A4J7O2) Anirudha Joshi · Industrial Design Centre",
       "piCode": "A4J7O2",
       "pi": "Anirudha Joshi",
-      "status": "With MOU team",
-      "statusLabel": "With MOU team",
-      "pendingWith": "mou",
+      "status": "With PI",
+      "statusLabel": "With PI",
+      "pendingWith": "pi",
       "validity": "3 years",
       "value": "—",
       "remarks": "",
       "submittedAt": "7 Nov 2026",
       "history": [
-        "Submitted to the MOU Team"
+        "Submitted to the MOU Team",
+        "MOU team asked the PI"
       ],
       "commentLog": [
         {
@@ -1512,6 +1287,13 @@
           "role": "pi",
           "text": "Submitting for MOU Team review.",
           "at": "7 Nov 2026"
+        },
+        {
+          "by": "Manisha Pankaj Pulate",
+          "role": "mou",
+          "text": "Acme wants the IP clause to give them sole rights to results from the student exchange. Is that acceptable, or should it stay joint?",
+          "at": "12 Dec 2026",
+          "kind": "clarify"
         }
       ],
       "versions": [
@@ -1621,89 +1403,6 @@
         "designation": "Senior Project Assistant",
         "email": "taran@ircc.iitb.ac.in",
         "ext": "0621"
-      }
-    },
-    {
-      "id": "seed-mou-210",
-      "code": "MOU/2026/210",
-      "title": "Inclusive Wayfinding Signage for Public Transit Hubs",
-      "party": "Ministry of Electronics & IT",
-      "partyType": "Government",
-      "partyAddress": "Electronics Niketan, 6 CGO Complex, Lodhi Road, New Delhi 110003",
-      "mouType": "MOU",
-      "category": "Research collaboration",
-      "purpose": "Framework for inclusive design research collaboration",
-      "projectTitle": "Inclusive Wayfinding Signage for Public Transit Hubs",
-      "guide": "(P44165) Arun Mascarenhas · Industrial Design Centre",
-      "piCode": "P44165",
-      "pi": "Arun Mascarenhas",
-      "status": "With client",
-      "statusLabel": "With client",
-      "pendingWith": "client",
-      "duration": "2 Years",
-      "validity": "2 years",
-      "value": "—",
-      "remarks": "",
-      "submittedAt": "26 Oct 2026",
-      "attachments": [
-        "Draft_MOU_MeitY_Signage.docx",
-        "MeitY_Signage_v2_client.docx"
-      ],
-      "history": [
-        "Submitted to the MOU Team"
-      ],
-      "statusTrail": [
-        {
-          "at": "MOU Team",
-          "when": "2026-10-26T10:00:00.000Z",
-          "note": "Submitted by PI"
-        }
-      ],
-      "commentLog": [
-        {
-          "by": "Arun Mascarenhas",
-          "role": "pi",
-          "text": "Submitting for MOU Team review.",
-          "at": "29 Oct 2026"
-        }
-      ],
-      "staffPositions": [
-        {
-          "grade": "A3",
-          "title": "Project Research Assistant",
-          "allowed": 2
-        },
-        {
-          "grade": "O3",
-          "title": "Junior Research Fellow",
-          "allowed": 1
-        }
-      ],
-      "versions": [
-        {
-          "n": 1,
-          "file": "Draft_MOU_MeitY_Signage.docx",
-          "by": "Arun Mascarenhas",
-          "byRole": "pi",
-          "at": "26 Oct 2026",
-          "comment": "First draft",
-          "kind": "draft"
-        },
-        {
-          "n": 2,
-          "file": "MeitY_Signage_v2_client.docx",
-          "by": "MeitY (uploaded by MOU team)",
-          "byRole": "client",
-          "at": "8 Nov 2026",
-          "comment": "Client wants 15% overheads, not 20%",
-          "kind": "draft"
-        }
-      ],
-      "mouMember": {
-        "name": "Manisha Pankaj Pulate",
-        "designation": "Technical Officer",
-        "email": "manisha.pulate@iitb.ac.in",
-        "ext": "0635"
       }
     },
     {
@@ -2796,9 +2495,9 @@
       "designation": "Project Associate",
       "grade": "A2",
       "department": "Industrial Design Centre",
-      "project": "Accessible Wayfinding for Metro Stations",
-      "projectCode": "DRC/077/2026",
-      "projectTitle": "Accessible Wayfinding for Metro Stations",
+      "project": "Smart Campus Sensor Network",
+      "projectCode": "DRP/045/2026",
+      "projectTitle": "Smart Campus Sensor Network",
       "pi": "Anirudha Joshi",
       "piCode": "A4J7O2",
       "hiringType": "Adhoc",
@@ -2864,9 +2563,9 @@
       "designation": "Senior Research Fellow",
       "grade": "A3",
       "department": "Industrial Design Centre",
-      "project": "Tactile Interfaces for Visually Impaired Users",
-      "projectCode": "DRP/301/2024",
-      "projectTitle": "Tactile Interfaces for Visually Impaired Users",
+      "project": "Smart Campus Sensor Network",
+      "projectCode": "DRP/045/2026",
+      "projectTitle": "Smart Campus Sensor Network",
       "pi": "Anirudha Joshi",
       "piCode": "A4J7O2",
       "hiringType": "Regular",
@@ -3153,9 +2852,9 @@
       "designation": "Project Associate",
       "grade": "A2",
       "department": "Industrial Design Centre",
-      "project": "Ergonomic Redesign — Mahindra Assembly Line",
-      "projectCode": "DRC/198/2026",
-      "projectTitle": "Ergonomic Redesign — Mahindra Assembly Line",
+      "project": "Smart Campus Sensor Network",
+      "projectCode": "DRP/045/2026",
+      "projectTitle": "Smart Campus Sensor Network",
       "pi": "Anirudha Joshi",
       "piCode": "A4J7O2",
       "hiringType": "Regular",

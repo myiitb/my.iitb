@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../css/app.css?v=20261214d">
+<link rel="stylesheet" href="../../css/app.css?v=20261216abk">
 <script src="../../js/core/fitZoom.js?v=20261211rem"></script>
 </head>
 <body>
@@ -57,15 +57,15 @@
   </main>
 </div>
 
-<script src="../../js/components/uiComponents.js?v=20261214f"></script>
-<script src="../../js/core/stateManager.js?v=20261213b6"></script>
-<script src="../../js/data/seedData.js?v=20261212b4"></script>
+<script src="../../js/components/uiComponents.js?v=20261216e"></script>
+<script src="../../js/core/stateManager.js?v=20261216e"></script>
+<script src="../../js/data/seedData.js?v=20261215b"></script>
 <script src="../../js/data/facultyDirectorySeed.js?v=20261127dir"></script>
 <script src="../../js/data/clientDirectorySeed.js?v=20261209party"></script>
 <script src="../../js/core/mockData.js?v=20261127dir"></script>
 <script src="../../js/core/sessionChrome.js?v=20261211stud"></script>
 <script src="../../js/core/storeObserver.js?v=20261127dir"></script>
-<script src="../../js/features/drona/detailRenderer.js?v=20261214d"></script>
+<script src="../../js/features/drona/detailRenderer.js?v=20261216a"></script>
 
 <template id="projectEditTpl">
 <div class="app-shell detail-shell" id="newProjectRoot">
@@ -85,7 +85,7 @@
       <!-- Draft band (2026-11-23, user): the strip between the header and the form (where "New Project" used to be).
            Delete draft + Save draft show there once a field is filled; no floating, no sticky. -->
       <div class="form-draftband" id="projectSaveBar">
-        <h1 class="form-band-title">New proposal</h1>
+        <h1 class="form-band-title">New project</h1>
         <div class="form-draftband-inner" id="draftBarIdle" hidden>
           <button class="btn-outline" type="button" id="deleteDraftBtn">Delete draft</button>
           <button class="btn-primary" type="button" id="saveDraftBtn">Save draft</button>
@@ -194,20 +194,13 @@
         </div>
         </div>
 
-        <!-- Industry request (PRJ-48; user 11 and 14 Dec): its own card above the Client card, no heading; picking a
+        <!-- Industry request (PRJ-48; user 11, 14 and 15 Dec): its own card above the Client card, no heading; one question,
+             the list in the second column, no default: "Not linked…" first, then this PI's open requests. Picking a
              request fills the client. Step 2 only shows when the type has a client. -->
         <div class="card-section section-card industry-card" data-step="2">
           <div class="form-field coi-question-row" id="industryRow">
-            <label>Did this project come from an industry request forwarded by IRCC?*</label>
-            <div class="radio-group yn-group" id="industryToggle">
-              <label class="radio-option"><input type="radio" name="fIndustry" value="yes"> <span>Yes</span></label>
-              <label class="radio-option"><input type="radio" name="fIndustry" value="no" checked> <span>No</span></label>
-            </div>
-          </div>
-          <div class="form-field" id="industryPick" hidden>
-            <label for="fIndustryReq">Which industry request is this project from?*</label>
-            <select class="field-select" id="fIndustryReq"><option value="">Select an industry request open to you</option></select>
-            <span class="hint">Open industry requests IRCC has forwarded to you.</span>
+            <label for="fIndustryReq">Is this linked to an industry request?*</label>
+            <select class="field-select industry-select" id="fIndustryReq"><option value="">Select</option><option value="none">Not linked to an industry request</option></select>
           </div>
         </div>
 
@@ -310,24 +303,22 @@
           <div class="form-field">
             <label>Does this project follow IITB's standard terms and conditions?*</label>
             <div class="radio-group radio-stack" id="agreementRadioGroup">
-              <div class="std-terms-yes"><label class="radio-option"><input type="radio" name="fAgreementType" value="standard"> <span>Yes, I agree to share the IITB standard terms and conditions with the party.</span></label>
-                <a class="doc-link std-terms-link" href="../document/?doc=iitb.std-terms" target="_blank" rel="noopener">Read IITB's standard terms</a></div>
-              <label class="radio-option"><input type="radio" name="fAgreementType" value="separate"> <span>No, my project requires a separate agreement.</span></label>
+              <div class="std-terms-yes"><label class="radio-option"><input type="radio" name="fAgreementType" value="standard"> <span>Yes, this project follows IITB's standard terms and conditions.</span></label>
+                <a class="doc-link std-terms-link" href="../document/?doc=iitb.std-terms" target="_blank" rel="noopener">Read IITB's standard terms</a>
+                <!-- The share tick, as on Drona (PRJ-9, user 16 Dec): shows on Yes, required. Not for Internal / Seed Grant. -->
+                <label class="radio-option std-terms-tick" id="stdTermsTick" hidden><input type="checkbox" id="fStdTermsShare"> <span>I agree to share the IITB standard terms and conditions with the client.*</span></label></div>
+              <label class="radio-option"><input type="radio" name="fAgreementType" value="separate"> <span>No, my project requires an agreement.</span></label>
             </div>
           </div>
-          <div class="form-field coi-question-row" id="mouQuestionField" style="display:none;">
-            <label>Do you have an agreement signed or in process for the project?*</label>
-            <div class="radio-group yn-group" id="mouToggle">
-              <label class="radio-option"><input type="radio" name="fMouActive" value="yes"> <span>Yes</span></label>
-              <label class="radio-option"><input type="radio" name="fMouActive" value="no"> <span>No</span></label>
-            </div>
-          </div>
+          <!-- Agreement needed (PRJ-10, user 15 Dec): no Yes / No question. The notice shows at once and stays; then
+               "Link to an agreement" (only with one to link), then "or start a new one". Picking a link greys the new part. -->
           <div class="form-field" id="mouBlock" style="display:none; margin-bottom:0;">
+            <div class="info-notice mou-new-notice" id="mouNotice">Project approval is subject to agreement.</div>
             <div id="mouContext"></div>
             <!-- No MOU yet (PRJ-10, PRJ-33; user 11 Dec): no questions — the notice, the IITB templates, an optional draft
                  and a comment, always on view. On submit the MOU is saved as the PI's Draft; the PI submits it from the
                  MOU page. The MOU team marks the IITB template, not the PI. -->
-            <div id="mouNewBox" hidden>
+            <div id="mouNewBox">
               <!-- Order (PRJ-10, user 14 Dec): upload first, then the templates for a PI with no draft, the comment, and the
                    notice last, next to what it describes (what happens on submit). -->
               <div id="msUploadRow">
@@ -354,7 +345,6 @@
                 <label for="msComment">Comment <span class="opt-mark">(optional)</span></label>
                 <textarea class="field-textarea" id="msComment" placeholder="Who is drafting it, and why it's needed"></textarea>
               </div>
-              <div class="info-notice mou-new-notice">Project approval waits for the agreement to be signed. When you submit, the agreement is saved as your draft; submit it to the MOU team from its page.</div>
             </div>
           </div>
         </div>
@@ -381,7 +371,7 @@
              as a meta line under it; a ticked committee row shows its notice and status right under it. "None of these" and the
              rows grey each other out. Rows drawn by newProjectForm.js renderEthicsRows() from State.ethicsOptions. -->
         <div class="form-field" style="margin-bottom:0;">
-          <label>Institute ethics / biosafety clearance*</label>
+          <label>Ethics and biosafety declaration*</label>
           <div class="ethics-list" id="ethicsChecks"></div>
         </div>
         </div>
@@ -496,7 +486,7 @@
       <!-- Additional documents (renamed 2026-11-23, user — several files, one chip each; was Supporting documents) (2026-11-23, user — IRCC demo): one upload box at the end of the form, e.g. the consultancy
            client's communication letter, the proposal document, a clearance already in hand. -->
       <div class="form-field" id="projSupportField" style="margin-top:var(--space-6);">
-        <label>Additional documents <span class="label-more">— party letter, scope of work, invitation, or an email screenshot</span></label>
+        <label>Additional documents <span class="label-more" id="projSupportMore">— sanction letter, scope of work, or an email screenshot</span></label>
         <div class="file-upload-control mou-upload" id="projSupportDrop">
           <span class="file-name">Add additional documents</span>
           <button class="file-upload-btn" type="button"><svg aria-hidden="true"><use href="#icon-upload"></use></svg>Upload</button>
@@ -524,7 +514,7 @@
   </main>
 </div>
 </template>
-<script src="../../js/features/projects/newProjectForm.js?v=20261214f"></script>
+<script src="../../js/features/projects/newProjectForm.js?v=20261216a"></script>
 
 <script>
 let currentId = null;

@@ -602,7 +602,8 @@
     const todo = chunkItems(items.filter((i) => i.bucket === 'todo'))
       .sort((a, b) => (a.rank - b.rank) || ((a.due == null ? 9999 : a.due) - (b.due == null ? 9999 : b.due)));
     // Reminder order: how soon it matters (days left), then updates on my things, then reports on others.
-    const key = (i) => (i.due != null ? i.due : (i.rank <= 1 ? 500 : 900));
+    // Low on funds first (NAV-15, user 14 Dec).
+    const key = (i) => (i.type === 'lowfund' ? -1 : i.due != null ? i.due : (i.rank <= 1 ? 500 : 900));
     const rem = chunkItems(items.filter((i) => i.bucket !== 'todo')).sort((a, b) => key(a) - key(b) || String(b.at || '').localeCompare(String(a.at || '')));
     // Same card as every applet row (rule 23, 2026-11-20, user): title 16 · detail 12 · date 10 · buttons right, under.
     const todoHtml = todo.length ? todo.map((i) => listRow(i.title, i.sub || '', i.href, null,
@@ -693,6 +694,7 @@
         </section>
         ${/* One applet — Drona (2026-11-24, user): Projects and MOUs, Human resources, IPR, Ethics and Internships are all
              Drona now, so their separate cards are gone. HR / IPR To Dos still reach Today. */ ''}
+        ${facultyPortalAppletHtml()}
       </div>`;
   }
 
@@ -908,8 +910,10 @@
     }
     // To Dos first, always (2026-11-24, user): a row that is your move never sits under a reminder or update,
     // whatever its rank; rank only orders rows inside each group.
+    // Low on funds sits above the To Dos (NAV-15, user 14 Dec); the rest stays under them.
     const isTodo = (r) => !!r.verb && !r.reminder;
-    rows.sort((a, b) => (isTodo(b) - isTodo(a)) || (a.rank - b.rank));
+    const tier = (r) => (r.type === 'lowfund' ? 0 : isTodo(r) ? 1 : 2);
+    rows.sort((a, b) => (tier(a) - tier(b)) || (a.rank - b.rank));
     let html = rows.map((r) => listRow(r.title, r.sub, r.href, null,
       Object.assign({}, r.opts, { warn: r.warn, todoCard: true }, r.verb && !r.reminder ? { actionLabel: r.verb, quiet: !!r.quietVerb } : { reminder: true, pill: r.pill, pillTone: r.pillTone }))).join('');
     // Projects running, nothing to show: say so where the notifications would be.
@@ -1070,7 +1074,7 @@
       <section class="card std-card projects-applet${opts.cls ? ' ' + opts.cls : ''}">
         <div class="card-header applet-head">
           <div class="applet-head-line">${cardIcon(opts.icon || ICONS.briefcase)}<div class="card-title">${UI.escapeHtml(opts.title)}</div>
-          ${opts.href ? '<a class="applet-open-link" href="' + UI.escapeHtml(opts.href) + '">Open ›</a>' : ''}</div>
+          ${opts.href ? '<a class="applet-open-link" href="' + UI.escapeHtml(opts.href) + '"' + (opts.newTab ? ' target="_blank" rel="noopener"' : '') + '>Open ›</a>' : ''}</div>
           ${opts.meta ? '<p class="applet-head-meta">' + UI.escapeHtml(opts.meta) + '</p>' : ''}
         </div>
         <div class="card-body">
@@ -1257,20 +1261,39 @@
       </div>`;
   }
 
-  function employeeGridHtml(isFaculty) {
-    const promo = isFaculty ? promotionRow() : null;
-    // My attendance applet removed from the Employee tab (user, 2026-11-16).
+  /** Faculty portal applet — on the Faculty tab, beside DRONA (NAV-11, user 14 Dec; was on the Employee tab). */
+  function facultyPortalAppletHtml() {
+    const promo = promotionRow();
+    return appletCardHtml({ title: 'Faculty portal', icon: ICONS.missing, href: MyIITB.ROOT + 'faculty-portal/?view=profile',
+      // Promotion first while it is open and not submitted (NAV-27); FAR opens Previous year reports (LIST-23).
+      preRows: (promo ? listRow(promo.title, promo.sub, promo.href, null, { actionLabel: promo.verb, todoCard: true, newTab: true }) : '') +
+        listRow('Faculty Self Assessment window is open', 'Auto-submits on ' + farDateLabel(FAR_WINDOW.autoSubmits), MyIITB.ROOT + 'faculty-portal/?view=reports', null, { actionLabel: 'Start', todoCard: true }) +
+        listRow('New course added', 'DE 804 · Qualitative Design Research Methods', MyIITB.ROOT + 'faculty-portal/?view=teaching', null, { reminder: true, pill: 'Update', pillTone: 'active' }) +
+        listRow('Student mentees identified', 'Faculty Advising', MyIITB.ROOT + 'faculty-portal/?view=services#to-the-institute', null, { reminder: true, pill: 'Update', pillTone: 'active' }) });
+  }
+
+  function employeeGridHtml(role) {
+    // My attendance applet removed (user, 2026-11-16); Faculty portal moved to the Faculty tab (NAV-11, user 14 Dec).
+    // ESTEM (Travel, Advance and Reimbursements) first for the PI — its demo applicant is AJ (NAV-29, user 16 Dec).
+    const estem = role && role.id === 'pi' ? estemAppletHtml() : '<section class="card std-card empty"><span>Coming soon</span></section>';
     return `
       <div class="landing-grid" data-tab="Employee" hidden>
-        ${isFaculty ? appletCardHtml({ title: 'Faculty portal', icon: ICONS.missing, href: MyIITB.ROOT + 'faculty-portal/?view=profile',
-          // Promotion first while it is open and not submitted (NAV-27); FAR opens Previous year reports (LIST-23).
-          preRows: (promo ? listRow(promo.title, promo.sub, promo.href, null, { actionLabel: promo.verb, todoCard: true, newTab: true }) : '') +
-            listRow('Faculty Self Assessment window is open', 'Auto-submits on ' + farDateLabel(FAR_WINDOW.autoSubmits), MyIITB.ROOT + 'faculty-portal/?view=reports', null, { actionLabel: 'Start', todoCard: true }) +
-            listRow('New course added', 'DE 804 · Qualitative Design Research Methods', MyIITB.ROOT + 'faculty-portal/?view=teaching', null, { reminder: true, pill: 'Update', pillTone: 'active' }) +
-            listRow('Student mentees identified', 'Faculty Advising', MyIITB.ROOT + 'faculty-portal/?view=services#to-the-institute', null, { reminder: true, pill: 'Update', pillTone: 'active' }) })
-          : '<section class="card std-card empty"><span>Coming soon</span></section>'}
+        ${estem}
         <section class="card std-card empty"><span>Coming soon</span></section>
       </div>`;
+  }
+
+  /** ESTEM applet (NAV-29): Tejaswini's Travel, Advance and Reimbursements pages. Local server / file: our estem/ copy;
+   *  the public site has no estem/, so it opens ESTEM's own Vercel site in a new tab (user 16 Dec). */
+  function estemAppletHtml() {
+    const local = location.protocol === 'file:' || /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
+    const base = local ? MyIITB.ROOT + 'estem/' : 'https://estem-three.vercel.app/';
+    const o = { actionLabel: 'Start', todoCard: true, newTab: !local };
+    return appletCardHtml({ title: 'Travel, Advance and Reimbursements', icon: ICONS.missing, href: base + 'estem.html', newTab: !local,
+      meta: 'Advances, reimbursements and settlements in one list',
+      preRows: listRow('Advance', 'Request and track travel and non-travel advances', base + 'request-new-v3.html?type=advance', null, o) +
+        listRow('Reimbursement', 'Claim and track reimbursements', base + 'request-new-v3.html?type=reimbursement', null, o) +
+        listRow('Settlement', 'Settle a paid advance against your actual expenses', base + 'request-new-v3.html?type=settlement', null, o) });
   }
 
   function candidateRemindersHtml(stats) {
@@ -1565,7 +1588,7 @@
 
     let grids = todayGridHtml(stats);
     if (tabNames.includes('Faculty')) grids += facultyGridHtml(stats);
-    if (tabNames.includes('Employee')) grids += employeeGridHtml(tabNames.includes('Faculty'));
+    if (tabNames.includes('Employee')) grids += employeeGridHtml(role);
     if (tabNames.includes('Candidate') && role.id === 'candidate') {
       grids += candidateDashboardGridHtml(stats);
     }

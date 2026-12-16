@@ -248,19 +248,15 @@
     }
   }
 
-  /* ---------- Industry request (PRJ-48, user 11 Dec): seeded industryRequests[] forwarded to this PI ---------- */
+  /* ---------- Industry request (PRJ-48, user 11 and 15 Dec): seeded industryRequests[] forwarded to this PI; one list,
+     no default — "none" = not linked, else a request code ---------- */
   function industryRequests() {
     return (MyIITB.State.list('industryRequests') || []).filter((r) => r.status === 'open' && (!sessionCtx.code || r.forwardedTo === sessionCtx.code));
-  }
-  function syncIndustry() {
-    const yes = (document.querySelector('input[name="fIndustry"]:checked') || {}).value === 'yes';
-    document.getElementById('industryPick').hidden = !yes;
   }
   function wireIndustry() {
     const sel = document.getElementById('fIndustryReq');
     const esc = MyIITB.UI.escapeHtml;
     sel.insertAdjacentHTML('beforeend', industryRequests().map((r) => '<option value="' + esc(r.code) + '">' + esc(r.code + ' · ' + r.title + ' · ' + r.client) + '</option>').join(''));
-    document.getElementById('industryToggle').addEventListener('change', () => { syncIndustry(); scheduleAutosave(); });
     sel.addEventListener('change', () => {
       const r = industryRequests().find((x) => x.code === sel.value);
       const c = r && (MyIITB.CLIENT_DIRECTORY || []).find((x) => x.name === r.client);
@@ -272,8 +268,7 @@
   }
   function industryMissing() {
     if (isSeedLike() || projectMandatesOff()) return [];
-    const v = (document.querySelector('input[name="fIndustry"]:checked') || {}).value;
-    if (v === 'yes' && !document.getElementById('fIndustryReq').value) return [{ label: 'Which industry request?', el: document.getElementById('fIndustryReq') }];
+    if (!document.getElementById('fIndustryReq').value) return [{ label: 'Linked to an industry request?', el: document.getElementById('fIndustryReq') }];
     return [];
   }
 
@@ -632,28 +627,34 @@
       </div>`).join('');
   }
 
+  /* Agreement needed (PRJ-10, user 15 Dec): "Link to an agreement" (only when the PI has one to link), then "or start a
+     new one" — always on view. A picked link greys the new part out; mouHasActive follows: 'yes' linked, 'no' new. */
   function renderMouContext() {
     const ctx = document.getElementById('mouContext');
     const block = document.getElementById('mouBlock');
-    if (!mouHasActive) {
-      block.style.display = 'none';
-      ctx.innerHTML = '';
-      return;
-    }
     block.style.display = 'block';
-    if (mouHasActive === 'yes') {
-      ctx.innerHTML = `<div class="form-field is-half" style="margin-bottom:0;">
-        <label for="fMouLink">Link the agreement</label>
+    if (!document.getElementById('fMouLink') && linkableMouList().length) {
+      ctx.innerHTML = `<div class="form-field is-half mou-link-field">
+        <label for="fMouLink">Link to an agreement</label>
         <select class="field-select" id="fMouLink">${activeMouOptionsHtml()}</select>
+        <span class="hint">Pick one if this project falls under an agreement already signed or in process.</span>
       </div>
-      <div id="mouLinkContact" class="mou-link-contact-wrap"></div>`;
-      document.getElementById('fMouLink').addEventListener('change', renderMouLinkContact);
-    } else {
-      ctx.innerHTML = '';
+      <div id="mouLinkContact" class="mou-link-contact-wrap"></div>
+      <p class="mou-or">or start a new one</p>`;
+      document.getElementById('fMouLink').addEventListener('change', () => { syncMouLink(); scheduleAutosave(); });
     }
+    syncMouLink();
+  }
+  function syncMouLink() {
+    const sel = document.getElementById('fMouLink');
+    mouHasActive = sel && sel.value ? 'yes' : 'no';
     const box = document.getElementById('mouNewBox');
-    if (box) box.hidden = mouHasActive !== 'no';
-    if (mouHasActive === 'no') syncMouStart();
+    const linked = mouHasActive === 'yes';
+    box.classList.toggle('is-off', linked);
+    box.inert = linked;
+    renderMouLinkContact();
+    if (!linked) syncMouStart();
+    renderStepper();
   }
 
   function isSeedLike() {
@@ -661,11 +662,13 @@
   }
 
   /* Ethics and Safety (PRJ-12, PRJ-13; AJ review 10 Dec, user 11 Dec). Each row is one tickable statement: AJ's
-     sentence, then for a committee "I will get <board> clearance and upload it."; its examples under it. A ticked
-     committee row shows its notice and a status select right under it: "Clearance not initiated" or one of the PI's own
+     sentence with its examples in the same line, in grey; under it a meta line: "I will get <board> clearance and upload
+     it. <board> template" (linked to the committee's page) for a committee, the safety agreement for chemicals (user
+     15 Dec). The status select sits in a fixed right column, so ticking shows it without moving the text. A ticked
+     committee row shows a status select on its right: "Clearance not initiated" or one of the PI's own
      In process / Active clearances for that committee (State.linkableClearances) — In process → In process, Active →
      Received with its document. Chemicals is one statement that carries the safety agreement. "None of these" and the
-     rows grey each other out. The examples are a meta line under each statement (user 14 Dec). No final tick and no
+     rows grey each other out. No final tick and no
      Apply here: each statement already promises the clearance, and clearances start in the Ethics app (user 14 Dec). */
   function ethicsOpts() { return (MyIITB.State.ethicsOptions || []); }
   function ethicsLinkable(o) { return o.board ? MyIITB.State.linkableClearances(sessionCtx.code, o.key) : []; }
@@ -676,20 +679,18 @@
     const st = MyIITB.State.ethicsStatusLabel || {};
     const when = (c) => c.status === 'active' ? 'Active' + (c.validTill ? ' till ' + new Date(c.validTill).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : '') : 'In process';
     host.innerHTML = ethicsOpts().map((o) => `<div class="ethics-row" data-key="${o.key}">
-        <div class="ethics-main">
-          <label class="radio-option"><input type="checkbox" name="fEthics" value="${o.key}"> <span>${esc(o.sentence || o.name)}${o.board ? ' I will get ' + esc(o.board) + ' clearance and upload it.' : ''}</span></label>
-        </div>
-        <p class="hint ethics-examples">For example: ${esc(o.examples)}.</p>
-        ${o.board ? `<div class="ethics-side" hidden>
-          <p class="ethics-notice">Get approval from the <a href="${o.url}" target="_blank" rel="noopener">${esc(o.board)} — ${esc(o.boardName)}</a> (${esc(o.what)}).</p>
-          <div class="ethics-status-row">
-            <select class="field-select ethics-status" aria-label="${esc(o.board)} clearance status"><option value="">${esc(st.none)}</option>${ethicsLinkable(o).map((c) =>
-              '<option value="' + esc(c.code) + '">' + esc(c.code + ' · ' + when(c) + ' · ' + c.title) + '</option>').join('')}</select>
-            <span class="ethics-doc" hidden></span>
+        <div class="ethics-left">
+          <div class="ethics-main">
+            <label class="radio-option"><input type="checkbox" name="fEthics" value="${o.key}"> <span>${esc(o.sentence || o.name)}</span></label>
           </div>
+          <p class="hint ethics-promise">${MyIITB.UI.ethicsNoteHtml(o)}</p>
+        </div>
+        ${o.board ? `<div class="ethics-side" hidden>
+          <select class="field-select ethics-status" aria-label="${esc(o.board)} clearance status"><option value="">${esc(st.none)}</option>${ethicsLinkable(o).map((c) =>
+            '<option value="' + esc(c.code) + '">' + esc(c.code + ' · ' + when(c) + ' · ' + c.title) + '</option>').join('')}</select>
         </div>` : ''}
       </div>`).join('') + `<div class="ethics-row" data-key="none">
-        <div class="ethics-main"><label class="radio-option"><input type="checkbox" name="fEthics" value="none"> <span>None of these</span></label></div>
+        <div class="ethics-left"><div class="ethics-main"><label class="radio-option"><input type="checkbox" name="fEthics" value="none"> <span>${esc(MyIITB.State.ethicsNoneSentence || 'None of these')}</span></label></div></div>
       </div>`;
     host.dataset.drawn = '1';
     host.querySelectorAll('input[name="fEthics"]').forEach((b) => b.addEventListener('change', () => { renderEthicsContext(); scheduleAutosave(); }));
@@ -713,7 +714,10 @@
     const any = picked.length > 0;
     if (any) none.checked = false;
     // Both ways (user 11 Dec): a ticked row greys out None; None greys out every row.
-    const grey = (b, off) => { b.disabled = off; b.closest('.radio-option').classList.toggle('is-soon', off); };
+    // The whole row greys, examples and meta line too (user 15 Dec).
+    // The small line shows only once its row is ticked; its space stays, so nothing moves (sprint D3, user 15 Dec).
+    boxes.forEach((b) => b.closest('.ethics-row').classList.toggle('is-ticked', b.checked));
+    const grey = (b, off) => { b.disabled = off; b.closest('.radio-option').classList.toggle('is-soon', off); b.closest('.ethics-row').classList.toggle('is-off', off); };
     grey(none, any);
     boxes.forEach((b) => { if (b !== none) grey(b, none.checked); });
     const next = {};
@@ -740,31 +744,34 @@
       if (!side) return;
       const b = ethicsBoards[row.dataset.key];
       side.hidden = !b;
-      if (!b) return;
+      const promise = row.querySelector('.ethics-promise');
+      if (!b) { if (promise.dataset.base != null) promise.innerHTML = promise.dataset.base; return; }
       const sel = side.querySelector('.ethics-status');
       // A draft from before 11 Dec may hold a status with no linked clearance: keep it as an option.
       if (b.status !== 'none' && !b.ref && !sel.querySelector('option[value="old"]')) sel.insertAdjacentHTML('beforeend', '<option value="old">' + esc(st[b.status] || b.status) + '</option>');
       const want = b.ref || (b.status !== 'none' ? 'old' : '');
       if (sel.value !== want) sel.value = want;
-      const doc = side.querySelector('.ethics-doc');
-      doc.hidden = !(b.status === 'received' && b.doc);
-      doc.innerHTML = b.doc ? 'Received · ' + MyIITB.UI.docLinkHtml(b.doc, 'ethics.' + row.dataset.key) : '';
+      // A received clearance's document takes the meta line's place (user 15 Dec): same height, so nothing jumps.
+      if (promise.dataset.base == null) promise.dataset.base = promise.innerHTML;
+      const o = ethicsOpts().find((x) => x.key === row.dataset.key) || {};
+      promise.innerHTML = b.status === 'received' && b.doc
+        ? esc(o.board || '') + ' clearance received · ' + MyIITB.UI.docLinkHtml(b.doc, 'ethics.' + row.dataset.key)
+        : promise.dataset.base;
     });
   }
 
   function updateAgreementState() {
     // Standard terms: no MOU and no Agreement step. A separate agreement: the Agreement step asks about the MOU.
-    const showMouQuestion = getAgreementType() === 'separate';
-    document.getElementById('mouQuestionField').style.display = showMouQuestion ? '' : 'none';
+    const needsAgreement = getAgreementType() === 'separate';
+    // Yes shows the share tick (PRJ-9, user 16 Dec); Internal / Seed Grant answers Yes for the PI and has no client.
+    const tick = document.getElementById('stdTermsTick');
+    if (tick) tick.hidden = getAgreementType() !== 'standard' || isSeedLike();
     renderStepper();
-    if (!showMouQuestion) {
+    if (!needsAgreement) {
       mouHasActive = '';
-      document.querySelectorAll('#mouToggle input').forEach((r) => { r.checked = false; });
       document.getElementById('mouBlock').style.display = 'none';
-      document.getElementById('mouContext').innerHTML = '';
       return;
     }
-    // No default (user 14 Dec, an exception to UI rule 1): a careless No would start a second agreement.
     renderMouContext();
   }
 
@@ -867,6 +874,10 @@
     currentType = (document.querySelector('input[name="fType"]:checked') || {}).value || 'sponsored';
     const seedLike = isSeedLike();
     document.getElementById('fInternalType').hidden = currentType !== 'internal'; // inline reveal under the types (UI-60)
+    // Additional documents examples by type (PRJ-14, user 15 Dec): Sponsored a sanction letter, Consultancy a party letter.
+    const more = document.getElementById('projSupportMore');
+    if (more) more.textContent = currentType === 'sponsored' ? '— sanction letter, scope of work, or an email screenshot'
+      : currentType === 'consultancy' ? '— party letter, scope of work, or an email screenshot' : '(optional)';
     applyClientLockState(seedLike);
     applyAgreementLockState(seedLike);
     applyDepartmentDefault();
@@ -958,7 +969,7 @@
   }
 
   /* Co-PIs and their RDF shares (2026-11-19, user) — a table, not chips: the PI's row first (share = what is
-     left), then one row per co-PI with a share box and a remove ×. Rule 14 cells: name, code · designation under. */
+     left), then one row per co-PI with a share box and a remove ×. Rule 14 cells: name, code under (no designation, PRJ-4). */
   function shareWarning() {
     const total = shareTotal();
     if (selectedCoPis.length && total !== 100) return 'The shares add up to ' + total + '%. They must add up to 100%.';
@@ -1039,7 +1050,7 @@
       return `<span class="copi-share-delta" data-delta="${key}"></span><span class="copi-share-input"><input class="field-input" type="number" min="0" max="100" step="1" inputmode="numeric" ` +
         `data-share="${key}" value="${Number(val) || 0}" aria-label="${esc(label)}">%</span>`;
     }
-    const rows = selectedCoPis.map((f, i) => `<tr><td>${personCell(f.name, f.code || '—', f.designation || '')}</td>` +
+    const rows = selectedCoPis.map((f, i) => `<tr><td>${personCell(f.name, f.code || '—', '')}</td>` +
       `<td>${esc(f.dept || '—')}</td>` +
       `<td class="num">${shareInput(i, f.share, 'RDF share of ' + f.name)}</td>` + daysCell(i, f.days, f) +
       `<td class="center"><button type="button" class="copi-remove" data-i="${i}" aria-label="Remove ${esc(f.name)}" title="Remove"><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg></button></td></tr>`).join('');
@@ -1916,14 +1927,10 @@
       if (!getAgreementType()) {
         missing.push({ label: "Does this project follow IITB's standard terms and conditions?", el: document.getElementById('agreementRadioGroup') });
       }
-      // The agreement question has no default (user 14 Dec), so it is required; a Yes also needs the link.
-      if (getAgreementType() === 'separate' && !mouHasActive) {
-        missing.push({ label: 'Do you have an agreement signed or in process for the project?', el: document.getElementById('mouToggle') });
+      else if (getAgreementType() === 'standard' && !document.getElementById('fStdTermsShare').checked) {
+        missing.push({ label: 'I agree to share the IITB standard terms and conditions with the client', el: document.getElementById('fStdTermsShare') });
       }
-      if (getAgreementType() === 'separate' && mouHasActive === 'yes') {
-        const link = document.getElementById('fMouLink');
-        if (!link || !link.value) missing.push({ label: 'Link the agreement', el: link || document.getElementById('mouBlock') });
-      }
+      // An agreement needs nothing more (PRJ-10, user 15 Dec): a link, or a new one with an optional draft.
     }
 
     if (coPiTableOn() && !hasCoPi() && !noCoPiDeclared) {
@@ -1953,7 +1960,7 @@
     if (false) { // no end date on the form (PRJ-8, 2026-12-10)
     }
     if (!ethicsNeededChoice) {
-      missing.push({ label: 'Institute ethics / biosafety clearance', el: document.getElementById('ethicsChecks') });
+      missing.push({ label: 'Ethics and biosafety declaration', el: document.getElementById('ethicsChecks') });
     }
 
     Object.keys(ethicsBoards).forEach((k) => {
@@ -2282,9 +2289,7 @@
     const needsMou = !seedLike && getAgreementType() === 'separate' && mouHasActive === 'no';
     const needsEthics = Object.keys(ethicsBoards).length > 0; // a board option ticked; Chemicals or radiation needs no committee
     const notes = [];
-    notes.push(coPis.length ? 'Co-PIs first, then the Heads, then the Dean.' : 'The Heads first, then the Dean.');
     if (needsMou) notes.push('The agreement runs alongside: submit it to the MOU team from its page. The project moves on once it is signed.');
-    if (needsEthics) notes.push('Ethics clearance runs on its own and does not hold the approval.');
     el.innerHTML = UI.approvalThreadsHtml({
       label: 'What happens after you submit', mainLabel: 'Proposal', stages, joinAt: deanAt,
       mou: needsMou ? { label: 'Agreement', nodes: [
@@ -2465,9 +2470,9 @@
       clientEmail: isSeedLike() ? '' : (document.getElementById('fClientEmail').value.trim() || ''),
       contacts: isSeedLike() ? [] : readContacts('main'),
       legalContacts: isSeedLike() ? [] : readLegalContacts(),
-      industryRequest: !isSeedLike() && (document.querySelector('input[name="fIndustry"]:checked') || {}).value === 'yes' ? document.getElementById('fIndustryReq').value : '',
+      industryRequest: !isSeedLike() && document.getElementById('fIndustryReq').value !== 'none' ? document.getElementById('fIndustryReq').value : '',
       agreementType: isSeedLike() ? 'Standard Terms & Conditions' : (agreementMap[agreementKey] || '—'),
-      stdTermsAgreed: !isSeedLike() && agreementKey === 'standard' ? true : undefined, // Yes is the agreement (PRJ-9)
+      stdTermsAgreed: !isSeedLike() && agreementKey === 'standard' && document.getElementById('fStdTermsShare').checked ? true : undefined, // the share tick (PRJ-9)
       mouRequired,
       mouStatus,
       duration: durationLabel(),
@@ -2685,13 +2690,14 @@
     (f.contactBoxes || []).forEach((x) => addContactBox(x.owner, x.k));
     institutionCount = v.institutionCount || institutionCount;
     // 3. Plain fields and radio groups (financial inputs are re-derived below).
-    ['fAgreementType', 'fClientKind', 'fCoi', 'fIndustry'].forEach(setRadio);
+    ['fAgreementType', 'fClientKind', 'fCoi'].forEach(setRadio);
     // Master / Specific drafts (before 11 Dec) reopen as No — a separate agreement.
     if (/^(master|specific)$/.test(f.radios.fAgreementType || '')) document.querySelector('input[name="fAgreementType"][value="separate"]').checked = true;
     (f.institutions || []).forEach((n) => setRadio('fInstKind' + n));
     Object.keys(f.values).forEach(setVal);
     syncLegalSame();
-    syncIndustry();
+    // Drafts from before 15 Dec answered Yes / No first: No reopens as "Not linked".
+    if (!document.getElementById('fIndustryReq').value && (f.radios || {}).fIndustry === 'no') document.getElementById('fIndustryReq').value = 'none';
     updateClientTaxFields();
     syncInstTaxRows();
     applyDepartmentDefault();
@@ -2714,7 +2720,8 @@
     if (facEl && !facEl.value && Array.isArray(v.selectedFacilities)) facEl.value = v.selectedFacilities.join(', ');
     mouHasActive = v.mouHasActive || '';
     updateAgreementState();
-    if (mouHasActive) { setYesNo('mouToggle', mouHasActive); renderMouContext(); setVal('fMouLink'); renderMouLinkContact(); }
+    // Drafts from before 15 Dec answered Yes / No: the link (if any) comes back; anything else reopens as a new agreement.
+    if (getAgreementType() === 'separate') { renderMouContext(); setVal('fMouLink'); syncMouLink(); }
     const coiYes = toggleActiveVal('coiToggle') === 'yes';
     document.getElementById('coiReasonField').hidden = !coiYes;
     // Ethics by committee (PRJ-13, 2026-12-10): tick what the draft had (older A / B drafts reopen unanswered).
@@ -2813,10 +2820,6 @@
       renderEthicsRows(); // draws the options and wires their changes
       renderEthicsContext();
       syncMetadataSidebar();
-      wireYesNo('mouToggle', (val) => {
-        mouHasActive = val;
-        renderMouContext();
-      });
 
       document.querySelectorAll('input[name="fAgreementType"]').forEach((r) => {
         r.addEventListener('change', updateAgreementState);
@@ -2849,7 +2852,7 @@
           .slice(0, 25)
           .map((f) => {
             const matchedTopic = q && (f.topics || []).find((t) => t.toLowerCase().indexOf(q) !== -1);
-            const metaParts = [f.dept, f.designation];
+            const metaParts = [f.dept]; // name and department only, no designation (PRJ-4, user 15 Dec)
             if (matchedTopic) metaParts.push(matchedTopic);
             return {
               label: f.name + ' <span class="ti-code">(' + f.code + ')</span>',

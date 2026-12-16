@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/app.css?v=20261214d">
+<link rel="stylesheet" href="../css/app.css?v=20261216abk">
 <script src="../js/core/fitZoom.js?v=20261211rem"></script>
 </head>
 <body>
@@ -190,7 +190,7 @@
         </div>
         <div class="toolbar-extra">
           <!-- MOU team only (AJ review 2026-11-20): just the MOUs this team member deals with. -->
-          <label class="radio-option toolbar-check" id="mouMineWrap" hidden><input type="checkbox" id="mouMine"> <span>Assigned to me</span></label>
+          <label class="radio-option toolbar-check" id="mouMineWrap" hidden><input type="checkbox" id="mouMine"> <span>With me</span></label>
           <div class="hub-filters" id="mousFilters" hidden>
             <button type="button" class="hub-filter" data-mode="waiting">For your review</button>
             <button type="button" class="hub-filter" data-mode="running">Active</button>
@@ -225,15 +225,15 @@
   </main>
 </div>
 
-<script src="../js/components/uiComponents.js?v=20261214f"></script>
-<script src="../js/core/stateManager.js?v=20261213b6"></script>
-<script src="../js/data/seedData.js?v=20261212b4"></script>
+<script src="../js/components/uiComponents.js?v=20261216e"></script>
+<script src="../js/core/stateManager.js?v=20261216e"></script>
+<script src="../js/data/seedData.js?v=20261215b"></script>
 <script src="../js/core/mockData.js?v=20261127dir"></script>
 <script src="../js/core/sessionChrome.js?v=20261211stud"></script>
 <script src="../js/core/storeObserver.js?v=20261127dir"></script>
 <script src="../js/data/facultyDirectorySeed.js?v=20261127dir"></script>
 <script src="../js/features/hiring/hiringEngine.js?v=20261127dir"></script>
-<script src="../js/features/drona/dashboardRenderer.js?v=20261210cmb"></script>
+<script src="../js/features/drona/dashboardRenderer.js?v=20261216f"></script>
 <script src="../js/components/tableSort.js?v=20261127dir"></script>
 <script src="../js/components/listFilters.js?v=20261127dir"></script>
 <script>
@@ -451,6 +451,13 @@ function syncCache(state) {
   cache.staff = hiringRows(state, session).concat((state.staff || []).filter((s) => !s.hiringRequestId));
   // A Draft MOU is the PI's (and the PI's delegate's) until submitted (MOU-1, LIST-15, user 10 Dec).
   cache.mous = (state.mous || []).filter((m) => !MyIITB.State.mouIsDraft(m) || MyIITB.State.isMouOwnerSide(m));
+  // Faculty see their own agreements only (LIST-16, user 15 Dec): the PI's, plus any tied to a project they are on.
+  if (role === 'pi' || role === 'copi') {
+    const mine = {};
+    projects.forEach((p) => { mine[p.code] = true; if (p.linkedMouId) mine[p.linkedMouId] = true; });
+    cache.mous = cache.mous.filter((m) => (session.code && m.piCode === session.code) || mine[m.projectCode] || mine[m.id] ||
+      (m.linkedProjects || []).some((c) => mine[c]));
+  }
 }
 
 /* Dean service standards (Phase 3, 2026-11-11). Counters run from first submission; numbers are placeholders
@@ -867,7 +874,7 @@ function paint(view) {
     }
     const emptyMsg = mBar ? 'No MOUs match these filters.'
       : session.role === 'mou' && (document.getElementById('mouMine') || {}).checked
-      ? 'No MOUs are assigned to you.'
+      ? 'No MOUs with you.'
       : isDean && mouListMode === 'waiting'
       ? 'Nothing waiting for Dean — switch to Active to see signed agreements.'
       : (isDean && mouListMode === 'running'
@@ -891,7 +898,8 @@ function paint(view) {
     if (mouDesk && mineBox && mineBox.checked) {
       const ends = (n) => { const p = String(n || '').toLowerCase().split(/\s+/).filter(Boolean); return p.length ? p[0] + ' ' + p[p.length - 1] : ''; };
       const me = ends(session.name);
-      rows = rows.filter((m) => m.mouMember && ends(m.mouMember.name) === me);
+      // "With me" (user 15 Dec): assigned to me, plus the MOU team's unassigned ones (with the team, nobody yet).
+      rows = rows.filter((m) => m.mouMember && m.mouMember.name ? ends(m.mouMember.name) === me : m.pendingWith === 'mou');
     }
     const headRow = document.querySelector('#mousTable thead tr');
     const statusTh = statusSel && statusSel.closest('th');

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../css/app.css?v=20261214d">
+<link rel="stylesheet" href="../../css/app.css?v=20261216abk">
 <script src="../../js/core/fitZoom.js?v=20261211rem"></script>
 </head>
 <body>
@@ -57,15 +57,15 @@
   </main>
 </div>
 
-<script src="../../js/components/uiComponents.js?v=20261214f"></script>
-<script src="../../js/core/stateManager.js?v=20261213b6"></script>
-<script src="../../js/data/seedData.js?v=20261212b4"></script>
+<script src="../../js/components/uiComponents.js?v=20261216e"></script>
+<script src="../../js/core/stateManager.js?v=20261216e"></script>
+<script src="../../js/data/seedData.js?v=20261215b"></script>
 <script src="../../js/core/mockData.js?v=20261127dir"></script>
 <script src="../../js/core/sessionChrome.js?v=20261211stud"></script>
 <script src="../../js/core/storeObserver.js?v=20261127dir"></script>
 <script src="../../js/data/facultyDirectorySeed.js?v=20261127dir"></script>
 <script src="../../js/data/clientDirectorySeed.js?v=20261209party"></script>
-<script src="../../js/features/drona/detailRenderer.js?v=20261214d"></script>
+<script src="../../js/features/drona/detailRenderer.js?v=20261216a"></script>
 
 <template id="mouEditTpl">
 <div class="app-shell detail-shell">
@@ -161,12 +161,8 @@
         <div class="row-meta"><span class="hint cat-line" id="mouCatLine"></span></div>
       </div>
 
-      <!-- Scope · duration · outlay (MOU-3, MOU-7, 10 Dec, user): with a linked project they come from it and show as
-           text; with no project only Scope is asked. -->
-      <div class="form-field mou-from-project" id="mouTermsFromProject" hidden>
-        <label>Scope · Duration · Total outlay <span class="hint" id="mouTermsFrom"></span></label>
-        <p class="ro-value" id="mouTermsText"></p>
-      </div>
+      <!-- Scope (MOU-3, user 15 Dec): with a linked project scope · duration · outlay come from it and are not shown;
+           with no project only Scope is asked. -->
       <div class="form-field" id="mouScopeField">
         <label for="mouScope">Scope of the agreement<span class="req-mark" aria-hidden="true">*</span></label>
         <textarea class="field-textarea" id="mouScope" rows="3" placeholder="What the agreement covers"></textarea>
@@ -366,11 +362,13 @@
     <!-- What the form adds as you go (other parties, legal contacts, co-PIs, file names), for the draft (MOU-10). -->
     <input type="hidden" id="mouExtraState" value="">
     <div class="form-errors" id="mouErrors" hidden role="alert"></div>
-    <div class="form-actions wizard-footer-centered">
+    <!-- Footer right-aligned, as New Project (UI-65). Why Submit is greyed is its tooltip, set on the wrapper because a
+         disabled button shows none (MOU-9). -->
+    <div class="form-actions wizard-footer">
       <a class="btn-outline" href="../?view=mous">Cancel</a>
-      <button class="btn-primary" type="submit" id="mouSubmitBtn" disabled aria-describedby="mouSubmitHint">Submit</button>
+      <span class="mou-submit-wrap" id="mouSubmitWrap" title="Upload the draft to submit. Save draft keeps your work until then."><button class="btn-primary" type="submit" id="mouSubmitBtn" disabled aria-describedby="mouSubmitHint">Submit</button></span>
+      <span class="sr-only" id="mouSubmitHint">Upload the draft to submit. Save draft keeps your work until then.</span>
     </div>
-    <p class="hint mou-submit-hint" id="mouSubmitHint">Upload the draft to submit. Save draft keeps your work until then.</p>
   </form>
 </main>
 </div>
@@ -564,7 +562,7 @@
 </main>
 </div>
 </template>
-<script src="../../js/features/mous/newMouForm.js?v=20261214d"></script>
+<script src="../../js/features/mous/newMouForm.js?v=20261215e"></script>
 <script src="../../js/features/ipr/newIprForm.js?v=20261127rmk"></script>
 
 <script>

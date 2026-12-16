@@ -321,6 +321,8 @@
   function syncSubmit() {
     const off = !mouUploadedFile;
     $('mouSubmitBtn').disabled = off;
+    // The reason is the tooltip only (MOU-9, user 15 Dec), dropped once Submit opens.
+    $('mouSubmitWrap').title = off ? 'Upload the draft to submit. Save draft keeps your work until then.' : '';
     $('mouSubmitHint').hidden = !off;
   }
   document.querySelectorAll('input[name="mouMode"]').forEach((r) => r.addEventListener('change', syncShape));
@@ -637,13 +639,8 @@
     $('mouCoPiFrom').textContent = p && coPis.length ? from : '';
     // A previous project's clients go; this project's come in, editable and removable until Submit (MOU-6, 10 Dec).
     for (let i = otherParties.length - 1; i >= 0; i--) if (otherParties[i].fromProject || otherParties[i].fixed) otherParties.splice(i, 1);
-    // Scope · duration · outlay (MOU-3, MOU-7, 10 Dec): from a linked project, shown as text; no project → Scope asked.
-    $('mouTermsFromProject').hidden = !p;
+    // Scope · duration · outlay (MOU-3, user 15 Dec): from a linked project, saved but not shown; no project → Scope asked.
     $('mouScopeField').hidden = !!p;
-    if (p) {
-      $('mouTermsFrom').textContent = from;
-      $('mouTermsText').textContent = [realText(p.brief) || '—', realText(p.duration) || '—', realText(State.projectFinalTotal(p)) || '—'].join(' · ');
-    }
     // Party 1's address (MOU-8, user 10 Dec): filled from the project's client address (or the directory's) and the PI
     // can change it. A refill replaces only an empty field or the last fill, never the PI's own words.
     const addrEl = $('mouPartyAddress');
@@ -769,7 +766,12 @@
     const kind = WHAT_LABEL[what()] || 'Agreement';
     let html = UI.approvalThreadsHtml({ label: 'Who approves and signs this ' + (/^(MOU|NDA)$/.test(kind) ? kind : kind.toLowerCase()), stages })
       .replace('<div class="at-label">Project</div>', '<div class="at-label">' + esc(kind) + '</div>');
-    if (p) html += UI.approvalThreadsHtml({ label: p.code + ' approval', stages: projectThreadStages(p) });
+    // With a linked project, its own chain (Project, then its Agreement) replaces the form's agreement row (MOU-16, user 15 Dec).
+    const projectChain = p && MyIITB.Detail && MyIITB.Detail.projectChainHtml ? MyIITB.Detail.projectChainHtml(p) : '';
+    // A project past approval (Active …) gives people tiles, not a chain: then only this agreement's row shows.
+    if (/at-label">Agreement</.test(projectChain)) html = projectChain;
+    else if (/at-chain/.test(projectChain)) html = projectChain + html;
+    else if (p && !projectChain) html += UI.approvalThreadsHtml({ label: p.code + ' approval', stages: projectThreadStages(p) });
     el.innerHTML = html;
   }
 

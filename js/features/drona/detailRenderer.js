@@ -52,8 +52,33 @@
         (c.status === 'received' && c.doc ? ' · ' + UI.docLinkHtml(c.doc, 'ethics.' + c.key) : '') + '</p>';
     });
     // The form's wording (PRJ-13, user 11 Dec): the chemicals statement carries the agreement. No final tick (user 14 Dec).
-    if (p.ethicsSafety) rows.push('<p class="d-value">' + UI.escapeHtml((opts.find((x) => x.key === 'chem') || {}).sentence || 'Chemicals or radiation') + '</p>');
+    const chem = opts.find((x) => x.key === 'chem') || {};
+    if (p.ethicsSafety) rows.push('<p class="d-value">' + UI.escapeHtml([chem.sentence || 'Chemicals or radiation', chem.pledge].filter(Boolean).join(' ')) + '</p>');
     return rows.join('');
+  }
+  /* Ethics View (PRJ-13, sprint F1, user 15 Dec — from standalone/project-view-example.html): the form's rows, ticked
+     statements only, a static tick (no widgets in View, UI-32), the small line while a clearance is still to come, and on
+     the right where it stands. Nothing ticked: AJ's declaration. */
+  function ethicsViewHtml(p) {
+    const State = MyIITB.State;
+    const UI = MyIITB.UI;
+    const esc = UI.escapeHtml;
+    const opts = State.ethicsOptions || [];
+    const list = Array.isArray(p.ethicsClearances) ? p.ethicsClearances : [];
+    const tick = '<span class="ethics-tick" aria-hidden="true"><svg><use href="#icon-check"></use></svg></span>';
+    const row = (sentence, note, side) => '<div class="ethics-row"><div class="ethics-left"><p class="ethics-view-line">' + tick +
+      '<span>' + esc(sentence) + '</span></p>' + (note ? '<p class="hint ethics-promise">' + note + '</p>' : '') + '</div>' +
+      (side ? '<div class="ethics-side"><p class="ethics-view-status">' + side + '</p></div>' : '') + '</div>';
+    const rows = opts.filter((o) => o.key === 'chem' ? !!p.ethicsSafety : list.some((c) => c.key === o.key)).map((o) => {
+      if (!o.board) return row(o.sentence, UI.ethicsNoteHtml(o), '');
+      const c = list.find((x) => x.key === o.key) || {};
+      const side = c.status === 'received' ? 'Received' + (c.ref ? ' · ' + esc(c.ref) : '') + (c.doc ? ' · ' + UI.docLinkHtml(c.doc, 'ethics.' + o.key) : '')
+        : c.status === 'review' ? 'In process' + (c.ref ? ' · ' + esc(c.ref) : '')
+        : '<span class="ethics-view-none">Clearance not initiated</span>';
+      return row(o.sentence, c.status === 'received' ? '' : UI.ethicsNoteHtml(o), side);
+    });
+    if (!rows.length) rows.push(row(State.ethicsNoneSentence || 'None of these', '', ''));
+    return '<div class="ethics-list ethics-view">' + rows.join('') + '</div>';
   }
   /* Short summary for the Head / Dean info line (PRJ-13): "IRB received · IBSC in process". */
   function ethicsSummary(p) {
@@ -1050,10 +1075,8 @@
         if (mouUnsigned) preButtons = '<p class="notice-line warn disc-mou-warn" data-nomou-off>You are approving this project in principle. It becomes active once the signed MOU is uploaded.</p>' +
           '<p class="notice-line warn disc-mou-warn" data-nomou-on hidden>You are approving this project without waiting for the MOU. It still becomes active once the signed MOU is uploaded.</p>' +
           '<label class="radio-option disc-nomou"><input type="checkbox" id="approveNoMou"> <span>Approve without waiting for the MOU</span></label>';
-        // Ethics (2026-11-24, user): the Head and Dean get information, not a warning — where the clearance stands.
-        // It never holds the approval.
-        const ethicsInfo = ethicsClearanceInfo(project);
-        if (ethicsInfo && !askOnly) preButtons = '<p class="notice-line disc-ethics-info">' + UI.escapeHtml(ethicsInfo.text) + '</p>' + preButtons;
+        // No ethics line above the buttons (sprint F3, user 15–16 Dec): ethics is not the Head's or the Dean's to act on;
+        // where each clearance stands shows in the chain's Ethics row and the Ethics section.
         if (askOnly) notices.push('<div class="info-notice"><p>' + UI.escapeHtml((acc.name ? acc.name + ' · ' : '') + (acc.by || 'Dean R&D')) + ' approved this project' +
           (acc.at ? ' on ' + UI.escapeHtml(acc.at) : '') + '. It is active once the signed MOU is uploaded.</p></div>');
         // The auto-approval notice comes before the discussion (2026-11-24, user).
@@ -1251,8 +1274,9 @@
       // Old records keep their Master / Specific label after the No.
       const stdTerms = isSeedLike || /standard/i.test(project.agreementType || '');
       const termsQaHtml = fieldHtml("Does this project follow IITB's standard terms and conditions?", stdTerms
-        ? 'Yes, I agree to share the IITB standard terms and conditions with the party. · ' + UI.docLinkHtml("Read IITB's standard terms", 'iitb.std-terms') /* B13 */
-        : 'No, my project requires a separate agreement.' + (/^(master|specific)/i.test(project.agreementType || '') ? ' (' + UI.escapeHtml(project.agreementType) + ')' : ''));
+        ? "Yes, this project follows IITB's standard terms and conditions. · " + UI.docLinkHtml("Read IITB's standard terms", 'iitb.std-terms') /* B13 */ +
+          (isSeedLike ? '' : '<br>I agree to share them with the client.')
+        : 'No, my project requires an agreement.' + (/^(master|specific)/i.test(project.agreementType || '') ? ' (' + UI.escapeHtml(project.agreementType) + ')' : ''));
       // Kept whenever an MOU is linked, even on standard terms (old seed records such as DRP/045 have one).
       const agreementBlock = (stdTerms && !project.mouRequired) ? '' : `
           ${field('Do you have an agreement signed or in process for the project?', mouRequiredAns)}
@@ -1275,7 +1299,12 @@
         </div>`;
 
       const ethicsNotRequired = /^not required$/i.test(String(project.ethics || '').trim());
-      const ethicsCardHtml = (ethicsNotRequired && !canDecide) ? '' : `
+      const ethicsNewModel = Array.isArray(project.ethicsClearances) || !!project.ethicsSafety;
+      const ethicsCardHtml = (ethicsNotRequired && !canDecide) ? '' : ethicsNewModel ? `
+        <div class="card-section">
+          <p class="d-label">Ethics and biosafety declaration</p>
+          ${ethicsViewHtml(project)}
+        </div>` : `
         <div class="card-section">
           <div class="detail-grid view-qa project-qa">
             ${fieldSpan('Institute ethics / biosafety clearance', ethicsAns)}
@@ -1694,10 +1723,8 @@
     const draftedDefault = firstDraft ? ((people.find((p) => p.role === 'client') || {}).key || mine) : mine;
     const lineHtml = (name, label, chosen) => {
       const id = 'version' + name;
-      // Dean R&D never drafts a version (2026-11-23, user). The PI's Drafted by is the clients and "Me (PI)"
-      // (MOU-20, user 10 Dec); the MOU team picks from everyone but the Dean.
-      const people = isTeam ? allPeople.filter((p) => p.role !== 'dean')
-        : allPeople.filter((p) => p.role === 'client' || p.key === mine);
+      // Drafted by is the PI's only: the clients and "Me (PI)" — never co-PIs or Dean R&D (MOU-20, user 15 Dec).
+      const people = allPeople.filter((p) => p.role === 'client' || (p.role === 'pi' && p.key === mine));
       const short = (p) => !isTeam && p.key === mine ? 'Me (PI)' : shortName(p);
       if (people.length > 6) {
         return `<div class="version-line"><label class="version-line-label" for="${id}">${label}</label>
@@ -1724,7 +1751,8 @@
         <tr class="version-form-row" data-version-form hidden>
           <td colspan="2">
             <div class="version-add" data-version-people="${esc(JSON.stringify(people.map((p) => ({ key: p.key, role: p.role }))))}">
-              ${lineHtml('Drafted', 'Drafted by', draftedDefault)}
+              ${/* The MOU team gets no Drafted by: its uploads are always drafted by the MOU team (MOU-20, user 15 Dec). */
+                isTeam ? '<input type="radio" name="versionDrafted" value="mou" checked hidden>' : lineHtml('Drafted', 'Drafted by', draftedDefault)}
               ${/* The MOU team marks its own upload (MOU-20, user 11 Dec); not on signed copies. */ ''}
               ${isTeam && stage !== 'dean' && stage !== 'signed' ? '<label class="radio-option version-check"><input type="checkbox" id="versionNotTpl"> <span>This document is not on the IITB template</span></label>' : ''}
 
@@ -2038,7 +2066,12 @@
         // one-question-per-line list and the People table are gone.
         // Section cards (UI-50, 2026-12-04): Agreement details · Parties · Documents, as on the New MOU form; Terms after
         // Versions (MOU-15). The head is its own card. Dean help and remarks follow in their own cards.
+        // The linked project's approval chain (MOU-16, user 15 Dec): the same strip as the project page, so co-PI /
+        // Head / Dean approvals show here too.
+        const chainProject = mouLinkedProjects(record)[0];
+        const projectChain = chainProject && chainProject.code ? projectChainHtml(chainProject) : '';
         body.innerHTML = sectionCardHtml('Agreement details', mouScopeHtml(record)) +
+          (projectChain ? sectionCardHtml('Project approval · ' + chainProject.code, projectChain) : '') +
           sectionCardHtml('', mouPeopleBlocksHtml(record)) +
           sectionCardHtml('Documents', mouVersionsHtml(record, session) + mouDocsHtml(record)) +
           sectionCardHtml('', mouTermsHtml(record, session)) +

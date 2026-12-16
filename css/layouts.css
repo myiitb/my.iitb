@@ -228,8 +228,8 @@ html:has(.app-shell) {
 .nav-item:hover { background: var(--gray-50); }
 
 .nav-item.active {
-  background: var(--page-bg); /* ESTEM: active item on the page tint, grey border, medium (2026-11-18, user) */
-  border-color: var(--gray-300);
+  background: var(--teal-50); /* Abhikalpa current page: accent tint, no border, primary text, Semibold (16 Dec) */
+  border-color: transparent;
   color: var(--gray-700);
 }
 

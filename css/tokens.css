@@ -116,7 +116,7 @@
   --font-mono: "DM Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 
   /* Data-table stripe / chrome */
-  --table-header-bg: #eff0f3;
+  --table-header-bg: #f9f9fb; /* Abhikalpa background.muted (16 Dec) */
   --table-row-odd: #ffffff;
   --table-row-even: #f9f9fb;
   --table-row-line: #e0e1e6;

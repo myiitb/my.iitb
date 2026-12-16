@@ -224,6 +224,9 @@
   max-width: 100%;
 }
 
+/* A list in the second column (PRJ-48 industry request): long options cut to the column. */
+.form-field.coi-question-row > .field-select { min-width: 0; width: 100%; text-overflow: ellipsis; }
+
 .form-field.coi-question-row .toggle-group {
   margin-top: 0;
   gap: var(--space-2);
@@ -937,7 +940,11 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 .copi-days-over { display: block; color: var(--error); font-weight: 500; }
 
 /* New MOU from the project form (PRJ-10, user 10 Dec): the notice sits above the draft question. */
-.mou-new-notice { margin-bottom: var(--space-4); }
+.mou-new-notice { margin-bottom: var(--space-5); }
+/* Agreement needed (PRJ-10, user 15 Dec): link, "or start a new one", then the new part — greyed when a link is picked. */
+.mou-link-field { margin-bottom: var(--space-4); }
+.mou-or { margin: var(--space-5) 0 var(--space-4); font-size: var(--text-body2); font-weight: 600; color: var(--gray-500); }
+#mouNewBox.is-off { opacity: 0.4; }
 
 /* New MOU intro line (MOU-1, user 10 Dec). */
 .mou-new-intro { margin: 0 0 var(--space-4); }
@@ -1401,6 +1408,8 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 /* Meta line under the Yes text, lined up with it: radio 1rem + its 4 px gap (PRJ-9, user 14 Dec). */
 .std-terms-yes { display: flex; flex-direction: column; align-items: flex-start; }
 .std-terms-yes .std-terms-link { margin: var(--space-1) 0 0 1.25rem; }
+.std-terms-yes .std-terms-tick { margin: var(--space-3) 0 0 1.25rem; } /* the share tick under Yes (PRJ-9) */
+.std-terms-yes .std-terms-tick[hidden] { display: none; }
 
 /* Ethics clearance status on New Project (2026-11-24, user — Drona stories 1.8 / 14.2). */
 .ethics-apply [hidden], .ethics-apply[hidden] { display: none !important; }
@@ -2121,7 +2130,7 @@ textarea.field-textarea.disc-input { font: var(--role-interface-body); }
 .mou-form .legal-contact .legal-box { margin-bottom: var(--space-3); box-shadow: none; }
 .mou-form .legal-contact .vd-add { margin: var(--space-2) 0 0; }
 /* Submit is greyed until the draft is uploaded (MOU-9): the reason, centred under the buttons. */
-.mou-form .mou-submit-hint { text-align: center; margin-top: var(--space-2); }
+.mou-form .mou-submit-wrap { display: inline-flex; }
 /* Project form step 3 upload row: its last field (Drafted by) keeps the usual space above the note (MOU-9). */
 #msUploadRow > .form-field:last-child { margin-bottom: var(--space-5); }
 /* No draft: the IITB templates, one link each. */
@@ -2156,17 +2165,33 @@ textarea.field-textarea.disc-input { font: var(--role-interface-body); }
 .form-cards #financialSection > .budget-heading-row:first-child .budget-heading { margin: 0; font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); }
 
 /* Ethics by committee (PRJ-12, PRJ-13, 2026-12-10): option on the left, its status on the right of the same row. */
-.ethics-list { display: flex; flex-direction: column; gap: var(--space-4); } /* 16 px between rows (user 14 Dec) */
-/* Ethics and Safety rows (PRJ-12, user 11 and 14 Dec): the statement, its examples 4 px under it, then notice and status 8 px under that. */
-.ethics-row { display: flex; flex-direction: column; gap: 0; }
+.ethics-list { display: flex; flex-direction: column; gap: var(--space-3); } /* stacked options 12 px apart (UI-60, user 16 Dec) */
+/* Ethics and Safety rows (PRJ-12, PRJ-13, user 11, 14 and 15 Dec): the statement with its examples inline and a meta
+   line 4 px under it on the left; the status select in a fixed right column, shown once ticked, so the text never moves. */
+.ethics-row { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; column-gap: var(--space-5); align-items: start; } /* top-aligned: a revealed line never moves the status select */
+.ethics-left { min-width: 0; }
+@media (max-width: 800px) { .ethics-row { grid-template-columns: 1fr; row-gap: var(--space-2); } }
 .ethics-main { display: flex; align-items: flex-start; gap: var(--space-4); }
 .ethics-main > .radio-option { flex: 1 1 auto; margin: 0; align-items: flex-start; }
 .ethics-main .link-btn { flex: none; appearance: none; border: 0; background: none; padding: 0; color: var(--teal-600); text-decoration: underline; cursor: pointer; font: inherit; }
-.ethics-examples { margin: var(--space-1) 0 0 1rem; } /* 1rem = the checkbox + gap, so it lines up under the statement */
-.ethics-side { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-2) 0 0 1rem; }
+.ethics-examples { color: var(--gray-500); } /* inline after the statement, grey (PRJ-12, user 15 Dec) */
+.ethics-promise { margin: var(--space-1) 0 0 1rem; } /* meta line; 1rem = the checkbox + gap, so it lines up under the statement */
+/* Conditional reveal (UI-60, user 16 Dec): the small line appears under a ticked row and pushes only the rows below. */
+#ethicsChecks .ethics-row:not(.is-ticked) .ethics-promise { display: none; }
+/* Ethics View (sprint F1, user 15 Dec): the form's rows, a static tick in place of the checkbox (UI-32). */
+.ethics-view { margin-top: var(--space-2); }
+.ethics-view-line { display: flex; align-items: flex-start; gap: var(--space-1); margin: 0; font-size: var(--text-body1); line-height: var(--lh-reading-text); color: var(--gray-700); }
+.ethics-tick { display: grid; place-items: center; flex: none; width: 0.8125rem; height: 0.8125rem; margin-top: 0.25rem; border-radius: 2px; background: var(--teal-500); color: #fff; }
+.ethics-tick svg { width: 0.625rem; height: 0.625rem; }
+.ethics-view-status { margin: 0; font-size: var(--text-body1); line-height: var(--lh-reading-text); color: var(--gray-700); }
+.ethics-view-none { color: var(--gray-500); }
+.ethics-side { grid-column: 2; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+@media (max-width: 800px) { .ethics-side { grid-column: 1; margin-left: 1rem; } }
+/* None ticked (or a row ticked, for None): the whole row in the greyed-out shade, meta line and link too (user 15 Dec). */
+.ethics-row.is-off .ethics-examples, .ethics-row.is-off .ethics-promise, .ethics-row.is-off .ethics-promise a { color: var(--gray-300); }
 .ethics-notice { margin: 0; font-size: 0.875rem; line-height: 1.125rem; }
 .ethics-status-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
-.ethics-side .field-select { width: auto; min-width: 0; max-width: 100%; }
+.ethics-side .field-select { width: 100%; min-width: 0; }
 .ethics-apply .ethics-where p { margin: 0; }
 .ethics-apply .ethics-where p + p { margin-top: var(--space-1); }
 .ethics-apply { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); margin-top: var(--space-3); }

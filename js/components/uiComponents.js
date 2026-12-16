@@ -168,7 +168,7 @@
     const who = mine ? 'you' : (asked || (atPi ? 'PI' : 'Head'));
     const tip = ['Initiated ' + dw(info.initDays || info.days) + ' ago', c.question ? '“' + c.question + '”' : '',
       'Service standard: ' + info.limit + ' days'].filter(Boolean).join(' · ');
-    return chip + '<p class="cell-meta wait-meta ' + (info.late ? 'cell-meta-error' : 'cell-meta-warn') + '" title="' +
+    return chip + '<p class="cell-meta wait-meta' + (info.late ? ' cell-meta-error' : '') + '" title="' +
       escapeHtml(tip) + '">' + escapeHtml(dw(info.withDays || info.days) + ' with ' + who) + '</p>';
   }
   /** The answer that came back, as one clipped line under the chip ("PI answered: …"). */
@@ -190,7 +190,8 @@
     // Anything with a day count is waiting on someone: yellow when it is the viewer's move, blue otherwise.
     // info.signers (Awaiting signatures): who still signs, on hover (2026-11-22, user).
     const chip = chipHtml('pending', info.label, '', info.signers ? ' title="' + escapeHtml(info.signers) + '"' : '', info.mine);
-    const cls = info.late ? 'cell-meta-error' : 'cell-meta-warn';
+    // Days are grey within the service standard, red past it (UI-14, user 15 Dec — was yellow).
+    const cls = info.late ? 'cell-meta-error' : '';
     const dw = (n) => n + (n === 1 ? ' day' : ' days');
     const std = 'Service standard: ' + info.limit + ' days';
     // List tables (2026-12-09, user): one line under the chip, the rest on its hover. Projects: the days with whoever
@@ -315,7 +316,7 @@
     return last4 ? ' · <span class="ap-phone" title="' + escapeHtml(tip) + '">' + escapeHtml(last4) + '</span>' : '';
   }
   /** Form stepper (PRJ-2, DS: Abhikalpa Stepper.tsx, user 11 Dec): 48 px circles, done / current filled teal with a tick
-   *  or the number, upcoming edged grey; "Step N" over the name; the line teal once passed. Across from a 640 px
+   *  or the number, upcoming edged grey; the name beside it (no "Step N", user 15 Dec); the line teal once passed. Across from a 640 px
    *  container, down the page under it. Our one addition: 'off' = not needed for this project, greyed, never clickable.
    *  steps: [{ go, label, state: 'done'|'current'|'upcoming'|'off', can }] — can = clickable. */
   function formStepperHtml(steps) {
@@ -324,7 +325,7 @@
     return '<ol class="fsx-list">' + steps.map((s, i) => {
       const circle = s.state === 'done' ? '<svg aria-hidden="true"><use href="#icon-check"></use></svg>' : String(i + 1);
       const inner = '<span class="fsx-circle" aria-hidden="true">' + circle + '</span><span class="fsx-words">' +
-        '<span class="fsx-num">Step ' + (i + 1) + '</span><span class="fsx-name">' + escapeHtml(s.label) + '</span>' +
+        '<span class="fsx-name">' + escapeHtml(s.label) + '</span>' +
         '<span class="sr-only">, ' + words[s.state] + '</span></span>';
       const line = i < steps.length - 1 ? '<span class="fsx-line' + (i < cur ? ' is-passed' : '') + '" aria-hidden="true"></span>' : '';
       const target = s.can && s.state !== 'off' && s.state !== 'current'
@@ -335,8 +336,8 @@
   }
   /** Approval chain as threads (PRJ-3, UI-42; AJ's sketch 7 Dec, ESTEM's stepper, burst 7 on 14 Dec): one row per thread
    *  on shared columns; a stage can stack several people (co-PIs, Heads). Only people in the approval chain show.
-   *  Node colours are our status colours, not ESTEM's all-teal: done green (tick) · current yellow, with them now ·
-   *  wait blue, a back-and-forth waiting on the other side · todo grey (clock) · ended red (cross).
+   *  Node colours are teal only, ESTEM-style (user 15 Dec): done teal fill (tick) · current teal ring, with them now ·
+   *  wait thin teal ring, a back-and-forth waiting on the other side · todo grey (clock) · ended red (cross).
    *  Agreement row (o.mou): its nodes one per column from the left, rising into the project line at `joinAt` (the Dean);
    *  when its last node lands in that column it sits under the Dean with a straight line up. Ethics row (o.ethics): its
    *  nodes one per column, never joining. More nodes than columns fold into the last one.
@@ -559,6 +560,14 @@
    */
   // opts.resultLine (project pages, UI rule 2 — 2026-11-11): one sentence stating the result of
   // inaction. Other apps keep the original two-part notice until their rules phase.
+  /** An ethics row's small line (PRJ-12, sprint D3, user 15 Dec): what a ticked statement asks of the PI — the
+   *  committee's clearance with its template linked, or the safety agreement. One copy for the form and the View. */
+  function ethicsNoteHtml(o) {
+    if (!o) return '';
+    if (!o.board) return escapeHtml(o.pledge || '');
+    return 'Requires ' + escapeHtml(o.board) + ' clearance — I will obtain and upload the approval using the <a href="' + escapeHtml(o.url || '#') +
+      '" target="_blank" rel="noopener" title="' + escapeHtml(o.board + ' — ' + (o.boardName || '')) + '">' + escapeHtml(o.board) + ' template</a>.';
+  }
   function autoApproveNotice(entityLabel, opts) {
     const label = entityLabel || 'This item';
     if (opts && opts.resultLine) {
@@ -968,6 +977,7 @@
     pendingWithLabel: pendingWithLabel,
     emptyState: emptyState,
     autoApproveNotice: autoApproveNotice,
+    ethicsNoteHtml: ethicsNoteHtml,
     waitingBadge: waitingBadge,
     statusDaysHtml: statusDaysHtml,
     clarifyChipHtml: clarifyChipHtml,

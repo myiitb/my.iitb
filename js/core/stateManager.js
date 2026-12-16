@@ -3178,14 +3178,17 @@
 
   /* Ethics / biosafety options (PRJ-12, PRJ-13, 2026-12-10, user; boards from rnd.iitb.ac.in). A board option needs
    * that committee's clearance; Chemicals or radiation is an agreement only (no IITB committee found — PENDING).
-   * `sentence` = AJ's wording for the form row (AJ review 10 Dec, 28:51); `name` / `examples` for compact places. */
+   * `sentence` = the form row with its examples (user 15–16 Dec, sprint D3); the row's small line, shown once ticked, is
+   * "Requires <board> clearance — …" or, for chemicals, `pledge`; `name` / `examples` for compact places. */
   const ETHICS_OPTIONS = [
-    { key: 'irb', sentence: 'This project involves human participation, for activities like surveys, interviews or product evaluations.', name: 'People', examples: 'surveys, interviews, user studies, focus groups', board: 'IRB', boardName: 'Institutional Review Board', what: 'research with people', url: 'https://rnd.iitb.ac.in/institute_review_board' },
-    { key: 'iec', sentence: 'This project involves human participation for clinical or medical work, such as health records, blood or tissue samples.', name: 'People, health or medical', examples: 'clinical studies, blood or tissue samples, health records', board: 'IEC', boardName: 'Institute Ethics Committee', what: 'biomedical and health research with people', url: 'https://rnd.iitb.ac.in/iec' },
-    { key: 'iaec', sentence: 'This project involves animal participation.', name: 'Animals', examples: 'animal participants, animal tissue', board: 'IAEC', boardName: 'Institute Animal Ethics Committee', what: 'research with animals', url: 'https://rnd.iitb.ac.in/iaec' },
-    { key: 'ibsc', sentence: 'This project involves micro-organisms or genetic material.', name: 'Micro-organisms or genetic material', examples: 'bacteria, viruses, rDNA, GMOs', board: 'IBSC', boardName: 'Institute Biosafety Committee', what: 'micro-organisms and genetic material', url: 'https://rnd.iitb.ac.in/index.php/ibsc' },
-    { key: 'chem', sentence: 'This project involves hazardous chemicals, solvents or radiation. I agree to keep safety the top priority and follow the institute’s safety guidelines.', name: 'Chemicals or radiation', examples: 'solvents, drugs or drug intermediates, radioactive material, X-ray sources' }
+    { key: 'irb', sentence: 'This project involves non-clinical human participation, such as surveys, interviews, user studies, or focus groups.', name: 'People', examples: 'surveys, interviews, user studies, focus groups', board: 'IRB', boardName: 'Institutional Review Board', what: 'research with people', url: 'https://rnd.iitb.ac.in/institute_review_board' },
+    { key: 'iec', sentence: 'This project involves clinical or medical human participation, such as clinical studies, health records, or blood and tissue samples.', name: 'People, health or medical', examples: 'clinical studies, health records, blood and tissue samples', board: 'IEC', boardName: 'Institute Ethics Committee', what: 'biomedical and health research with people', url: 'https://rnd.iitb.ac.in/iec' },
+    { key: 'iaec', sentence: 'This project involves animal participation, such as live animal subjects or animal tissue.', name: 'Animals', examples: 'live animal subjects, animal tissue', board: 'IAEC', boardName: 'Institute Animal Ethics Committee', what: 'research with animals', url: 'https://rnd.iitb.ac.in/iaec' },
+    { key: 'ibsc', sentence: 'This project involves micro-organisms or genetic material, such as bacteria, viruses, rDNA, or GMOs.', name: 'Micro-organisms or genetic material', examples: 'bacteria, viruses, rDNA, GMOs', board: 'IBSC', boardName: 'Institute Biosafety Committee', what: 'micro-organisms and genetic material', url: 'https://rnd.iitb.ac.in/index.php/ibsc' },
+    { key: 'chem', sentence: 'This project involves hazardous chemicals or radiation, such as solvents, drugs, drug intermediates, radioactive materials, or X-ray sources.', pledge: 'Requires strict safety compliance — I agree to prioritize safety and follow all institute safety guidelines.', name: 'Chemicals or radiation', examples: 'solvents, drugs, drug intermediates, radioactive materials, X-ray sources' }
   ];
+  // The last row (user 16 Dec: AJ's words, AJ review 20 Nov).
+  const ETHICS_NONE_SENTENCE = 'I declare that the project does not involve any of the above.';
   const ETHICS_STATUS_LABEL = { none: 'Clearance not initiated', review: 'In process', received: 'Received' };
   /** The PI's own clearances for a committee that can be linked to a new project (PRJ-13, user 11 Dec): In process or
       Active (seeded `clearances[]`). */
@@ -3247,6 +3250,7 @@
     linkMouToProject,
     mouContactsOf,
     ethicsOptions: ETHICS_OPTIONS,
+    ethicsNoneSentence: ETHICS_NONE_SENTENCE,
     ethicsStatusLabel: ETHICS_STATUS_LABEL,
     linkableClearances,
     setMouVersionTemplate,

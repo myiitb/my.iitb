@@ -61,37 +61,37 @@
     if (!table) return;
     const theadRow = table.querySelector('thead tr');
     if (!theadRow) return;
-    /* Column widths on the 8-block table grid (table guidelines rules 1 + 3, user 2026-11-20): names / titles take
-       2 blocks, status / amounts / short fields 1; the row adds up to 8 (no action column — list tables carry none). */
-    // IRCC staff (MOU team, IPR, Admin, Accounts …) share the Head's columns: Project 2, the rest 1 each (2026-11-23, user).
+    /* Columns size to their content: the first render with rows sets the widths, which then stay put (UI-18;
+       the 8-block grid was dropped for the Projects list, 2026-12-16, user). */
+    // IRCC staff (MOU team, IPR, Admin, Accounts …) share the Head's columns (2026-11-23, user).
     if (audience === 'hod' || audience === 'ircc') {
-      // IRCC adds a thin Sr.No (0.3 block), like the MOU team's list (2026-11-23, user).
-      theadRow.innerHTML = (audience === 'ircc' ? '<th class="col-no" data-blk="0.3" data-nosort>Sr.No</th>' : '') + `
-        <th class="col-primary" data-blk="2">Project</th>
-        <th data-blk="1">PI</th>
-        <th data-blk="1">Funding agency</th>
-        <th class="num" data-blk="1">Funds</th>
-        <th data-blk="1">Project staff</th>
-        <th class="center col-status" data-blk="1">Status</th>
-        <th data-blk="1">Dealing staff</th>`;
+      // IRCC adds a thin Sr.No, like the MOU team's list (2026-11-23, user).
+      theadRow.innerHTML = (audience === 'ircc' ? '<th class="col-no" data-nosort>Sr.No</th>' : '') + `
+        <th class="col-primary">Project</th>
+        <th>PI</th>
+        <th>Funding agency</th>
+        <th class="num">Funds</th>
+        <th>Project staff</th>
+        <th class="center col-status">Status</th>
+        <th>Dealing staff</th>`;
     } else if (audience === 'dean') {
-      // Dean (2026-11-24, user): Project · PI · Client · MOU · Invoice · Status · Dealing staff = 2·1·1·1·1·1·1.
+      // Dean (2026-11-24, user): Project · PI · Client · MOU · Invoice · Status · Dealing staff.
       theadRow.innerHTML = `
-        <th data-blk="2">Project</th>
-        <th data-blk="1">PI</th>
-        <th data-blk="1">Client</th>
-        <th data-blk="1">MOU</th>
-        <th data-blk="1">Invoice</th>
-        <th class="center col-status" data-blk="1">Status</th>
-        <th data-blk="1">Dealing staff</th>`;
+        <th>Project</th>
+        <th>PI</th>
+        <th>Client</th>
+        <th>MOU</th>
+        <th>Invoice</th>
+        <th class="center col-status">Status</th>
+        <th>Dealing staff</th>`;
     } else {
       theadRow.innerHTML = `
-        <th class="col-primary" data-blk="2">Project</th>
-        <th data-blk="2">Funding agency</th>
-        <th class="num" data-blk="1">Funds</th>
-        <th data-blk="1">Project staff</th>
-        <th class="center col-status" data-blk="1">Status</th>
-        <th data-blk="1">Dealing staff</th>`;
+        <th class="col-primary">Project</th>
+        <th>Funding agency</th>
+        <th class="num">Funds</th>
+        <th>Project staff</th>
+        <th class="center col-status">Status</th>
+        <th>Dealing staff</th>`;
     }
   }
 
@@ -226,7 +226,7 @@
       const d = State.daysSince ? State.daysSince(inv.sentOn) : null;
       const limit = (State.serviceStandards ? State.serviceStandards().invoiceDays : 21) || 21;
       meta = 'Sent ' + String(inv.sentOn || '').replace(/\s+\d{4}$/, '') + (d != null ? ' · ' + d + (d === 1 ? ' day' : ' days') : '');
-      cls = d != null && d > limit ? ' cell-meta-error' : ' cell-meta-warn';
+      cls = d != null && d > limit ? ' cell-meta-error' : ''; // grey within the standard (UI-14)
     }
     return `<td>
       <p class="cell-primary num" style="font-weight:400" title="${UI.escapeHtml(hover)}">${UI.escapeHtml(inv.no || '—')}</p>
@@ -249,7 +249,7 @@
       return `<td class="mou-cell">
         <p class="cell-primary"><a class="mou-inline-link mou-name-link" href="${MyIITB.ROOT}drona/mous/?type=mou" data-open-mou="${id}" title="${UI.escapeHtml(hover)}">${UI.escapeHtml(mou.code || mou.id)}</a></p>
         ${state ? `<p class="cell-meta cell-sub">${UI.escapeHtml(state)}</p>` : ''}
-        ${wait ? `<p class="cell-meta cell-sub ${wait.late ? 'cell-meta-error' : 'cell-meta-warn'}" title="Service standard: ${wait.limit} days">${UI.escapeHtml(wait.meta || wait.days + ' days')}</p>` : ''}
+        ${wait ? `<p class="cell-meta cell-sub ${wait.late ? 'cell-meta-error' : ''}" title="Service standard: ${wait.limit} days">${UI.escapeHtml(wait.meta || wait.days + ' days')}</p>` : ''}
       </td>`;
     }
     const label = !p.mouRequired ? 'Not required' : 'Required';
@@ -904,7 +904,19 @@
     });
   }
 
+  /* Finished records always last (LIST-31, user 16 Dec): withdrawn, closed, rejected, abandoned, expired or terminated
+     rows move to the bottom of every list; everything else keeps the order it came in (stable). */
+  const ENDED = /withdrawn|closed|complete|rejected|abandon|expired|terminat|cancel/i;
+  function isEndedRecord(r) {
+    return !!r && !r.draftHref && (ENDED.test(String(r.status || '')) || ENDED.test(String(r.statusLabel || '')));
+  }
+  function endedLast(rows) {
+    const list = rows || [];
+    return list.filter((r) => !isEndedRecord(r)).concat(list.filter(isEndedRecord));
+  }
+
   function renderProjectsTable(tbody, projects, opts) {
+    projects = endedLast(projects);
     const UI = MyIITB.UI;
     const State = MyIITB.State;
     if (!tbody) return;
@@ -1046,6 +1058,7 @@
   }
 
   function renderMousTable(tbody, rows, opts) {
+    rows = endedLast(rows);
     renderSimpleTable(
       tbody,
       rows,
@@ -1122,8 +1135,9 @@
     // Unassigned (2026-11-23, user): Manisha still has to give it to someone.
     if (m && m.isDraft) return '<p class="cell-primary">—</p>';
     if (!mem.name) {
+      // The MOU team sees "Not assigned" as the row's status chip instead (LIST-15, user 15 Dec): a dash here.
       const mine = ((MyIITB.State.getSession() || {}).role) === 'mou';
-      return mine ? UI.chipHtml('pending', 'Not assigned', '', '', true) : '<p class="cell-primary">Not assigned</p>';
+      return mine ? '<p class="cell-primary">—</p>' : '<p class="cell-primary">Not assigned</p>';
     }
     // First + last name only (2026-11-23, user: 'Manisha Pulate', not 'Manisha Pankaj Pulate'); full name on hover.
     const p = String(mem.name).trim().split(/\s+/);
@@ -1142,6 +1156,7 @@
     return (parts.length > 1 ? parts[0] + '.' + parts[parts.length - 1] : parts[0]) + '@iitb.ac.in';
   }
   function renderMouDeskTable(tbody, rows, opts) {
+    rows = endedLast(rows);
     const UI = MyIITB.UI;
     const S = MyIITB.State;
     if (!tbody) return;
@@ -1195,8 +1210,10 @@
       if (m.isDraft) {
         statusInner = UI.statusBadge('Draft', m.statusLabel || 'Not submitted');
       } else if (wait) {
-        // Chip + "Open for N days" only — no "Since <date>" line (2026-11-22, user).
-        statusInner = UI.statusDaysHtml(wait);
+        // Chip + "Open for N days" only — no "Since <date>" line (2026-11-22, user). With the team and nobody on it yet:
+        // the chip is "Not assigned" until someone picks it up, then the usual status (LIST-15, user 15 Dec).
+        const unassigned = m.pendingWith === 'mou' && !(m.mouMember && m.mouMember.name);
+        statusInner = UI.statusDaysHtml(unassigned ? Object.assign({}, wait, { label: 'Not assigned', mine: true }) : wait);
       } else if (/^active/i.test(m.status || '')) {
         const till = mouValidTill(m);
         // Signed date + valid till moved to the Signed on column (2026-11-23, user).
@@ -1258,6 +1275,7 @@
   }
 
   function renderIprTable(tbody, rows) {
+    rows = endedLast(rows);
     renderSimpleTable(
       tbody,
       rows,
