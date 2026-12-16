@@ -2051,14 +2051,14 @@
   function mouDocType() { return 'agreement'; }
   function syncMouStart() {
     renderMsDrafted();
-    // The IITB templates (PRJ-10, user 9 Dec): the same links as New MOU's "No draft", the document type's match first.
+    // The IITB templates (PRJ-10): the project type's own list (D2, user R1-9).
     const list = document.getElementById('msTemplateList');
     const S = MyIITB.State;
-    if (list && S && S.mouTemplatesFirst) {
-      const first = mouStepTemplate();
+    if (list && S && S.projectMouTemplates) {
+      const first = currentType || 'sponsored';
       if (list.dataset.first !== first || !list.innerHTML) {
         list.dataset.first = first;
-        list.innerHTML = S.mouTemplatesFirst(first).map((t) => '<a class="doc-link" href="../document/?doc=' + MyIITB.UI.escapeHtml(t.id) +
+        list.innerHTML = S.projectMouTemplates(first).map((t) => '<a class="doc-link" href="../document/?doc=' + MyIITB.UI.escapeHtml(t.id) +
           '" target="_blank" rel="noopener">' + MyIITB.UI.escapeHtml(t.name) + '</a>').join('');
       }
     }
@@ -2289,7 +2289,6 @@
     const needsMou = !seedLike && getAgreementType() === 'separate' && mouHasActive === 'no';
     const needsEthics = Object.keys(ethicsBoards).length > 0; // a board option ticked; Chemicals or radiation needs no committee
     const notes = [];
-    if (needsMou) notes.push('The agreement runs alongside: submit it to the MOU team from its page. The project moves on once it is signed.');
     el.innerHTML = UI.approvalThreadsHtml({
       label: 'Who approves this project', mainLabel: 'Project', stages, joinAt: deanAt,
       mou: needsMou ? { label: 'Agreement', nodes: [
@@ -2855,7 +2854,7 @@
             const metaParts = [f.dept]; // name and department only, no designation (PRJ-4, user 15 Dec)
             if (matchedTopic) metaParts.push(matchedTopic);
             return {
-              label: f.name + ' <span class="ti-code">(' + f.code + ')</span>',
+              label: f.name, // D4 (user R2-1, PRJ-4): name and department; a code still finds them
               meta: metaParts.filter(Boolean).join(' · '),
               faculty: f
             };

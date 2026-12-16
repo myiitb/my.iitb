@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/app.css?v=20261216br">
+<link rel="stylesheet" href="../css/app.css?v=20261216f2">
 <script src="../js/core/fitZoom.js?v=20261211rem"></script>
 </head>
 <body>
@@ -57,9 +57,6 @@
       <!-- Dean only (Phase 3): service standards as one line above the toolbar, like the installments line.
            Each standard is editable and its count filters the list. -->
       <div class="standards-line" id="deanStandards" hidden></div>
-      <!-- Head only (LIST-2, 2026-12-10, user): one checkbox, in the Dean's standards style, for projects run in other
-           departments by PIs from the Head's own. Not kept: resets on reload. -->
-      <div class="standards-line" id="headOthers" hidden></div>
       <!-- List toolbar (2026-11-12, user): search, Sort, Filter on the left (fixed width) ·
            page extras · New on the far right, always. Same three parts on every list page so nothing moves between them. -->
       <div class="toolbar list-toolbar">
@@ -81,11 +78,8 @@
           </div>
         </div>
         <div class="toolbar-extra">
-          <div class="hub-filters" id="projectsFilters" hidden>
-            <button type="button" class="hub-filter" data-mode="waiting">For your review</button>
-            <button type="button" class="hub-filter" data-mode="running">Running</button>
-            <button type="button" class="hub-filter" data-mode="all">All projects</button>
-          </div>
+          <!-- C2 (LIST-2, user R1-5): one chip row for every role — With me · Pending · Active · (scope) · All. -->
+          <div class="hub-filters list-chips" id="projectsFilters" role="group" aria-label="Show" hidden></div>
         </div>
         <div class="toolbar-create">
           <a class="btn-primary role-create" href="projects/#edit" hidden>
@@ -99,7 +93,7 @@
       <div id="projectsListFilters" hidden></div>
       </div>
       <div class="table-card">
-        <table class="data-table" data-sortable>
+        <table class="data-table" id="projectsTable" data-sortable>
           <thead>
             <tr>
               <th>Project</th>
@@ -153,13 +147,13 @@
       </div>
       <div class="table-card" id="staffCard">
         <table class="data-table staff-table" data-sortable>
-          <thead><tr><th class="col-person" data-blk="2">Staff member</th><th data-blk="1">Contact</th><th class="col-project" data-blk="2">Project</th><th data-blk="1">Tenure</th><th class="num" data-blk="1">Salary</th><th class="center col-status" data-blk="1">Status</th></tr></thead>
+          <thead><tr><th class="col-person">Staff member</th><th>Contact</th><th class="col-project">Project</th><th>Tenure</th><th class="num">Salary</th><th class="center col-status">Status</th></tr></thead>
           <tbody id="staffTbody"></tbody>
         </table>
       </div>
       <div class="table-card" id="hiringCard" hidden>
         <table class="data-table staff-table" data-sortable>
-          <thead><tr><th class="col-person" data-blk="2">Hiring</th><th class="col-project" data-blk="2">Project</th><th data-blk="1">Tenure</th><th class="num" data-blk="1">Salary range</th><th class="center col-status" data-blk="2">Status</th></tr></thead>
+          <thead><tr><th class="col-person">Hiring</th><th class="col-project">Project</th><th>Tenure</th><th class="num">Salary range</th><th class="center col-status">Status</th></tr></thead>
           <tbody id="hiringTbody"></tbody>
         </table>
       </div>
@@ -189,13 +183,8 @@
           </button>
         </div>
         <div class="toolbar-extra">
-          <!-- MOU team only (AJ review 2026-11-20): just the MOUs this team member deals with. -->
-          <label class="radio-option toolbar-check" id="mouMineWrap" hidden><input type="checkbox" id="mouMine"> <span>With me</span></label>
-          <div class="hub-filters" id="mousFilters" hidden>
-            <button type="button" class="hub-filter" data-mode="waiting">For your review</button>
-            <button type="button" class="hub-filter" data-mode="running">Active</button>
-            <button type="button" class="hub-filter" data-mode="all">All</button>
-          </div>
+          <!-- C2 (LIST-12, LIST-15): the same chip row; the MOU team's "With me" checkbox is now its With me chip. -->
+          <div class="hub-filters list-chips" id="mousFilters" role="group" aria-label="Show" hidden></div>
           <button class="btn-outline" type="button" id="downloadMouTemplateBtn">
 
             Download IITB MOU Template
@@ -215,7 +204,7 @@
       <div class="table-card">
         <table class="data-table" id="mousTable" data-sortable>
           <!-- Headings are set per role in paint('mous'); the Status heading (a filter) is kept and moved last. -->
-          <thead><tr><th class="col-primary">Document</th><th>Party</th><th>Dealing person</th><th>Initiated</th><th>Signed on</th><th class="center col-status" data-blk="1"><select class="th-filter" id="mouStatusFilter" aria-label="Filter by status"><option value="">Status</option></select></th></tr></thead>
+          <thead><tr><th class="col-primary">Document</th><th>Party</th><th>Dealing person</th><th>Initiated</th><th>Signed on</th><th class="center col-status"><select class="th-filter" id="mouStatusFilter" aria-label="Filter by status"><option value="">Status</option></select></th></tr></thead>
           <tbody id="mousTbody"></tbody>
         </table>
       </div>
@@ -225,15 +214,15 @@
   </main>
 </div>
 
-<script src="../js/components/uiComponents.js?v=20261216e"></script>
-<script src="../js/core/stateManager.js?v=20261216b1"></script>
-<script src="../js/data/seedData.js?v=20261216h3"></script>
+<script src="../js/components/uiComponents.js?v=20261216e1"></script>
+<script src="../js/core/stateManager.js?v=20261216e1"></script>
+<script src="../js/data/seedData.js?v=20261216r4"></script>
 <script src="../js/core/mockData.js?v=20261127dir"></script>
 <script src="../js/core/sessionChrome.js?v=20261211stud"></script>
 <script src="../js/core/storeObserver.js?v=20261127dir"></script>
 <script src="../js/data/facultyDirectorySeed.js?v=20261127dir"></script>
 <script src="../js/features/hiring/hiringEngine.js?v=20261127dir"></script>
-<script src="../js/features/drona/dashboardRenderer.js?v=20261216f"></script>
+<script src="../js/features/drona/dashboardRenderer.js?v=20261216e1"></script>
 <script src="../js/components/tableSort.js?v=20261127dir"></script>
 <script src="../js/components/listFilters.js?v=20261127dir"></script>
 <script>
@@ -254,10 +243,10 @@ function focusRow(tbodyId) {
   requestAnimationFrame(() => tr.scrollIntoView({ block: 'center' }));
   const u = new URL(location.href); u.searchParams.delete('focus'); history.replaceState(history.state, '', u.toString());
 }
-const FILTERS = ['waiting', 'running', 'all', 'mou-delay', 'invoice-delay'];
+const FILTERS = ['mine', 'pending', 'active', 'other', 'all', 'mou-delay', 'invoice-delay'];
+const OLD_FILTERS = { waiting: 'mine', running: 'active' }; // links made before the chip row (C2)
 let cache = { projects: [], staff: [], mous: [] };
 let projectListMode = null;
-let headOtherDept = false; // LIST-2: Head's "Our PIs' projects in other departments" (resets on reload)
 // Status filter on the projects list (2026-11-22, user): ticked groups, empty = no filter.
 const projectStatusFilter = new Set();
 let mouListMode = null;
@@ -266,7 +255,8 @@ const TEAM_SUBS = ['staff', 'hiring'];
 let teamSub = TEAM_SUBS.includes((MyIITB.UI.qs('sub') || '').toLowerCase()) ? MyIITB.UI.qs('sub').toLowerCase() : 'staff';
 
 function currentFilter() {
-  const f = (MyIITB.UI.qs('filter') || '').toLowerCase();
+  let f = (MyIITB.UI.qs('filter') || '').toLowerCase();
+  f = OLD_FILTERS[f] || f;
   return FILTERS.includes(f) ? f : '';
 }
 
@@ -331,7 +321,7 @@ function setView(view, pushUrl) {
 }
 
 function setProjectFilter(mode, pushUrl) {
-  projectListMode = FILTERS.includes(mode) ? mode : 'running';
+  projectListMode = FILTERS.includes(mode) ? mode : 'all';
   if (pushUrl) {
     const url = new URL(location.href);
     url.searchParams.set('view', 'projects');
@@ -342,7 +332,7 @@ function setProjectFilter(mode, pushUrl) {
 }
 
 function setMouFilter(mode, pushUrl) {
-  mouListMode = FILTERS.includes(mode) ? mode : 'running';
+  mouListMode = FILTERS.includes(mode) ? mode : 'all';
   if (pushUrl) {
     const url = new URL(location.href);
     url.searchParams.set('view', 'mous');
@@ -479,19 +469,72 @@ function mostDelayedFirst(rows, kind) {
     .sort((a, b) => (b.d - a.d) || (a.i - b.i))
     .map((x) => x.r);
 }
-function paintHeadOthers(audience) {
-  const el = document.getElementById('headOthers');
-  if (!el) return;
-  el.hidden = audience !== 'hod';
-  if (el.hidden) return;
-  const n = (cache.otherDeptProjects || []).length;
-  const word = n === 1 ? 'project' : 'projects';
-  el.innerHTML = `<div class="standards-item">
-      <input type="checkbox" id="headOtherDept"${headOtherDept ? ' checked' : ''}${n || headOtherDept ? '' : ' disabled'} title="${n} ${word}" aria-describedby="headOtherDeptCount">
-      <label for="headOtherDept" title="${n} ${word}">Our PIs' projects in other departments</label>
-      <span class="sr-only" id="headOtherDeptCount">${n} ${word}</span>
-    </div>`;
-  el.querySelector('#headOtherDept').addEventListener('change', (e) => { headOtherDept = e.target.checked; paint('projects'); });
+/* ---------- List chips (C2, user R1-5 — LIST-2, LIST-12, LIST-14, LIST-15) ----------
+   One row for every role: With me · Pending · Active · (a scope chip) · All, one on at a time, each with its count.
+   With me = my next step (approve, review, sign, assigned to me, came back to me). Pending = submitted, not running, with
+   someone else. Active = running (projects) / signed and in force (MOUs). All = everything; drafts show only here.
+   Opens on With me when it has rows, else Active; faculty (PI, co-PI) open on All. An empty chip stays, greyed. */
+const CHIP_LABEL = { mine: 'With me', pending: 'Pending', active: 'Active', other: 'Other departments', all: 'All' };
+const ENDED = /closed|complete|reject|withdrawn|abandon|expired|terminat|dormant|declined/i;
+function chipKeys(kind, role) {
+  const withMe = kind === 'projects' ? ['pi', 'copi', 'hod', 'dean'] : ['pi', 'copi', 'mou', 'legal', 'dean'];
+  const keys = (withMe.indexOf(role) !== -1 ? ['mine'] : []).concat(['pending', 'active']);
+  if (kind === 'projects' && role === 'hod') keys.push('other');
+  return keys.concat(['all']);
+}
+function projectWithMe(p, role, session) {
+  const S = MyIITB.State;
+  if (role === 'hod' || role === 'dean') return MyIITB.Dashboard.needsApproverReview(p, role);
+  if (role !== 'pi' && role !== 'copi') return false;
+  if (chipQueue.projects.has(p.id) || chipQueue.projects.has(p.code)) return true; // clarifications, co-PI invites
+  if (p.piCode !== session.code) return false;
+  return p.status === 'claim-funds' || p.status === 'copi-declined' || (p.pendingWith === 'pi' && p.status !== 'draft') ||
+    (S.openCoPiQuestions && S.openCoPiQuestions(p).length > 0);
+}
+function mouWithMe(m, role, session) {
+  const S = MyIITB.State;
+  if (S.mouIsDraft && S.mouIsDraft(m)) return false;
+  if (role === 'dean') return MyIITB.Dashboard.needsMouApproverReview(m, 'dean');
+  if (role === 'legal') return m.pendingWith === 'legal';
+  if (role === 'mou') {
+    const ends = (n) => { const p = String(n || '').toLowerCase().split(/\s+/).filter(Boolean); return p.length ? p[0] + ' ' + p[p.length - 1] : ''; };
+    // Assigned to me, plus the team's unassigned ones (LIST-15, user 15 Dec).
+    return m.mouMember && m.mouMember.name ? ends(m.mouMember.name) === ends(session.name) && m.pendingWith === 'mou' : m.pendingWith === 'mou';
+  }
+  if (role === 'pi' || role === 'copi') return chipQueue.mous.has(m.id) || chipQueue.mous.has(m.code);
+  return false;
+}
+let chipQueue = { projects: new Set(), mous: new Set() };
+function chipBucket(kind, r, role, session) {
+  const S = MyIITB.State;
+  const draft = kind === 'projects' ? r.status === 'draft' : !!(S.mouIsDraft && S.mouIsDraft(r));
+  if (draft) return 'draft';
+  if (kind === 'projects' ? projectWithMe(r, role, session) : mouWithMe(r, role, session)) return 'mine';
+  if (kind === 'projects' ? r.status === 'active' : MyIITB.Dashboard.isActiveMou(r)) return 'active';
+  if (ENDED.test(String(r.status || '') + ' ' + String(r.statusLabel || ''))) return 'ended';
+  return 'pending';
+}
+/** Paints the chip row and returns { mode, rows } for the chip that is on. */
+function applyChips(kind, rows, session, mode, extra) {
+  const role = session.role || '';
+  const q = MyIITB.State.pendingApprovals ? MyIITB.State.pendingApprovals(role) : {};
+  chipQueue = { projects: new Set((q.projects || []).map((p) => p.id || p.code)), mous: new Set((q.mous || []).map((m) => m.id || m.code)) };
+  const keys = chipKeys(kind, role);
+  const buckets = rows.map((r) => chipBucket(kind, r, role, session));
+  const pick = (k) => k === 'all' ? rows.slice()
+    : k === 'other' ? (extra && extra.other) || []
+    : rows.filter((r, i) => buckets[i] === k);
+  const counts = {};
+  keys.forEach((k) => { counts[k] = pick(k).length; });
+  if (!mode || (keys.indexOf(mode) === -1 && FILTERS.indexOf(mode) < 5)) {
+    mode = (role === 'pi' || role === 'copi') ? 'all' : counts.mine ? 'mine' : 'active';
+  }
+  const el = document.getElementById(kind === 'projects' ? 'projectsFilters' : 'mousFilters');
+  if (el) {
+    el.hidden = false;
+    el.innerHTML = keys.map((k) => `<button type="button" class="hub-filter${k === mode ? ' active' : ''}" data-mode="${k}"${counts[k] || k === 'all' ? '' : ' disabled'} aria-pressed="${k === mode}">${CHIP_LABEL[k]} <span class="hub-filter-count">${counts[k]}</span></button>`).join('');
+  }
+  return { mode, rows: keys.indexOf(mode) !== -1 ? pick(mode) : rows.slice() };
 }
 function paintDeanStandards(audience) {
   const el = document.getElementById('deanStandards');
@@ -701,41 +744,36 @@ function paint(view) {
     const headWrap = document.querySelector('#panel-projects .main-heading');
     if (headWrap) headWrap.style.display = audience === 'pi' || audience === 'copi' ? 'none' : '';
 
-    if (filters) filters.hidden = audience !== 'dean';
-    if (!isApprover) projectListMode = null;
-
-    if (audience === 'dean') {
-      if (!projectListMode) {
-        projectListMode = currentFilter() || MyIITB.Dashboard.defaultApproverListMode(cache.projects, audience);
-      }
-      filters.querySelectorAll('.hub-filter').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.mode === projectListMode);
-      });
-    } else if (MyIITB.Dashboard.isDeskRole(session.role)) {
+    // C2: the chip row for every role (the Dean's For your review · Running · All renamed, plus Pending).
+    if (MyIITB.Dashboard.isDeskRole(session.role)) {
       if (heading) heading.textContent = 'Institutional projects';
       if (sub) sub.textContent = 'Active · waiting · in pipeline';
     }
+    if (!projectListMode) projectListMode = currentFilter() || null;
 
     paintDeanStandards(audience);
-    paintHeadOthers(audience);
     const projBar = syncBar('projects', audience === 'dean');
-    if (audience === 'dean' && filters) {
-      filters.classList.toggle('is-stepped-aside', !!projBar);
-      if (projBar) filters.querySelectorAll('.hub-filter').forEach((btn) => btn.classList.remove('active'));
+    const special = projectListMode === 'mou-delay' || projectListMode === 'invoice-delay';
+    const chips = applyChips('projects', cache.projects, session, special ? projectListMode : projectListMode,
+      { other: cache.otherDeptProjects || [] });
+    projectListMode = chips.mode;
+    document.getElementById('projectsTable') && (document.getElementById('projectsTable').dataset.view = projectListMode);
+    if (filters) {
+      filters.classList.toggle('is-stepped-aside', !!projBar || special);
+      if (projBar || special) filters.querySelectorAll('.hub-filter').forEach((btn) => btn.classList.remove('active'));
     }
-    let rows = cache.projects;
-    if (audience === 'hod' && headOtherDept) {
-      rows = MyIITB.Dashboard.sortProjectsForHead ? MyIITB.Dashboard.sortProjectsForHead(cache.otherDeptProjects || []) : (cache.otherDeptProjects || []);
+    let rows = chips.rows;
+    if (audience === 'dean' && projBar) {
+      // Filters set: search everything the Dean can see, most delayed first.
+      rows = mostDelayedFirst(cache.projects.filter(projBar.test), 'projects');
+    } else if (projectListMode === 'mou-delay') {
+      rows = mouDelayed(cache.projects);
+    } else if (projectListMode === 'invoice-delay') {
+      rows = [];
     } else if (audience === 'hod' && MyIITB.Dashboard.sortProjectsForHead) {
       rows = MyIITB.Dashboard.sortProjectsForHead(rows);
-    } else if (audience === 'dean' && projBar) {
-      // Filters set: search everything the Dean can see, most delayed first.
-      rows = mostDelayedFirst(rows.filter(projBar.test), 'projects');
     } else if (audience === 'dean') {
-      rows = projectListMode === 'mou-delay' ? mouDelayed(rows)
-        : projectListMode === 'invoice-delay' ? []
-        : MyIITB.Dashboard.filterProjectsForApprover(rows, audience, projectListMode);
-      rows = mostDelayedFirst(rows, 'projects');
+      rows = mostDelayedFirst(MyIITB.Dashboard.filterProjectsForApprover(rows, audience, 'all'), 'projects');
     }
     if (qProjects) {
       rows = rows.filter((p) =>
@@ -743,24 +781,26 @@ function paint(view) {
     }
     const emptyMsg = projBar
       ? 'No projects match these filters.'
-      : audience === 'hod' && headOtherDept
+      : projectListMode === 'other'
       ? 'No PI from your department has a project in another department.'
       : projectListMode === 'mou-delay'
       ? 'No project has waited for its MOU longer than the standard.'
       : projectListMode === 'invoice-delay'
       ? 'Invoices are not tracked in the prototype yet.'
-      : audience === 'dean' && projectListMode === 'waiting'
-      ? 'Nothing waiting for Dean — switch to Running to see the institutional portfolio.'
-      : (audience === 'dean' && projectListMode === 'running'
-        ? 'No running projects in this scope yet.'
-        : 'No projects yet — add seed data or create a project.');
+      : projectListMode === 'mine'
+      ? 'Nothing is with you.'
+      : projectListMode === 'pending'
+      ? 'No projects pending with others.'
+      : projectListMode === 'active'
+      ? 'No active projects.'
+      : 'No projects yet — add seed data or create a project.';
     if (projectStatusFilter.size) {
       rows = rows.filter((p) => projectStatusFilter.has(MyIITB.State.projectStatusGroup(p)));
     }
     const byStatus = projectStatusFilter.size > 0;
     MyIITB.Dashboard.renderProjectsTable(document.getElementById('projectsTbody'), rows,
       { audience, emptyMsg: qProjects ? 'No projects match “' + qProjects + '”.' : byStatus ? 'No projects with the ticked statuses.' : emptyMsg,
-        filtered: !!qProjects || byStatus || !!projBar, hideDrafts: byStatus || !!projBar });
+        filtered: !!qProjects || byStatus || !!projBar, hideDrafts: byStatus || !!projBar || projectListMode !== 'all' });
     focusRow('projectsTbody');
   }
   if (view === 'team') {
@@ -825,8 +865,7 @@ function paint(view) {
     }
     const filters = document.getElementById('mousFilters');
     const isDean = session.role === 'dean';
-    if (filters) filters.hidden = !isDean;
-    if (!isDean) mouListMode = null;
+    if (!mouListMode) mouListMode = currentFilter() || null;
 
     const heading = document.querySelector('#panel-mous .main-heading h1');
     const sub = document.querySelector('#panel-mous .main-heading span');
@@ -840,19 +879,18 @@ function paint(view) {
       if (sub) sub.textContent = 'For your review, active, or all institute agreements';
     }
 
-    let rows = cache.mous;
     const mBar = syncBar('mous', isDean);
-    if (isDean) {
-      if (!mouListMode) {
-        mouListMode = currentFilter() || MyIITB.Dashboard.defaultMouListMode(cache.mous, 'dean');
-      }
+    // C2: the chip row (the Dean's For your review · Active · All renamed; the MOU team's With me checkbox is its chip).
+    const mChips = applyChips('mous', cache.mous, session, mouListMode);
+    mouListMode = mChips.mode;
+    document.getElementById('mousTable').dataset.view = mouListMode; // C7: columns measure again per chip
+    let rows = mChips.rows;
+    if (filters) {
       filters.classList.toggle('is-stepped-aside', !!mBar);
-      filters.querySelectorAll('.hub-filter').forEach((btn) => {
-        btn.classList.toggle('active', !mBar && btn.dataset.mode === mouListMode);
-      });
-      // Filters set: search every MOU; otherwise the chip's view.
-      rows = mBar ? rows.filter(mBar.test) : MyIITB.Dashboard.filterMousForApprover(rows, 'dean', mouListMode);
+      if (mBar) filters.querySelectorAll('.hub-filter').forEach((btn) => btn.classList.remove('active'));
     }
+    // Filters set: search every MOU; otherwise the chip's view.
+    if (mBar) rows = cache.mous.filter(mBar.test);
     // Order: with the MOU team (or signed, copy to upload) → with client / PI / Lawyers → ready for the Dean's
     // signature → Active → the rest. The MOU team and the Dean then see the most delayed first.
     const mouRank = (m) => ({ team: 0, signed: 0, client: 1, pi: 1, legal: 1, dean: 2, active: 3 })[MyIITB.State.mouStage(m)] ?? 4;
@@ -873,34 +911,16 @@ function paint(view) {
       }
     }
     const emptyMsg = mBar ? 'No MOUs match these filters.'
-      : session.role === 'mou' && (document.getElementById('mouMine') || {}).checked
-      ? 'No MOUs with you.'
-      : isDean && mouListMode === 'waiting'
-      ? 'Nothing waiting for Dean — switch to Active to see signed agreements.'
-      : (isDean && mouListMode === 'running'
-        ? 'No active MOUs yet.'
-        : 'No MOUs in the store — create one or Reset from seed.');
+      : mouListMode === 'mine' ? 'No MOUs with you.'
+      : mouListMode === 'pending' ? 'No MOUs pending with others.'
+      : mouListMode === 'active' ? 'No active MOUs yet.'
+      : 'No MOUs in the store — create one or Reset from seed.';
     const showPi = session.role !== 'pi' && session.role !== 'copi';
     // MOU team gets the reshaped table (2026-11-18, user); everyone else keeps the earlier columns.
     const mouDesk = session.role === 'mou';
-    // "Assigned to me" (AJ review 2026-11-20): the MOU team member's own MOUs. A person is matched on first + last name,
-    // so "Manisha Pulate" (login) = "Manisha Pankaj Pulate" (directory).
-    const mineWrap = document.getElementById('mouMineWrap');
-    const mineBox = document.getElementById('mouMine');
-    if (mineWrap) mineWrap.hidden = !mouDesk;
     // IITB MOU template: MOU team only — a faculty member doesn't pick or compare templates (AJ review 2026-11-20, user 2026-11-23).
     const tplBtn = document.getElementById('downloadMouTemplateBtn');
     if (tplBtn) tplBtn.hidden = !mouDesk;
-    if (mineBox && !mineBox.dataset.bound) {
-      mineBox.dataset.bound = '1';
-      mineBox.addEventListener('change', () => paint('mous'));
-    }
-    if (mouDesk && mineBox && mineBox.checked) {
-      const ends = (n) => { const p = String(n || '').toLowerCase().split(/\s+/).filter(Boolean); return p.length ? p[0] + ' ' + p[p.length - 1] : ''; };
-      const me = ends(session.name);
-      // "With me" (user 15 Dec): assigned to me, plus the MOU team's unassigned ones (with the team, nobody yet).
-      rows = rows.filter((m) => m.mouMember && m.mouMember.name ? ends(m.mouMember.name) === me : m.pendingWith === 'mou');
-    }
     const headRow = document.querySelector('#mousTable thead tr');
     const statusTh = statusSel && statusSel.closest('th');
     if (headRow && statusTh) {
@@ -909,12 +929,11 @@ function paint(view) {
         // Sr.No back (2026-11-22, user) as a half block; PI → Submitted by.
         ? [['col-no', 'Sr.No', 0.3], ['col-primary', 'MOU', 1], ['', 'Client', 2], ['', 'Submitted by', 1], ['', 'Last updated', 1], ['', 'Signed on', 1]]
         : [['col-primary', 'Document', 2]].concat(showPi ? [['', 'PI', 1]] : [], [['', 'Party', showPi ? 1 : 2], ['', 'Dealing person', 1], ['', 'Initiated', 1], ['', 'Signed on', 1]]);
-      // Blocks on the 8-block table grid (table guidelines, 2026-11-20); Status (in the HTML) takes 1.
-      statusTh.dataset.blk = '1';
-      const mk = ([cls, text, blk]) => {
+      // Columns size to their content (C7, UI-18 dropped, user R4-12) — no block widths.
+      delete statusTh.dataset.blk;
+      const mk = ([cls, text]) => {
         const th = document.createElement('th');
         if (cls) th.className = cls;
-        th.dataset.blk = String(blk);
         if (cls === 'col-no') th.setAttribute('data-nosort', ''); // Sr.No is just the row number — no sort, stays thin
         th.textContent = text;
         return th;
@@ -923,7 +942,11 @@ function paint(view) {
       headRow.replaceChildren(...heads.map(mk), statusTh, ...(mouDesk ? [mk(['', 'Assigned to', 1])] : []));
     }
     document.getElementById('mousTable').classList.toggle('mou-desk-table', mouDesk);
-    const allRows = MyIITB.Dashboard.draftRows('mouDrafts', 'edit-mou').concat(rows); // owner's drafts first (rule 5)
+    // Drafts only under All, at the top: the form drafts, then Draft MOU records such as the one a project starts
+    // (C5, user R4-6 — LIST-11, LIST-16).
+    const isDraftMou = (m) => !!(MyIITB.State.mouIsDraft && MyIITB.State.mouIsDraft(m));
+    if (mouListMode === 'all' && !mBar) rows = rows.filter(isDraftMou).concat(rows.filter((m) => !isDraftMou(m)));
+    const allRows = (mouListMode === 'all' && !mBar ? MyIITB.Dashboard.draftRows('mouDrafts', 'edit-mou') : []).concat(rows);
     if (mouDesk) MyIITB.Dashboard.renderMouDeskTable(document.getElementById('mousTbody'), allRows, { emptyMsg });
     else MyIITB.Dashboard.renderMousTable(document.getElementById('mousTbody'), allRows, { emptyMsg, showPi });
     focusRow('mousTbody');

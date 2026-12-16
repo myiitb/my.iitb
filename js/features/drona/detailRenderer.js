@@ -360,7 +360,7 @@
           i.name + (i.dept ? ' — ' + i.dept : '')
         ),
         pending: invites.filter((i) => i.status === 'invited').map((i) =>
-          i.name + (i.code ? ' (' + i.code + ')' : '')
+          i.name + ((i.dept || (facultyByCode(i.code) || {}).dept) ? ' — ' + (i.dept || facultyByCode(i.code).dept) : '') // D4: like the accepted line, no code (user R2-1)
         )
       };
     }
@@ -538,7 +538,8 @@
       agreement = { label: 'Agreement', nodes: [
         { name: pi.name, role: 'PI', state: sides[0], people: [{ name: pi.name, role: 'PI', contact: pi.contact, email: pi.email, line: mou ? mLine(sides[0], 'the MOU team') : 'Starts the agreement' }] },
         { name: party, role: 'Client', state: sides[1], people: [{ name: clientName || party, role: 'Client', contact: clientContact, email: clientMail, line: mLine(sides[1], 'the MOU team') }] },
-        { name: 'MOU team', role: mou && mou.code ? mou.code : 'Reviews it', state: sides[2], people: [Object.assign({}, team, { line: mLine(sides[2], 'the PI and the client') })] }] };
+        // E4 (user R4-15): once assigned, the node names the member, with MOU team under it.
+        { name: mem.name || 'MOU team', role: mem.name ? 'MOU team' : (mou && mou.code ? mou.code : 'Reviews it'), state: sides[2], people: [Object.assign({}, team, { line: mLine(sides[2], 'the PI and the client') })] }] };
     }
 
     // Ethics line: PI → one node per committee (PRJ-13). The PI is done once every committee is applied for.
@@ -1072,8 +1073,8 @@
         // "Approve without waiting for the MOU". Unticked: Approve in principle; ticked: Approve. Since 10 Dec (user, PRJ-29)
         // the tick is only recorded: both lead to "Waiting for MOU" and the project moves on once the MOU is Active.
         // Active wording (2026-11-24, user): the warning says what the Dean is doing and what follows; it changes with the tick.
-        if (mouUnsigned) preButtons = '<p class="notice-line warn disc-mou-warn" data-nomou-off>You are approving this project in principle. It becomes active once the signed MOU is uploaded.</p>' +
-          '<p class="notice-line warn disc-mou-warn" data-nomou-on hidden>You are approving this project without waiting for the MOU. It still becomes active once the signed MOU is uploaded.</p>' +
+        // F3 (user R4-1, 16 Dec wording): one line, the same with or without the tick.
+        if (mouUnsigned) preButtons = '<p class="notice-line warn disc-mou-warn">The project becomes active once the MOU is signed.</p>' +
           '<label class="radio-option disc-nomou"><input type="checkbox" id="approveNoMou"> <span>Approve without waiting for the MOU</span></label>';
         // No ethics line above the buttons (sprint F3, user 15–16 Dec): ethics is not the Head's or the Dean's to act on;
         // where each clearance stands shows in the chain's Ethics row and the Ethics section.
@@ -1111,7 +1112,7 @@
         if (qq && !qq.answer) notices.push('<p class="disc-note">Waiting for ' + UI.escapeHtml(project.pi || 'the PI') + ' to reply to your question.</p>');
         if (!(qq && !qq.answer)) moves.push({ id: 'ask', label: 'Clarify', style: 'secondary', needsText: true, run: (t) => { State.askCoPiQuestion(pid, t); location.reload(); } });
         moves.push({ id: 'decline', label: 'Reject', style: 'secondary', run: (t) => { State.decideCoPiInvite(pid, 'reject', t); location.href = (State.getSession() || {}).home || MyIITB.ROOT + 'home/copi/'; } });
-        moves.push({ id: 'accept', label: 'Accept', style: 'primary', run: (t) => { State.decideCoPiInvite(pid, 'approve', t); location.href = (State.getSession() || {}).home || MyIITB.ROOT + 'home/copi/'; } });
+        moves.push({ id: 'accept', label: 'Accept', style: 'primary', run: (t) => { State.decideCoPiInvite(pid, 'approve', t); location.href = MyIITB.ROOT + 'drona/?view=projects&focus=' + encodeURIComponent(pid); } }); // C4: the list, this row highlighted (PRJ-36, user R3-7)
       } else if (openCoPiQs.length) {
         placeholder = 'Your reply';
         notices.push('<p class="disc-note">' + UI.escapeHtml(openCoPiQs.map((i) => i.name || 'An invited co-PI').join(', ')) + ' asked you before accepting the invite. Your reply goes to ' + (openCoPiQs.length > 1 ? 'them' : 'them') + '.</p>');
@@ -1578,7 +1579,7 @@
   }
 
   /* People as compact blocks, not a table (AJ review 20 Nov): no Email / Phone labels; landline as its last 4 digits.
-     Since 2026-11-24 (E3) the blocks are the approval chain, like the project page (UI.approvalChainHtml). */
+     Contact cards only since E1 (user R1-11): the chain is its own card at the top (mouChainHtml). */
   function mouPeopleBlocksHtml(mou) {
     const UI = MyIITB.UI;
     const State = MyIITB.State;
@@ -1654,7 +1655,7 @@
     return `<details class="card-section mou-people-sec mou-parties-acc"${assign && !mem.name ? ' open' : ''}>
       <summary><h2 class="mou-block-title">Parties</h2><span class="mou-parties-sum">${esc(names.join(' · '))}</span>
         <svg class="mou-acc-chev" aria-hidden="true"><use href="#icon-chevron-down"></use></svg></summary>
-      ${UI.approvalChainHtml([iitb, party])}${assign}</details>`;
+      ${UI.partyCardsHtml([iitb, party])}${assign}</details>`;
   }
 
   function mouVersionsHtml(mou, session) {
@@ -2068,10 +2069,9 @@
         // Versions (MOU-15). The head is its own card. Dean help and remarks follow in their own cards.
         // The linked project's approval chain (MOU-16, user 15 Dec): the same strip as the project page, so co-PI /
         // Head / Dean approvals show here too.
-        const chainProject = mouLinkedProjects(record)[0];
-        const projectChain = chainProject && chainProject.code ? projectChainHtml(chainProject) : '';
-        body.innerHTML = sectionCardHtml('Agreement details', mouScopeHtml(record)) +
-          (projectChain ? sectionCardHtml('Project approval · ' + chainProject.code, projectChain) : '') +
+        // E1: the chain first, under the header (the Project approval card folds into it).
+        body.innerHTML = sectionCardHtml('', mouChainHtml(record)) +
+          sectionCardHtml('Agreement details', mouScopeHtml(record)) +
           sectionCardHtml('', mouPeopleBlocksHtml(record)) +
           sectionCardHtml('Documents', mouVersionsHtml(record, session) + mouDocsHtml(record)) +
           sectionCardHtml('', mouTermsHtml(record, session)) +
@@ -2735,6 +2735,37 @@
         }
       }
     }
+  }
+
+  /** E1 (user R1-11, UI-42, MOU-16): the MOU page's chain, at the top. While its project is still in approval, the
+      project's chain (Project, then its Agreement); otherwise the agreement's own row, as on New MOU: PI → co-PIs →
+      MOU team → Dean R&D (signs) → the party (signs). */
+  function mouChainHtml(mou) {
+    const UI = MyIITB.UI;
+    const State = MyIITB.State;
+    const lp = mouLinkedProjects(mou)[0];
+    if (lp && lp.code && !/^(dean-accepted|claim-funds|active|closed|complete|rejected|withdrawn)/.test(String(lp.status || ''))) {
+      return projectChainHtml(lp);
+    }
+    const st = String(mou.status || '');
+    const ended = /rejected|abandon|withdrawn/i.test(st);
+    const done = /active|closed|dormant|expired/i.test(st) && !ended;
+    const pw = String(mou.pendingWith || 'mou');
+    const mem = mou.mouMember || {};
+    const dean = (State.findRole && State.findRole('dean')) || {};
+    const coPis = (State.mouStakeholders ? State.mouStakeholders(mou) : []).filter((x) => x.role === 'copi');
+    const stages = [{ key: 'pi', people: [{ name: mou.pi || 'PI', role: 'PI' }] }];
+    if (coPis.length) stages.push({ key: 'copi', people: coPis.map((c) => ({ name: c.name, role: 'Co-PI' })) });
+    stages.push({ key: 'mou', people: [{ name: mem.name || 'MOU team', role: mem.name ? 'MOU team' : 'IRCC' }] });
+    stages.push({ key: 'dean', people: [{ name: dean.name || 'Dean R&D', role: 'Dean R&D · signs' }] });
+    stages.push({ key: 'client', people: [{ name: mou.party || 'The party', role: 'Party · signs' }] });
+    const at = (k) => stages.findIndex((x) => x.key === k);
+    const signed = mou.signedBy || {};
+    let cur = done ? stages.length : pw === 'legal' ? at('mou') : at(pw) >= 0 ? at(pw) : at('mou');
+    if (!done && signed.dean && pw !== 'client') cur = at('client');
+    const kind = mou.mouType || 'Agreement';
+    return UI.approvalThreadsHtml({ label: 'Who approves and signs this agreement', mainLabel: kind,
+      stages: stages.map((x, i) => ({ people: x.people, state: i < cur ? 'done' : i === cur ? (ended ? 'ended' : 'current') : 'todo' })) });
   }
 
   /** The project's approval strip alone, for other forms (New MOU linked to a project, PRJ-10 / MOU-6, 2026-12-08). */

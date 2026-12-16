@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "seedRevision": "2026-12-16.3",
+  "seedRevision": "2026-12-16.4",
   "updated": "2026-11-16",
   "description": "MyIITB Prototype V3 — single runtime seed. Boot into one shared store; roles are views of the same data. No Excel.",
   "storageKeys": {
@@ -1337,34 +1337,28 @@
           "at": "PI",
           "when": "2026-12-12T10:00:00.000Z",
           "note": "MOU team asked the PI"
-        },
-        {
-          "at": "MOU Team",
-          "when": "2026-12-14T10:00:00.000Z",
-          "note": "PI replied"
         }
       ],
       "projectCode": "",
       "projectTitle": "",
       "project": "—",
-      "guide": "(P22873) Amit Agrawal · Mechanical Engineering",
-      "piCode": "P22873",
-      "pi": "Amit Agrawal",
-      "status": "With MOU team",
-      "statusLabel": "With MOU team",
-      "pendingWith": "mou",
+      "guide": "(A4J7O2) Anirudha Joshi · Industrial Design Centre",
+      "piCode": "A4J7O2",
+      "pi": "Anirudha Joshi",
+      "status": "With PI",
+      "statusLabel": "With PI",
+      "pendingWith": "pi",
       "validity": "3 years",
       "value": "—",
       "remarks": "",
       "submittedAt": "7 Nov 2026",
       "history": [
         "Submitted to the MOU Team",
-        "MOU team asked the PI",
-        "PI replied to the MOU team"
+        "MOU team asked the PI"
       ],
       "commentLog": [
         {
-          "by": "Amit Agrawal",
+          "by": "Anirudha Joshi",
           "role": "pi",
           "text": "Submitting for MOU Team review.",
           "at": "7 Nov 2026"
@@ -1375,20 +1369,13 @@
           "text": "Acme wants the IP clause to give them sole rights to results from the student exchange. Is that acceptable, or should it stay joint?",
           "at": "12 Dec 2026",
           "kind": "clarify"
-        },
-        {
-          "by": "Amit Agrawal",
-          "role": "pi",
-          "text": "Keep it joint. Results from the student exchange are owned jointly; Acme gets first right to license.",
-          "at": "14 Dec 2026",
-          "kind": "reply"
         }
       ],
       "versions": [
         {
           "n": 1,
           "file": "Draft_MOU_Acme_Labs.docx",
-          "by": "Amit Agrawal",
+          "by": "Anirudha Joshi",
           "byRole": "pi",
           "at": "7 Nov 2026",
           "comment": "First draft — Acme asked for a 3-year term",
@@ -2519,10 +2506,10 @@
           "to": "2026-11-06",
           "type": "Earned Leave",
           "reason": "Extended weekend trip",
-          "status": "approved",
+          "status": "pending",
           "requestedAt": "2026-11-01",
-          "decidedAt": "2026-11-02",
-          "decidedBy": "Anirudha Joshi"
+          "decidedAt": null,
+          "decidedBy": null
         },
         {
           "id": "lr-jake-3",
@@ -2530,26 +2517,13 @@
           "to": "2026-11-19",
           "type": "Earned Leave",
           "reason": "Personal work",
-          "status": "approved",
+          "status": "pending",
           "requestedAt": "2026-11-09",
-          "decidedAt": "2026-11-10",
-          "decidedBy": "Anirudha Joshi"
+          "decidedAt": null,
+          "decidedBy": null
         }
       ],
-      "monthlyAttendance": [
-        {
-          "month": "2026-11",
-          "submittedOn": "2026-11-02",
-          "remarksByDate": {},
-          "status": "approved",
-          "decidedAt": "2026-11-03",
-          "decidedBy": "Anirudha Joshi",
-          "adminStatus": "admin",
-          "submittedToAdminAt": "2026-11-03",
-          "submittedToAdminBy": "Anirudha Joshi",
-          "adminFlags": []
-        }
-      ]
+      "monthlyAttendance": []
     },
     {
       "id": "seed-staff-posting-regular",
@@ -2928,24 +2902,20 @@
           "to": "2026-11-19",
           "type": "WFH",
           "reason": "Data analysis, no lab work that day",
-          "status": "approved",
+          "status": "pending",
           "requestedAt": "2026-11-10",
-          "decidedAt": "2026-11-11",
-          "decidedBy": "Anirudha Joshi"
+          "decidedAt": null,
+          "decidedBy": null
         }
       ],
       "monthlyAttendance": [
         {
           "month": "2026-11",
           "submittedOn": "2026-11-02",
-          "status": "approved",
-          "decidedAt": "2026-11-03",
-          "decidedBy": "Anirudha Joshi",
-          "remarksByDate": {},
-          "adminStatus": "admin",
-          "submittedToAdminAt": "2026-11-03",
-          "submittedToAdminBy": "Anirudha Joshi",
-          "adminFlags": []
+          "status": "pending",
+          "decidedAt": null,
+          "decidedBy": null,
+          "remarksByDate": {}
         }
       ]
     },
@@ -3199,24 +3169,20 @@
           "to": "2026-11-18",
           "type": "Earned Leave",
           "reason": "Family function, hometown",
-          "status": "approved",
+          "status": "pending",
           "requestedAt": "2026-11-08",
-          "decidedAt": "2026-11-09",
-          "decidedBy": "Anirudha Joshi"
+          "decidedAt": null,
+          "decidedBy": null
         }
       ],
       "monthlyAttendance": [
         {
           "month": "2026-11",
           "submittedOn": "2026-11-02",
-          "status": "approved",
-          "decidedAt": "2026-11-03",
-          "decidedBy": "Anirudha Joshi",
-          "remarksByDate": {},
-          "adminStatus": "admin",
-          "submittedToAdminAt": "2026-11-03",
-          "submittedToAdminBy": "Anirudha Joshi",
-          "adminFlags": []
+          "status": "pending",
+          "decidedAt": null,
+          "decidedBy": null,
+          "remarksByDate": {}
         }
       ]
     }

@@ -1114,6 +1114,16 @@
     { id: 'iitb.tpl-mta', name: 'MTA' },
     { id: 'iitb.tpl-amendment', name: 'Amendment' }
   ];
+  /** D2 (user R1-9, PRJ-10): the templates a project's agreement offers, by project type. General MOU and Amendment
+      show only on New MOU, which keeps the full list. */
+  const PROJECT_MOU_TEMPLATES = {
+    sponsored: ['Project Specific Agreement', 'General Research Agreement', 'NDA', 'MTA'],
+    consultancy: ['Consultancy', 'NDA', 'MTA']
+  };
+  function projectMouTemplates(type) {
+    const names = PROJECT_MOU_TEMPLATES[type === 'consultancy' ? 'consultancy' : 'sponsored'];
+    return names.map((n) => MOU_TEMPLATES.find((t) => t.name === n)).filter(Boolean);
+  }
   /** The templates with the one that matches first ("General MOU" or "General MOU template"); unknown \u2192 as listed. */
   function mouTemplatesFirst(first) {
     const hit = MOU_TEMPLATES.find((t) => t.name === first || t.name + ' template' === first);
@@ -3248,6 +3258,7 @@
     setMouOpenToMore,
     saveMouTerms,
     MOU_TEMPLATES,
+    projectMouTemplates,
     mouTemplatesFirst,
     mouProjectCodes,
     linkableMous,

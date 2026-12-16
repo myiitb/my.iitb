@@ -1173,9 +1173,10 @@
       const typeFull = m.mouType || '';
       const name = m.title || 'Untitled';
       const codeLabel = m.isDraft ? 'Draft' : (m.code || m.id || '—');
+      // C6 (user R4-11, LIST-15): the type is a reference line above the code, like the Projects list (LIST-5).
       const mouCell = `<td class="col-primary mou-desk-cell">
+          ${typeFull ? `<p class="cell-meta cell-ref" title="${UI.escapeHtml(typeFull)}">${UI.escapeHtml(typeFull)}</p>` : ''}
           <p class="cell-primary"><a class="mou-code-link" href="#" data-rec-id="${UI.escapeHtml(m.id || m.code || '')}" title="${UI.escapeHtml(name)}">${UI.escapeHtml(codeLabel)}</a></p>
-          ${typeFull ? `<p class="cell-meta cell-tagline"><span class="cell-tag" title="${UI.escapeHtml(typeFull)}">${UI.escapeHtml(typeFull)}</span></p>` : ''}
         </td>`;
       // Client: name · the client contact's email (contact's name on hover). Contact = the MOU's, else the linked project's.
       const lp = m.projectCode ? S.findById('projects', m.projectCode) : null;

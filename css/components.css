@@ -2041,6 +2041,11 @@ textarea.field-textarea-line, .field-textarea.field-textarea-line { min-height: 
 
 .hub-filter:hover { border-color: var(--teal-500); color: var(--teal-600); }
 
+/* List chips (C2, LIST-2): each shows its count; an empty one stays on screen, greyed, so the row doesn't shift. */
+.hub-filter .hub-filter-count { margin-left: var(--space-1); font-family: var(--font-mono); font-weight: 500; }
+.hub-filter:disabled { cursor: default; color: var(--gray-400); border-color: var(--gray-200); background: #fff; }
+.hub-filter:disabled:hover { color: var(--gray-400); border-color: var(--gray-200); }
+
 .hub-filter.active {
   background: var(--teal-500);
   border-color: var(--teal-500);

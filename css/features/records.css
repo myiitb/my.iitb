@@ -345,11 +345,12 @@
 
 .budget-row.computed .b-label { font-weight: 600; }
 
-.budget-row.computed .b-value,
-.budget-row.grand-total .b-value { font-size: var(--text-body1); line-height: var(--lh-compact-heading); font-weight: 600; width: 9.375rem; text-align: right; }
+.budget-row.computed .b-value { font-size: var(--text-body1); line-height: var(--lh-compact-heading); font-weight: 600; width: 9.375rem; text-align: right; }
+.budget-row.grand-total .b-value { font-size: var(--text-body1); line-height: var(--lh-compact-heading); font-weight: 400; width: 9.375rem; text-align: right; }
 
+/* F2 (user R3-6, PRJ-18): Final total is a plain row — no highlight, no bold. */
 .budget-row.grand-total .b-label,
-.budget-row.grand-total .b-value { font-size: var(--text-body1); font-weight: 600; line-height: var(--lh-compact-heading); }
+.budget-row.grand-total .b-value { font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-heading); }
 
 .budget-row.grand-total .b-amount { font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-value); font-family: var(--font-mono); }
 
@@ -624,12 +625,7 @@
 
 .detail-status-line .status-warn { margin-left: var(--space-2); }
 
-/* Rule 12: Final total stands out by its box tint and label colour, not a bolder / bigger figure. */
-#financialSection .budget-row.grand-total,
-.view-budget-parity .view-budget-row.grand-total { background: var(--teal-50); border-radius: var(--radius-md); }
-
-#financialSection .budget-row.grand-total .b-label,
-.view-budget-parity .view-budget-row.grand-total .b-label { color: var(--teal-700); }
+/* Final total: a plain row since F2 (user R3-6) — no tint, no label colour. */
 
 /* Head / Dean View: shares inside the financial box (no closing heading). */
 .view-oh-shares { margin: 0 0 var(--space-2); }
@@ -689,9 +685,6 @@
 
 .main-heading .detail-status-line .status-warn { display: inline; }
 
-.detail-card .view-budget-parity .view-budget-row.grand-total .b-label { color: var(--teal-700); }
-
-.detail-card .view-budget-parity .view-budget-row.grand-total { padding-left: var(--space-2); padding-right: var(--space-2); }
 
 .version-add .btn-accept:disabled { opacity: .45; cursor: not-allowed; }
 
@@ -748,9 +741,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .oh-breakdown > .oh-shares { border-bottom: 0; padding-top: 0; }
 
-/* View Final total (2026-11-17): the tint's padding pushed the figure 8px in — pull the box out by its own
-   padding so label and amount line up with every other row. */
-.view-budget-row.grand-total { margin-left: calc(var(--space-2) * -1); margin-right: calc(var(--space-2) * -1); }
+
 
 /* Ledger: installments are parts of the Final total — inner column (form #installmentRows and View). */
 #installmentRows .b-amount { margin-right: calc(9.375rem + var(--space-3)); }
@@ -783,9 +774,9 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
    MOU (type chip / code / name) · Client · PI · Assigned to · Last updated · Status. No colour per team member
    (AJ review 2026-11-20). */
 /* Six columns in --content-width: fixed widths so nothing scrolls sideways; long text clips (full on hover). */
-.mou-desk-table { table-layout: fixed; }
+/* Columns size to their content (C7, user R4-12): no fixed layout, no block widths. */
 
-/* widths: 8-block grid via <th data-blk> (2026-11-20) — no horizontal scroll */
+
 .mou-desk-table th.col-no, .mou-desk-table td.col-no { text-align: center; }
 
 .mou-desk-table td { max-width: none; overflow: hidden; }
@@ -796,7 +787,9 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .mou-desk-table .cell-primary { font-weight: 400; }
 
-.mou-desk-table td.mou-desk-text p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* C7 (user R4-12): text wraps to 2 lines; dates never wrap. */
+.mou-desk-table td.mou-desk-text p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mou-desk-table td.mou-desk-text p.mou-date, .mou-desk-table td.mou-desk-text .cell-meta { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .mou-desk-table .mou-desk-cell .cell-ref { margin: 0 0 2px; }
 
@@ -1887,7 +1880,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 .view-budget-parity .view-budget-row.grand-total .b-label,
 .view-budget-parity .view-budget-row.grand-total .d-value {
   font-size: var(--text-body1);
-  font-weight: 600;
+  font-weight: 400; /* F2: plain row */
   line-height: var(--lh-compact-heading);
 }
 

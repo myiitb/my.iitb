@@ -269,18 +269,15 @@
    *  has a yellow outline (no size change, rule 12); people who have already approved / accepted get a small green ✓
    *  on their role line. One row per array (e.g. the approvers, then the MOU people, then dealing staff).
    *  Projects use it first; MOU, hiring and ESTEM can pass their own rows later. */
-  function approvalChainHtml(rows) {
-    const card = (p) => {
-      const cur = p.state === 'current';
-      const tick = ''; // no ✓ on the cards (2026-11-24, user) — only the yellow outline marks who has it
-      const title = p.title || (cur ? 'Waiting with ' + (p.name || p.ref) : '');
-      return '<div class="mou-person' + (cur ? ' is-current' : '') + '"' + (title ? ' title="' + escapeHtml(title) + '"' : '') + '>' +
-        '<p class="mou-person-ref">' + tick + escapeHtml(p.ref || '') + (cur ? '<span class="sr-only"> (waiting with this person)</span>' : '') + '</p>' +
+  /** Contact cards in rows (Parties on the MOU page). Since E1 (user R1-11) they are only the contacts: who it is
+   *  with shows in the chain at the top, not as an outline here. */
+  function partyCardsHtml(rows) {
+    const card = (p) => '<div class="mou-person">' +
+        '<p class="mou-person-ref">' + escapeHtml(p.ref || '') + '</p>' +
         '<p class="mou-person-name">' + escapeHtml(p.name || '—') + '</p>' +
         (p.lines || []).filter((l) => l && (l.t || typeof l === 'string'))
           .map((l) => '<p class="mou-person-meta' + (l.mono ? ' mono' : '') + '">' + escapeHtml(l.t || l) + '</p>').join('') +
         '</div>';
-    };
     return (rows || []).filter((r) => r && r.length)
       .map((r) => '<div class="mou-people chain-row">' + r.map(card).join('') + '</div>').join('');
   }
@@ -351,8 +348,14 @@
     o = o || {};
     const stages = (o.stages || []).filter(Boolean);
     if (!stages.length) return '';
+    let joinAt = Math.min(Math.max(1, o.joinAt == null ? stages.length - 1 : o.joinAt), stages.length - 1);
+    // E1 (user R1-11): the agreement always joins just before the Dean. When its row is longer than the columns before
+    // the Dean (no co-PIs), empty spacer columns go in before the Dean, so the MOU team never sits under him.
+    if (o.mou) {
+      const want = (o.mou.nodes || [o.mou]).filter(Boolean).length;
+      while (want > joinAt && joinAt < 6) { stages.splice(joinAt, 0, { spacer: true }); joinAt++; }
+    }
     const n = stages.length;
-    const joinAt = Math.min(Math.max(1, o.joinAt == null ? n - 1 : o.joinAt), n - 1);
     const pops = [];
     const node = (p, state) => {
       const st = AT_ICON[p.state || state] ? (p.state || state) : 'todo';
@@ -387,7 +390,7 @@
     stages.forEach((s, i) => {
       const pos = i === 0 ? ' is-first' : i === n - 1 ? ' is-last' : '';
       const join = o.mou && i === joinAt ? (mouUnderJoin ? ' has-join-mid' : ' has-join') : '';
-      html += cell('at-stage' + pos + join + ' is-' + (s.state || 'todo'), (s.people || []).map((p) => node(p, s.state)).join(''));
+      html += cell('at-stage' + pos + join + (s.spacer ? ' is-spacer' : '') + ' is-' + (s.state || 'todo'), (s.people || []).map((p) => node(p, s.state)).join(''));
     });
     // Agreement: nodes from the left, a line on to the join, then the rise.
     if (o.mou) {
@@ -914,17 +917,17 @@
       const head = table.tHead && table.tHead.rows[0];
       if (!head || !table.offsetWidth) return;
       const ths = Array.from(head.cells);
-      const key = ths.length + ':' + ths.map((th) => th.dataset.blk || '').join('');
+      // A new set of headings (another role's columns) measures again (C7: no 8-block widths, user R4-12, UI-18).
+      const key = ths.length + ':' + ths.map((th) => th.textContent.trim()).join('|') + ':' + (table.dataset.view || '');
       if (table.dataset.colsFrozen === key) return;
-      const hasBlocks = ths.every((th) => Number(th.dataset.blk) > 0);
-      if (table.dataset.colsFrozen == null && !hasBlocks && getComputedStyle(table).tableLayout === 'fixed') return;
+      if (table.dataset.colsFrozen == null && getComputedStyle(table).tableLayout === 'fixed') return;
       const body = table.tBodies[0];
-      if (!hasBlocks && (!body || !Array.from(body.rows).some((r) => !r.hidden && r.offsetParent))) return;
+      if (!body || !Array.from(body.rows).some((r) => !r.hidden && r.offsetParent && r.cells.length > 1)) return;
       const old = table.querySelector(':scope > colgroup[data-frozen]');
       if (old) { old.remove(); table.style.tableLayout = ''; }
       const spans = ths.map((th) => th.colSpan || 1);
-      // Headings that carry data-blk (8-block grid, table guidelines) set the widths; otherwise measure the first render.
-      const widths = ths.map((th) => hasBlocks ? Number(th.dataset.blk) : th.getBoundingClientRect().width);
+      // Widths = the first render with rows (content-sized), kept as % from then on.
+      const widths = ths.map((th) => th.getBoundingClientRect().width);
       const total = widths.reduce((s, w) => s + w, 0) || 1;
       const cg = document.createElement('colgroup');
       cg.setAttribute('data-frozen', '');
@@ -969,7 +972,7 @@
     statusBadge: statusBadge,
     statusBadgeClass: statusBadgeClass,
     chipHtml: chipHtml,
-    approvalChainHtml: approvalChainHtml,
+    partyCardsHtml: partyCardsHtml,
     formStepperHtml: formStepperHtml,
     peopleTilesHtml: peopleTilesHtml,
     recordHeadHtml: recordHeadHtml,
