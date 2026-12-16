@@ -171,7 +171,13 @@
 
 .list-row.todo-card .list-title { font-size: var(--text-body1); line-height: var(--lh-compact-text); }
 
+/* Every To Do title is one line; a quoted line (someone's words, NAV-16) gets 2, then "…" (sprint 15 Dec A1). */
+.list-row.todo-card .list-text { min-width: 0; max-width: 100%; }
+.list-row.todo-card .list-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 .list-row.todo-card .list-sub { font-size: var(--text-body2); line-height: var(--lh-supporting-text); margin-top: var(--space-1) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.list-row.todo-card .list-sub.is-quote { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 
 .list-row.todo-card .list-date { font-size: var(--text-body3); line-height: var(--lh-supporting-text); color: var(--gray-700); margin-top: var(--space-1); }
 
@@ -192,9 +198,10 @@
 
 .list-row.reminder-row .reminder-pill { flex-shrink: 0; white-space: nowrap; }
 
-/* Action buttons bottom left, under the text; reminder pills sit on the right (2026-11-20, user). */
+/* Action buttons bottom right, under the text, the primary last (UI-46, user 16 Dec — "actions sit at the right");
+   reminder pills sit on the right too. */
 .list-row.todo-card .card-decide,
-.list-row.todo-card > .btn-pill { align-self: flex-start; }
+.list-row.todo-card > .btn-pill { align-self: flex-end; }
 
 .list-row.todo-card .list-text { align-self: stretch; min-width: 0; }
 

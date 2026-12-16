@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../css/app.css?v=20261216abk">
+<link rel="stylesheet" href="../../css/app.css?v=20261216br">
 <script src="../../js/core/fitZoom.js?v=20261211rem"></script>
 </head>
 <body>
@@ -58,14 +58,14 @@
 </div>
 
 <script src="../../js/components/uiComponents.js?v=20261216e"></script>
-<script src="../../js/core/stateManager.js?v=20261216e"></script>
-<script src="../../js/data/seedData.js?v=20261215b"></script>
+<script src="../../js/core/stateManager.js?v=20261216b1"></script>
+<script src="../../js/data/seedData.js?v=20261216h3"></script>
 <script src="../../js/data/facultyDirectorySeed.js?v=20261127dir"></script>
 <script src="../../js/data/clientDirectorySeed.js?v=20261209party"></script>
 <script src="../../js/core/mockData.js?v=20261127dir"></script>
 <script src="../../js/core/sessionChrome.js?v=20261211stud"></script>
 <script src="../../js/core/storeObserver.js?v=20261127dir"></script>
-<script src="../../js/features/drona/detailRenderer.js?v=20261216a"></script>
+<script src="../../js/features/drona/detailRenderer.js?v=20261216wd"></script>
 
 <template id="projectEditTpl">
 <div class="app-shell detail-shell" id="newProjectRoot">
@@ -307,13 +307,13 @@
                 <a class="doc-link std-terms-link" href="../document/?doc=iitb.std-terms" target="_blank" rel="noopener">Read IITB's standard terms</a>
                 <!-- The share tick, as on Drona (PRJ-9, user 16 Dec): shows on Yes, required. Not for Internal / Seed Grant. -->
                 <label class="radio-option std-terms-tick" id="stdTermsTick" hidden><input type="checkbox" id="fStdTermsShare"> <span>I agree to share the IITB standard terms and conditions with the client.*</span></label></div>
-              <label class="radio-option"><input type="radio" name="fAgreementType" value="separate"> <span>No, my project requires an agreement.</span></label>
+              <label class="radio-option"><input type="radio" name="fAgreementType" value="separate"> <span>No, my project follows an agreement.</span></label>
             </div>
           </div>
           <!-- Agreement needed (PRJ-10, user 15 Dec): no Yes / No question. The notice shows at once and stays; then
                "Link to an agreement" (only with one to link), then "or start a new one". Picking a link greys the new part. -->
           <div class="form-field" id="mouBlock" style="display:none; margin-bottom:0;">
-            <div class="info-notice mou-new-notice" id="mouNotice">Project approval is subject to agreement.</div>
+            <div class="info-notice mou-new-notice" id="mouNotice">Project approval is subject to an active agreement.</div>
             <div id="mouContext"></div>
             <!-- No MOU yet (PRJ-10, PRJ-33; user 11 Dec): no questions — the notice, the IITB templates, an optional draft
                  and a comment, always on view. On submit the MOU is saved as the PI's Draft; the PI submits it from the
@@ -333,7 +333,7 @@
                 </div>
               </div>
               <div class="form-field" id="msTemplateRow">
-                <label>No draft yet? Start from one of these IITB templates:</label>
+                <label>You can use one of these IITB templates to start an agreement with the client:</label>
                 <div class="doc-link-list" id="msTemplateList"></div>
               </div>
               <!-- Several clients and a file (MOU-9): which one sent the draft. -->
@@ -498,7 +498,7 @@
       <!-- Approval chain (PRJ-3, 2026-12-07, user — AJ's sketch): at the end, above Submit, as threads — Project ·
            MOU (joins before the Dean) · Ethics (ends at the committee). Look from ESTEM's stepper. -->
       <div class="approval-threads">
-        <h3>What happens after you submit</h3>
+        <h3>Who approves this project</h3>
         <div class="approval-chain" id="approvalChain"></div>
       </div>
 
@@ -514,7 +514,7 @@
   </main>
 </div>
 </template>
-<script src="../../js/features/projects/newProjectForm.js?v=20261216a"></script>
+<script src="../../js/features/projects/newProjectForm.js?v=20261216wd"></script>
 
 <script>
 let currentId = null;

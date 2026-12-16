@@ -383,7 +383,7 @@
     const mouUnderJoin = mouNodes.length === joinAt + 1; // the last node sits under the stage it joins: a straight line up
     const cell = (cls, inner) => '<div class="at-cell ' + cls + '">' + (inner || '') + '</div>';
     const label = (t) => '<div class="at-label">' + escapeHtml(t) + '</div>';
-    let html = label(o.mainLabel || 'Project'); // the form calls it Proposal (user, 14 Dec)
+    let html = label(o.mainLabel || 'Project'); // Project on the form too (sprint 15 Dec E2)
     stages.forEach((s, i) => {
       const pos = i === 0 ? ' is-first' : i === n - 1 ? ' is-last' : '';
       const join = o.mou && i === joinAt ? (mouUnderJoin ? ' has-join-mid' : ' has-join') : '';

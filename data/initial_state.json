@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "seedRevision": "2026-12-16.1",
+  "seedRevision": "2026-12-16.3",
   "updated": "2026-11-16",
   "description": "MyIITB Prototype V3 — single runtime seed. Boot into one shared store; roles are views of the same data. No Excel.",
   "storageKeys": {
@@ -1235,6 +1235,81 @@
       ],
       "commentLog": [],
       "fictionalSeed": true
+    },
+    {
+      "id": "seed-hod-412",
+      "code": "DRP/412/2026",
+      "title": "Immersive VR Training for Fire Safety in Textile Mills",
+      "typeLabel": "Sponsored",
+      "status": "pending",
+      "statusLabel": "Waiting for Head's approval",
+      "statusNote": "",
+      "pi": "Jayesh S. Pillai",
+      "piCode": "P34147",
+      "dept": "Industrial Design Centre",
+      "agency": "DST",
+      "clientName": "Department of Science and Technology",
+      "clientType": "Government",
+      "nationality": "Indian",
+      "clientAddress": "Technology Bhavan, New Mehrauli Road, New Delhi 110016",
+      "contactPerson": "—",
+      "contactPhone": "—",
+      "contactEmail": "—",
+      "agreementType": "Standard Terms & Conditions",
+      "mouRequired": false,
+      "mouStatus": "Not required",
+      "duration": "3 Years",
+      "endDate": "31 Dec 2029",
+      "ethics": "Not Required",
+      "facilities": [],
+      "instituteResources": {
+        "additionalSpace": "nil",
+        "computingResources": "nil",
+        "equipmentFacilities": "nil",
+        "technicalStaff": "nil"
+      },
+      "coPis": [],
+      "coi": "No",
+      "brief": "VR modules that train mill workers to spot and handle fire hazards, tested with two Bhiwandi mills.",
+      "total": "₹36,00,000",
+      "balance": "—",
+      "allotted": "—",
+      "dealingStaff": "",
+      "dealingStaffEmail": "",
+      "dealingStaffPhone": "",
+      "staff": "",
+      "submittedAt": "8 Nov 2026",
+      "viewers": [
+        "PI",
+        "Co-PI"
+      ],
+      "coPiInvites": [],
+      "budgetLines": [
+        {
+          "label": "Equipment",
+          "amount": "₹10,00,000"
+        },
+        {
+          "label": "Non-Equipment",
+          "amount": "₹8,00,000"
+        },
+        {
+          "label": "Salary Component",
+          "amount": "₹12,00,000"
+        },
+        {
+          "label": "Overheads @ 20%",
+          "amount": "₹6,00,000"
+        },
+        {
+          "label": "Total",
+          "amount": "₹36,00,000"
+        }
+      ],
+      "commentLog": [],
+      "fictionalSeed": true,
+      "pendingWith": "hod",
+      "withSince": "8 Nov 2026"
     }
   ],
   "mous": [
@@ -1262,28 +1337,34 @@
           "at": "PI",
           "when": "2026-12-12T10:00:00.000Z",
           "note": "MOU team asked the PI"
+        },
+        {
+          "at": "MOU Team",
+          "when": "2026-12-14T10:00:00.000Z",
+          "note": "PI replied"
         }
       ],
       "projectCode": "",
       "projectTitle": "",
       "project": "—",
-      "guide": "(A4J7O2) Anirudha Joshi · Industrial Design Centre",
-      "piCode": "A4J7O2",
-      "pi": "Anirudha Joshi",
-      "status": "With PI",
-      "statusLabel": "With PI",
-      "pendingWith": "pi",
+      "guide": "(P22873) Amit Agrawal · Mechanical Engineering",
+      "piCode": "P22873",
+      "pi": "Amit Agrawal",
+      "status": "With MOU team",
+      "statusLabel": "With MOU team",
+      "pendingWith": "mou",
       "validity": "3 years",
       "value": "—",
       "remarks": "",
       "submittedAt": "7 Nov 2026",
       "history": [
         "Submitted to the MOU Team",
-        "MOU team asked the PI"
+        "MOU team asked the PI",
+        "PI replied to the MOU team"
       ],
       "commentLog": [
         {
-          "by": "Anirudha Joshi",
+          "by": "Amit Agrawal",
           "role": "pi",
           "text": "Submitting for MOU Team review.",
           "at": "7 Nov 2026"
@@ -1294,13 +1375,20 @@
           "text": "Acme wants the IP clause to give them sole rights to results from the student exchange. Is that acceptable, or should it stay joint?",
           "at": "12 Dec 2026",
           "kind": "clarify"
+        },
+        {
+          "by": "Amit Agrawal",
+          "role": "pi",
+          "text": "Keep it joint. Results from the student exchange are owned jointly; Acme gets first right to license.",
+          "at": "14 Dec 2026",
+          "kind": "reply"
         }
       ],
       "versions": [
         {
           "n": 1,
           "file": "Draft_MOU_Acme_Labs.docx",
-          "by": "Anirudha Joshi",
+          "by": "Amit Agrawal",
           "byRole": "pi",
           "at": "7 Nov 2026",
           "comment": "First draft — Acme asked for a 3-year term",
@@ -2431,10 +2519,10 @@
           "to": "2026-11-06",
           "type": "Earned Leave",
           "reason": "Extended weekend trip",
-          "status": "pending",
+          "status": "approved",
           "requestedAt": "2026-11-01",
-          "decidedAt": null,
-          "decidedBy": null
+          "decidedAt": "2026-11-02",
+          "decidedBy": "Anirudha Joshi"
         },
         {
           "id": "lr-jake-3",
@@ -2442,13 +2530,26 @@
           "to": "2026-11-19",
           "type": "Earned Leave",
           "reason": "Personal work",
-          "status": "pending",
+          "status": "approved",
           "requestedAt": "2026-11-09",
-          "decidedAt": null,
-          "decidedBy": null
+          "decidedAt": "2026-11-10",
+          "decidedBy": "Anirudha Joshi"
         }
       ],
-      "monthlyAttendance": []
+      "monthlyAttendance": [
+        {
+          "month": "2026-11",
+          "submittedOn": "2026-11-02",
+          "remarksByDate": {},
+          "status": "approved",
+          "decidedAt": "2026-11-03",
+          "decidedBy": "Anirudha Joshi",
+          "adminStatus": "admin",
+          "submittedToAdminAt": "2026-11-03",
+          "submittedToAdminBy": "Anirudha Joshi",
+          "adminFlags": []
+        }
+      ]
     },
     {
       "id": "seed-staff-posting-regular",
@@ -2827,20 +2928,24 @@
           "to": "2026-11-19",
           "type": "WFH",
           "reason": "Data analysis, no lab work that day",
-          "status": "pending",
+          "status": "approved",
           "requestedAt": "2026-11-10",
-          "decidedAt": null,
-          "decidedBy": null
+          "decidedAt": "2026-11-11",
+          "decidedBy": "Anirudha Joshi"
         }
       ],
       "monthlyAttendance": [
         {
           "month": "2026-11",
           "submittedOn": "2026-11-02",
-          "status": "pending",
-          "decidedAt": null,
-          "decidedBy": null,
-          "remarksByDate": {}
+          "status": "approved",
+          "decidedAt": "2026-11-03",
+          "decidedBy": "Anirudha Joshi",
+          "remarksByDate": {},
+          "adminStatus": "admin",
+          "submittedToAdminAt": "2026-11-03",
+          "submittedToAdminBy": "Anirudha Joshi",
+          "adminFlags": []
         }
       ]
     },
@@ -3094,20 +3199,24 @@
           "to": "2026-11-18",
           "type": "Earned Leave",
           "reason": "Family function, hometown",
-          "status": "pending",
+          "status": "approved",
           "requestedAt": "2026-11-08",
-          "decidedAt": null,
-          "decidedBy": null
+          "decidedAt": "2026-11-09",
+          "decidedBy": "Anirudha Joshi"
         }
       ],
       "monthlyAttendance": [
         {
           "month": "2026-11",
           "submittedOn": "2026-11-02",
-          "status": "pending",
-          "decidedAt": null,
-          "decidedBy": null,
-          "remarksByDate": {}
+          "status": "approved",
+          "decidedAt": "2026-11-03",
+          "decidedBy": "Anirudha Joshi",
+          "remarksByDate": {},
+          "adminStatus": "admin",
+          "submittedToAdminAt": "2026-11-03",
+          "submittedToAdminBy": "Anirudha Joshi",
+          "adminFlags": []
         }
       ]
     }

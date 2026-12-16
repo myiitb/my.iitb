@@ -2291,7 +2291,7 @@
     const notes = [];
     if (needsMou) notes.push('The agreement runs alongside: submit it to the MOU team from its page. The project moves on once it is signed.');
     el.innerHTML = UI.approvalThreadsHtml({
-      label: 'What happens after you submit', mainLabel: 'Proposal', stages, joinAt: deanAt,
+      label: 'Who approves this project', mainLabel: 'Project', stages, joinAt: deanAt,
       mou: needsMou ? { label: 'Agreement', nodes: [
         { name: 'You', role: 'Drafts and submits' },
         { name: (document.getElementById('fClientName').value || '').trim() || 'Client', role: 'Agrees the terms' },

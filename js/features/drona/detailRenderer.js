@@ -1276,7 +1276,7 @@
       const termsQaHtml = fieldHtml("Does this project follow IITB's standard terms and conditions?", stdTerms
         ? "Yes, this project follows IITB's standard terms and conditions. · " + UI.docLinkHtml("Read IITB's standard terms", 'iitb.std-terms') /* B13 */ +
           (isSeedLike ? '' : '<br>I agree to share them with the client.')
-        : 'No, my project requires an agreement.' + (/^(master|specific)/i.test(project.agreementType || '') ? ' (' + UI.escapeHtml(project.agreementType) + ')' : ''));
+        : 'No, my project follows an agreement.' + (/^(master|specific)/i.test(project.agreementType || '') ? ' (' + UI.escapeHtml(project.agreementType) + ')' : ''));
       // Kept whenever an MOU is linked, even on standard terms (old seed records such as DRP/045 have one).
       const agreementBlock = (stdTerms && !project.mouRequired) ? '' : `
           ${field('Do you have an agreement signed or in process for the project?', mouRequiredAns)}
@@ -1723,9 +1723,9 @@
     const draftedDefault = firstDraft ? ((people.find((p) => p.role === 'client') || {}).key || mine) : mine;
     const lineHtml = (name, label, chosen) => {
       const id = 'version' + name;
-      // Drafted by is the PI's only: the clients and "Me (PI)" — never co-PIs or Dean R&D (MOU-20, user 15 Dec).
+      // Drafted by is the PI's only: the clients and "You" — never co-PIs or Dean R&D (MOU-20, user 15 Dec).
       const people = allPeople.filter((p) => p.role === 'client' || (p.role === 'pi' && p.key === mine));
-      const short = (p) => !isTeam && p.key === mine ? 'Me (PI)' : shortName(p);
+      const short = (p) => !isTeam && p.key === mine ? 'You' : shortName(p);
       if (people.length > 6) {
         return `<div class="version-line"><label class="version-line-label" for="${id}">${label}</label>
           <select class="field-select" id="${id}" name="${id}">${people.map((p) => `<option value="${esc(p.key)}"${p.key === chosen ? ' selected' : ''}>${esc(p.label === p.name || p.role === 'dean' ? p.name : p.label + ' · ' + p.name)}</option>`).join('')}</select></div>`;

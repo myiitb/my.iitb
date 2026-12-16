@@ -1455,7 +1455,8 @@
         projects: list('projects').filter((p) => p.status === 'clarification' &&
             (clarifyEntryFor(p, session) || (p.pendingWith === 'pi' && !(p.clarify && p.clarify.asked))))
           .concat(pendingCoPiInvites(session.code)), // invited as co-PI on someone else's project (2026-11-17)
-        mous: list('mous').filter((m) => m.pendingWith === 'pi' || m.pendingWith === 'copi'),
+        // Only this PI's MOUs (sprint 15 Dec B1 bug fix: it counted every PI's, so MOU/2026/300 showed for the seed PI).
+        mous: list('mous').filter((m) => (m.pendingWith === 'pi' || m.pendingWith === 'copi') && isMouOwnerSide(m, 'pi')),
         ipr: list('ipr').filter((i) => i.pendingWith === 'pi'),
         staff: list('staff').filter((s) =>
           s.kind !== 'member' && (s.pendingWith === 'pi' || /clarification requested/i.test(s.status || ''))
@@ -2889,13 +2890,16 @@
       text: label + ' · ' + dayWord(days) };
   }
 
-  /** "Initiated 8 days ago · waiting with you for 3 days" (2026-11-24, user — AJ review B3 / B5): the date line of a
-   *  project To Do card and the meta under its chip. who: 'you' or a role word ("Head"). */
-  function projectDaysLine(p, who) {
+  /** "Received on 13 Dec 2026 (2 days ago)" (sprint 15 Dec A3, user R3-11): the date line of a project To Do card —
+   *  the day it reached you, on the prototype's clock (attendanceTodayKey). Only the To Dos use it; chips and status
+   *  lines keep both counts (PRJ-34). */
+  function projectDaysLine(p) {
     const w = waitingInfo('projects', p);
     if (!w || w.withDays == null) return '';
-    const dw = (n) => n + (n === 1 ? ' day' : ' days');
-    return 'Initiated ' + dw(w.initDays) + ' ago · waiting with ' + (who || 'you') + ' for ' + dw(w.withDays);
+    const on = new Date(attendanceTodayKey() + 'T12:00:00');
+    on.setDate(on.getDate() - w.withDays);
+    const label = on.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    return 'Received on ' + label + ' (' + w.withDays + (w.withDays === 1 ? ' day' : ' days') + ' ago)';
   }
 
   /* Hiring (Phase 4, 2026-11-12): every status that waits on someone counts days from when that status began

@@ -317,7 +317,7 @@
       <div class="list-row${card ? ' todo-card' : ''}">
         <div class="list-text">
           <p class="list-title">${UI.escapeHtml(title)}${opts.tag ? ` <span class="ph-tag">${UI.escapeHtml(opts.tag)}</span>` : ''}</p>
-          ${subText || !card ? `<p class="list-sub"${card && subText ? ` title="${UI.escapeHtml(subText)}"` : ''}>${UI.escapeHtml(subText)}</p>` : ''}
+          ${subText || !card ? `<p class="list-sub${card && opts.quote ? ' is-quote' : ''}"${card && subText ? ` title="${UI.escapeHtml(subText)}"` : ''}>${UI.escapeHtml(subText)}</p>` : ''}
           ${card && dateText ? `<p class="list-date">${UI.escapeHtml(dateText)}</p>` : ''}
         </div>
         ${action}
@@ -340,7 +340,10 @@
    * store reminders) — each app builds its items once; its tab card and Today read the same list.
    * Entry rows (Hire new staff, Open hub) are never Today items. Under 5 → one row each; 5+ → chunk by type. */
   // FAR window — placeholder dates until the real calendar exists.
-  const FAR_WINDOW = { opens: '2026-11-09', autoSubmits: '2026-12-10' };
+  // 1–10 Dec (user 16 Dec): outside the prototype's date, so the FAR and promotion To Dos stay off screen (sprint A6).
+  const FAR_WINDOW = { opens: '2026-12-01', autoSubmits: '2026-12-10' };
+  function protoToday() { return MyIITB.State.attendanceTodayKey ? MyIITB.State.attendanceTodayKey() : new Date().toISOString().slice(0, 10); }
+  function inWindow(opens, closes) { const t = protoToday(); return t >= opens && t <= closes; }
   function farDateLabel(k) {
     const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const a = String(k).split('-').map(Number);
@@ -373,10 +376,11 @@
   // active, no date window (user, 10 Dec).
   // Who sees it (user, 10 Dec): the PI (Anirudha Joshi, a Professor) applies for a chair professorship; the Co-PI
   // (new faculty) for a promotion; the Head and the Dean see neither.
-  const PROMOTION_WINDOW = { closes: '2027-01-15' };
+  const PROMOTION_WINDOW = { opens: '2026-12-01', closes: '2026-12-10' };   // shown only inside it (user 16 Dec)
   const PRAGATI_URL = 'https://pragati.iitb.ac.in/b/mlauth/';   // Pragati sign-in (user, 10 Dec)
   function promotionRow() {
     if (['pi', 'copi'].indexOf(currentRoleId) === -1) return null;
+    if (!inWindow(PROMOTION_WINDOW.opens, PROMOTION_WINDOW.closes)) return null;
     // Same sentence as the Profile line (LIST-27, user 10 Dec); the button just says Apply.
     const what = currentRoleId === 'pi' ? 'Chair Professorship' : 'Promotion';
     return { title: 'You can apply for ' + what + ' till ' + longDateLabel(PROMOTION_WINDOW.closes), verb: 'Apply', sub: '',
@@ -408,7 +412,7 @@
     const plural = (k, one) => k + ' ' + (k === 1 ? one : one + 's');
     const queued = {};
     const mark = (id) => { if (id) queued[id] = true; };
-    const autoNote = currentRoleId === 'hod' ? ' · approved automatically in 3 days' : '';
+    const autoNote = currentRoleId === 'hod' ? ' · auto-approved in 3 days' : '';
     // Approver queues → To Do.
     (q.projects || []).forEach((p) => {
       mark(p.id); mark(p.code);
@@ -427,13 +431,16 @@
       const clarSub = p.status === 'clarification' || p.status === 'returned-to-hod' ? asker + ' asked: ' + (c.question || '')
         : answeredBy.length ? answeredBy.map((a) => a.name + ' replied: ' + a.answer).join(' · ')
         : c.answer ? (c.answeredBy === 'hod' ? 'Head' : (p.pi || 'PI')) + ' replied: ' + c.answer : '';
-      const days = MyIITB.State.projectDaysLine(p, 'you') + autoNote;
+      // Sprint 15 Dec A2–A4 (user R3-3/4, R3-9–11, R3-15): "Co-PI invite received" / "<title> awaiting approval",
+      // "<Type> project by Prof <PI>", date line "Received on <date> (<n> days ago)" (+ the Head's auto-approval).
+      const days = MyIITB.State.projectDaysLine(p) + (clarTitle || invite ? '' : autoNote);
+      const byLine = (p.typeLabel || 'Project').replace(/ project$/i, '') + ' project by Prof ' + String(p.pi || '').replace(/^Prof\.? /, '');
       items.push({ bucket: 'todo', type: invite ? 'invite' : clarTitle ? 'q-clarify' : 'q-project', rank: 0,
         verb: invite ? 'View' : p.status === 'clarification' ? 'Reply' : 'Review', groupVerb: invite ? 'View' : 'Review', name: p.title,
-        title: invite ? (p.pi || 'A PI') + ' invited you to be co-PI' : clarTitle || 'New project — ' + p.title,
-        sub: invite ? inviteSub(p, inv) : clarSub || (p.typeLabel || 'Project') + ' · ' + (p.pi || ''),
+        title: invite ? 'Co-PI invite received' : clarTitle || p.title + ' awaiting approval',
+        sub: invite ? inviteSub(p, inv) : clarSub || byLine,
         href: MyIITB.ROOT + 'drona/projects/?id=' + encodeURIComponent(p.id || p.code), opts: { openProject: p.id || p.code, date: days || undefined },
-        groupTitle: (k) => invite ? plural(k, 'invite') + ' received' : clarTitle ? plural(k, 'clarification') + ' on projects' : plural(k, 'new project') + ' to approve', groupHref: MyIITB.ROOT + 'drona/?view=projects' });
+        groupTitle: (k) => invite ? plural(k, 'co-PI invite') + ' received' : clarTitle ? plural(k, 'clarification') + ' on projects' : plural(k, 'new project') + ' awaiting approval', groupHref: MyIITB.ROOT + 'drona/?view=projects' });
     });
     // Projects held at Dean until their MOU is signed (2026-11-10) — the MOU that holds one up goes first.
     const State = MyIITB.State;
@@ -755,8 +762,8 @@
     const WITH = { copi: 'co-PIs', hod: 'Head', dean: 'Dean', mou: 'MOU Team', legal: 'Lawyers', client: 'the client', office: 'R&D office' };
     const withWhom = (r) => WITH[r.pendingWith] || String(r.statusLabel || r.status || '').replace(/^Waiting (at|for) /i, '').replace(/'s approval$/i, '');
     const openP = (p) => ({ href: MyIITB.ROOT + 'drona/projects/?id=' + encodeURIComponent(p.id), opts: { openProject: p.id } });
-    // Date line of a project To Do (B3, 2026-11-24): "Initiated N days ago · waiting with you for M days".
-    const daysOpts = (p) => Object.assign({ openProject: p.id }, State.projectDaysLine ? { date: State.projectDaysLine(p, 'you') || undefined } : {});
+    // Date line of a project To Do (sprint 15 Dec A3): "Received on <date> (<n> days ago)".
+    const daysOpts = (p) => Object.assign({ openProject: p.id }, State.projectDaysLine ? { date: State.projectDaysLine(p) || undefined } : {});
     const openM = (m) => ({ href: MyIITB.ROOT + 'drona/mous/?type=mou&id=' + encodeURIComponent(m.id), opts: { openKind: 'mou', openId: m.id } });
 
     // Every notification: { type, rank (0 action · 1 my reminder · 2 others), action label | null, one-row text, group text }.
@@ -766,11 +773,13 @@
     // ---- Actions (your move)
     {
       (State.pendingCoPiInvites ? State.pendingCoPiInvites(code) : []).forEach((p) => add({ type: 'invite', rank: 0, verb: 'View', name: p.title,
-        title: (p.pi || 'A PI') + ' invited you to be co-PI', sub: inviteSub(p, State.coPiInviteFor(p, code)), ...openP(p), opts: daysOpts(p) }));
-      // An invited co-PI asked a question before deciding (2026-11-17) — the PI's move.
+        title: 'Co-PI invite received', sub: inviteSub(p, State.coPiInviteFor(p, code)), ...openP(p), opts: daysOpts(p) }));
+      // An invited co-PI asked a question before deciding (2026-11-17) — the PI's move. Sprint 15 Dec A1 (R1-1):
+      // "<name> has asked a question", then 'On <record>: "<their words>"' (up to 2 lines, NAV-16).
       projects.filter((p) => p.piCode === code).forEach((p) => (State.openCoPiQuestions ? State.openCoPiQuestions(p) : []).forEach((i) => add({
         type: 'copiq', rank: 0, verb: 'Reply', name: p.title,
-        title: (i.name || 'An invited co-PI') + ' asked about ' + p.title, sub: 'They decide on your co-PI invite after your reply', ...openP(p) })));
+        title: (i.name || 'An invited co-PI') + ' has asked a question', sub: 'On ' + p.title + ': “' + ((i.question && i.question.text) || '') + '”',
+        ...openP(p), opts: { openProject: p.id, quote: true } })));
     }
     // A co-PI declined (2026-11-22, user — Drona 2.1): the PI goes on without them.
     projects.filter((p) => p.status === 'copi-declined' && p.piCode === code).forEach((p) => {
@@ -850,7 +859,7 @@
 
     // Chunk titles for 2+ of a type.
     const GROUP = {
-      invite: (n) => plural(n, 'invite') + ' received',
+      invite: (n) => plural(n, 'co-PI invite') + ' received',
       copiq: (n) => plural(n, 'question') + ' from invited co-PIs',
       copideclined: (n) => plural(n, 'project') + ' where a co-PI declined',
       asked: (n) => plural(n, 'question') + (asCoPi ? ' waiting for the PI' : ' waiting for your reply'),
@@ -1267,7 +1276,7 @@
     return appletCardHtml({ title: 'Faculty portal', icon: ICONS.missing, href: MyIITB.ROOT + 'faculty-portal/?view=profile',
       // Promotion first while it is open and not submitted (NAV-27); FAR opens Previous year reports (LIST-23).
       preRows: (promo ? listRow(promo.title, promo.sub, promo.href, null, { actionLabel: promo.verb, todoCard: true, newTab: true }) : '') +
-        listRow('Faculty Self Assessment window is open', 'Auto-submits on ' + farDateLabel(FAR_WINDOW.autoSubmits), MyIITB.ROOT + 'faculty-portal/?view=reports', null, { actionLabel: 'Start', todoCard: true }) +
+        (inWindow(FAR_WINDOW.opens, FAR_WINDOW.autoSubmits) ? listRow('Faculty Self Assessment window is open', 'Auto-submits on ' + farDateLabel(FAR_WINDOW.autoSubmits), MyIITB.ROOT + 'faculty-portal/?view=reports', null, { actionLabel: 'Start', todoCard: true }) : '') +
         listRow('New course added', 'DE 804 · Qualitative Design Research Methods', MyIITB.ROOT + 'faculty-portal/?view=teaching', null, { reminder: true, pill: 'Update', pillTone: 'active' }) +
         listRow('Student mentees identified', 'Faculty Advising', MyIITB.ROOT + 'faculty-portal/?view=services#to-the-institute', null, { reminder: true, pill: 'Update', pillTone: 'active' }) });
   }
