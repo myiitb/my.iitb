@@ -28,7 +28,7 @@
       ],
       order: 'overhead-after-total',
       ohLabel: 'Overheads',
-      ohBasis: 'Overheads are added on all four heads. 70% goes to IRCC; the other 30% is split between the PIs and their departments by RDF share.',
+      ohBasis: 'Overheads are calculated on all heads. 70% goes to IRCC, 15% goes to the PIs and 15% goes to departments.',
       showAwayDeclaration: true
     },
     consultancy: {
@@ -42,8 +42,7 @@
       // Funds layout (2026-11-19, user): the charges block shows only what the client pays — overheads fixed at
       // 20%, with what they are charged on as meta. The 30% institute share on fees shows in the breakdown.
       ohLabel: 'Overheads 20%',
-      ohOn: '20% of project staff and operational expenses',
-      ohBasis: 'Overheads are added on staff and operational expenses. With 30% of the fees, they go to IRCC, the departments and the institute.',
+      ohBasis: 'Overheads are calculated on staff and operational expenses. With 30% of the fees, they go to IRCC, the departments and the institute.',
       fixedOh: true, // rate fixed at 20%, no rate box or reason (2026-11-19, user)
       showAwayDeclaration: false
     }
@@ -56,6 +55,7 @@
     rnd_grant: 'R&D Grant',
     healthcare: 'Health Care Initiative',
     student_project: 'Student Project',
+    scpp: 'SCPP',
     other: 'Other'
   };
 
@@ -763,9 +763,6 @@
   function updateAgreementState() {
     // Standard terms: no MOU and no Agreement step. A separate agreement: the Agreement step asks about the MOU.
     const needsAgreement = getAgreementType() === 'separate';
-    // Yes shows the share tick (PRJ-9, user 16 Dec); Internal / Seed Grant answers Yes for the PI and has no client.
-    const tick = document.getElementById('stdTermsTick');
-    if (tick) tick.hidden = getAgreementType() !== 'standard' || isSeedLike();
     renderStepper();
     if (!needsAgreement) {
       mouHasActive = '';
@@ -825,6 +822,7 @@
       delete standardRadio.dataset.auto;
       updateAgreementState();
     }
+    syncAmat(); // the Applied Materials check survives a type change
   }
 
   function isSeedGrantSubType() {
@@ -867,6 +865,29 @@
     applyCoPiAnswer();
   }
 
+  // SCPP's rule line under the Internal category (BRD note, user 17 Dec).
+  function syncInternalTypeHint() {
+    const hint = document.getElementById('internalTypeHint');
+    if (hint) hint.hidden = !(currentType === 'internal' && (document.getElementById('fInternalType') || {}).value === 'scpp');
+  }
+
+  // Applied Materials (AMAT) is a check on the client, not a question (BRD note, user 17 Dec): with AMAT as a client,
+  // standard terms are greyed out and the hint says an agreement and a project-specific two-way NDA are needed.
+  function clientIsAmat() {
+    return [...document.querySelectorAll('#fClientName, [id^="fInstName"]')]
+      .some((el) => /applied\s+materials|\bamat\b/i.test(el.value || ''));
+  }
+  function syncAmat() {
+    const amat = !isSeedLike() && clientIsAmat();
+    const yes = document.querySelector('input[name="fAgreementType"][value="standard"]');
+    const hint = document.getElementById('amatHint');
+    if (hint) hint.hidden = !amat;
+    if (!yes || isSeedLike()) return;
+    yes.disabled = amat;
+    yes.closest('.radio-option').classList.toggle('is-soon', amat);
+    if (amat && yes.checked) { yes.checked = false; updateAgreementState(); }
+  }
+
   function applyTypeUi() {
     // Changing type keeps an entered Final total (2026-11-11, user): it trickles into the new
     // type's heads instead of being wiped, so no "figures were reset" notice is needed.
@@ -874,10 +895,7 @@
     currentType = (document.querySelector('input[name="fType"]:checked') || {}).value || 'sponsored';
     const seedLike = isSeedLike();
     document.getElementById('fInternalType').hidden = currentType !== 'internal'; // inline reveal under the types (UI-60)
-    // Additional documents examples by type (PRJ-14, user 15 Dec): Sponsored a sanction letter, Consultancy a party letter.
-    const more = document.getElementById('projSupportMore');
-    if (more) more.textContent = currentType === 'sponsored' ? '— sanction letter, scope of work, or an email screenshot'
-      : currentType === 'consultancy' ? '— party letter, scope of work, or an email screenshot' : '(optional)';
+    syncInternalTypeHint();
     applyClientLockState(seedLike);
     applyAgreementLockState(seedLike);
     applyDepartmentDefault();
@@ -1399,13 +1417,15 @@
     // Consultancy (2026-11-19, user): overheads are fixed — no rate box, just "Total overheads".
     const rateWrap = document.getElementById('ohRateWrap');
     if (rateWrap) rateWrap.hidden = !!cfg.fixedOh;
-    // Funds layout (2026-11-19, user): what the overheads are charged on (consultancy) and one line on where they go.
+    // Funds layout (2026-11-19, user): one line under Overheads: what they are charged on and where they go (user 17 Dec).
     const onNote = document.getElementById('ohOnNote');
-    if (onNote) { onNote.textContent = cfg.ohOn || ''; onNote.hidden = !cfg.ohOn; }
-    const basis = document.getElementById('ohBasisLine');
-    if (basis) basis.textContent = cfg.ohBasis || '';
+    if (onNote) { onNote.textContent = cfg.ohBasis || ''; onNote.hidden = !cfg.ohBasis; }
     const gstLabel = document.getElementById('gstLabelText');
     const govt = isGovtClient();
+    // Upload examples (PRJ-14, user 17 Dec): a Government client or Sponsored a sanction letter, other Consultancy a party letter.
+    const more = document.getElementById('projSupportMore');
+    if (more) more.textContent = isSeedLike() ? '(optional)'
+      : '— ' + (currentType === 'consultancy' && !govt ? 'party letter' : 'sanction letter') + ', scope of work, or an email screenshot';
     if (gstLabel) gstLabel.textContent = 'GST 18%';
     const gstRow = document.getElementById('gstRow');
     if (gstRow) gstRow.style.display = govt ? 'none' : '';
@@ -1724,7 +1744,7 @@
       // Ledger columns (2026-11-17, user): × · sub-head · sub-head amount (inner column) · the head's column left empty.
       '<div class="budget-subhead-row">' +
         '<button type="button" class="inventor-remove" data-sub-remove data-row-index="' + rowIndex + '" data-sub-index="' + si + '" aria-label="Remove"' + (row.subHeads.length <= 1 ? ' disabled' : '') + '>×</button>' +
-        '<select class="field-input" data-sub-select data-row-index="' + rowIndex + '" data-sub-index="' + si + '">' +
+        '<select class="field-select" data-sub-select data-row-index="' + rowIndex + '" data-sub-index="' + si + '">' +
           subHeadOptionsHtml(row, sh.label) +
         '</select>' +
         '<input class="field-input b-amount" type="text" inputmode="numeric" autocomplete="off" value="' + formatInr(sh.amount) + '" data-sub-amount data-row-index="' + rowIndex + '" data-sub-index="' + si + '">' +
@@ -1733,9 +1753,9 @@
     ).join('');
   }
 
-  // Equipment / Non-Equipment / Salary Component render as zebra-striped rows inside one shared
+  // Equipment / Non-Equipment / Salary Component render as rows with a thin line between them inside one shared
   // band (same table-list language as the Seed Grant Base/Extended blocks), not as three separate
-  // cards — each row can still expand in place to show its own nested, independently-striped
+  // cards — each row can still expand in place to show its own nested
   // sub-head rows.
   function renderBudgetRows() {
     const container = document.getElementById('budgetRows');
@@ -1926,9 +1946,6 @@
 
       if (!getAgreementType()) {
         missing.push({ label: "Does this project follow IITB's standard terms and conditions?", el: document.getElementById('agreementRadioGroup') });
-      }
-      else if (getAgreementType() === 'standard' && !document.getElementById('fStdTermsShare').checked) {
-        missing.push({ label: 'I agree to share the IITB standard terms and conditions with the client', el: document.getElementById('fStdTermsShare') });
       }
       // An agreement needs nothing more (PRJ-10, user 15 Dec): a link, or a new one with an optional draft.
     }
@@ -2221,8 +2238,6 @@
     if (n === 5) revealFinancialSection();
     const nav = document.getElementById('stepNav');
     if (nav) nav.hidden = n === 5;
-    const back = document.getElementById('stepBackBtn');
-    if (back) back.hidden = n === list[0];
     const errs = document.getElementById('stepErrors');
     if (errs && !(opts && opts.keepErrors)) { errs.hidden = true; errs.innerHTML = ''; }
     renderStepper();
@@ -2248,6 +2263,7 @@
     const list = stepList();
     const i = list.indexOf(currentStep);
     if (i > 0) showStep(list[i - 1]);
+    else location.href = MyIITB.ROOT + 'drona/?view=projects'; // step 1: Back leaves; the draft is already saved
   }
   function wireSteps() {
     document.getElementById('stepNextBtn').addEventListener('click', nextStep);
@@ -2471,7 +2487,7 @@
       legalContacts: isSeedLike() ? [] : readLegalContacts(),
       industryRequest: !isSeedLike() && document.getElementById('fIndustryReq').value !== 'none' ? document.getElementById('fIndustryReq').value : '',
       agreementType: isSeedLike() ? 'Standard Terms & Conditions' : (agreementMap[agreementKey] || '—'),
-      stdTermsAgreed: !isSeedLike() && agreementKey === 'standard' && document.getElementById('fStdTermsShare').checked ? true : undefined, // the share tick (PRJ-9)
+      stdTermsAgreed: !isSeedLike() && agreementKey === 'standard' ? true : undefined, // the Yes itself says it (PRJ-9)
       mouRequired,
       mouStatus,
       duration: durationLabel(),
@@ -2591,7 +2607,7 @@
     return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
   }
 
-  function saveDraft(manual) {
+  function saveDraft(quiet) {
     if (submitted || restoring) return;
     const State = MyIITB.State;
     if (!draftId) {
@@ -2618,19 +2634,19 @@
       form: draftSnapshot()
     });
     showDraftBand();
+    if (!quiet && MyIITB.Toast) MyIITB.Toast.show('Draft saved. You’ll find it in Projects.');
   }
 
-  /** Draft band (2026-11-23, user): Delete draft + Save draft appear together once a field is filled. */
+  /** Footer Delete (UI-36, user 18 Dec): shows once a field is filled. */
   function showDraftBand() {
-    const band = document.getElementById('draftBarIdle');
-    if (band) band.hidden = false;
+    document.querySelectorAll('.js-delete-draft').forEach((b) => { b.hidden = false; });
   }
 
   function scheduleAutosave() {
     if (submitted || restoring) return;
     showDraftBand();
     clearTimeout(autosaveTimer);
-    autosaveTimer = setTimeout(() => { autosaveTimer = null; saveDraft(false); }, 800);
+    autosaveTimer = setTimeout(() => { autosaveTimer = null; saveDraft(); }, 800);
   }
 
   function deleteDraft() {
@@ -2638,6 +2654,7 @@
     if (draftId) MyIITB.State.remove('projectDrafts', draftId);
     draftId = null;
     submitted = true; // stop autosave from recreating it on the way out
+    if (MyIITB.Toast) MyIITB.Toast.hide();
     location.href = MyIITB.ROOT + 'drona/?view=projects';
   }
 
@@ -2648,17 +2665,13 @@
     root.addEventListener('change', scheduleAutosave);
     root.addEventListener('input', scheduleAutosave);
     root.addEventListener('click', (e) => {
-      if (e.target.closest('#projectSaveBar')) return; // Save / Delete draft are not edits
+      if (e.target.closest('#projectSaveBar')) return; // Delete is not an edit
       if (e.target.closest('button, .typeahead-results, .chip')) scheduleAutosave();
     });
-    document.getElementById('saveDraftBtn').addEventListener('click', () => {
-      clearTimeout(autosaveTimer);
-      saveDraft(true);
-    });
-    // Delete draft deletes at once — no confirm step (user, 2026-11-20).
-    document.getElementById('deleteDraftBtn').addEventListener('click', deleteDraft);
+    // Delete deletes at once — no confirm step (user, 2026-11-20).
+    document.querySelectorAll('.js-delete-draft').forEach((b) => b.addEventListener('click', deleteDraft));
     window.addEventListener('pagehide', () => {
-      if (autosaveTimer && !submitted) { clearTimeout(autosaveTimer); saveDraft(false); }
+      if (autosaveTimer && !submitted) { clearTimeout(autosaveTimer); saveDraft(true); }
     });
   }
 
@@ -2721,6 +2734,7 @@
     updateAgreementState();
     // Drafts from before 15 Dec answered Yes / No: the link (if any) comes back; anything else reopens as a new agreement.
     if (getAgreementType() === 'separate') { renderMouContext(); setVal('fMouLink'); syncMouLink(); }
+    syncAmat();
     const coiYes = toggleActiveVal('coiToggle') === 'yes';
     document.getElementById('coiReasonField').hidden = !coiYes;
     // Ethics by committee (PRJ-13, 2026-12-10): tick what the draft had (older A / B drafts reopen unanswered).
@@ -2788,7 +2802,12 @@
       document.getElementById('fInternalType').addEventListener('change', () => {
         applyDepartmentDefault();
         applyCoPiVisibility();
+        syncInternalTypeHint();
       });
+      // Applied Materials check (BRD note, user 17 Dec): re-run as client names are typed or picked.
+      ['input', 'change'].forEach((ev) => document.getElementById('newProjectRoot').addEventListener(ev, (e) => {
+        if (/^(fClientName|fInstName\d+)$/.test(e.target.id || '')) syncAmat();
+      }));
       document.getElementById('fDepartment').addEventListener('change', renderCoPiChips);
       document.getElementById('fDepartment').addEventListener('change', renderApprovalChain);
       // Threads follow the agreement, MOU and ethics answers too (PRJ-3, 2026-12-07).

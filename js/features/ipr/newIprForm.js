@@ -235,7 +235,7 @@
   const iprFormEl = document.getElementById('iprForm');
   const draft = MyIITB.FormDraft.attach({
     form: iprFormEl, mount: iprFormEl.closest('main') || iprFormEl.parentNode, collection: 'iprDrafts', kind: 'ipr', heading: 'New IPR',
-    title: () => document.getElementById('iprTitle').value.trim(), afterDelete: MyIITB.ROOT + 'drona/ipr/'
+    title: () => document.getElementById('iprTitle').value.trim(), afterDelete: MyIITB.ROOT + 'drona/ipr/', deleteBefore: document.getElementById('iprSubmitBtn'), savedIn: 'You’ll find it in IPR.'
   });
 
   document.getElementById('iprForm').addEventListener('submit', (e) => {

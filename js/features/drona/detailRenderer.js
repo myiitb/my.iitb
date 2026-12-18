@@ -244,8 +244,9 @@
       return breakdownBox(provisionalOhShares(project, oh).map((r) =>
         shareRow((r.label === 'IRCC' || /^[DR]DF/.test(r.label) ? r.label : 'DDF · ' + r.label) + (r.parent && r.parentPct != null ? ' · ' + r.parentPct + '% of DDF' : ''), r.amount)).join(''));
     };
-    const ohBasis = sponsored ? 'Overheads are added on all four heads. 70% goes to IRCC; the other 30% is split between the PIs and their departments by RDF share.'
-      : consult ? 'Overheads are added on staff and operational expenses. With 30% of the fees, they go to IRCC, the departments and the institute.' : '';
+    const ohBasis = sponsored ? 'Overheads are calculated on all heads. 70% goes to IRCC, 15% goes to the PIs and 15% goes to departments.'
+      : consult ? 'Overheads are calculated on staff and operational expenses. With 30% of the fees, they go to IRCC, the departments and the institute.' : '';
+    const basisNote = ohBasis ? `<span class="oh-on-note">${UI.escapeHtml(ohBasis)}</span>` : ''; // under Overheads, as on the form (user 17 Dec)
     let breakdownHtml = '';
     // Ledger (2026-11-17, user): saved as 'Head — Sub' lines then 'Head (subtotal)'. Show the head first with
     // its total in the right column, and its sub-heads under it with their amounts one column in.
@@ -287,7 +288,7 @@
       let divider = '';
       if (/^overhead/i.test(l.label || '') && !pastHeads) {
         pastHeads = true;
-        divider = '<hr class="budget-divider">' + (ohBasis ? `<p class="oh-basis">${UI.escapeHtml(ohBasis)}</p>` : '');
+        divider = '<hr class="budget-divider">';
       }
       // The breakdown closes the charges block — right after GST, else (no GST) just before any total line.
       const isTotalLine = isGrand || /total/i.test(l.label || '') && pastHeads && !/^overhead/i.test(l.label || '');
@@ -303,14 +304,13 @@
         // DDF by RDF share with the parent department first, when the project saved its shares (PRJ-20, 10 Dec).
         const c = MyIITB.State.consultancyShares(budgetLineAmount(project, /^fees( \(subtotal\))?$/i), parseInrAmount(l.amount), project.ddfDepts || project.ddfDept || project.dept,
           Array.isArray(project.rdfShares) && project.rdfShares.length ? { people: project.rdfShares, piDept: project.piDept || '', parentPct: project.ddfParentPct } : null);
-        const onNote = `<span class="budget-cprn-note">20% of project staff and operational expenses</span>`;
         const box = breakdownBox('<p class="oh-shares-title">Includes the institute’s 30% share of the fees</p>' +
           c.summary.map((r) => shareRow(r.label + (r.parent && r.parentPct != null ? ' · ' + r.parentPct + '% of DDF' : ''), r.amount, r.title)).join(''));
-        return `${divider}<div class="budget-row view-budget-row"><span class="b-label">Overheads 20% ${onNote}${note ? ' ' + note : ''}</span><span class="d-value">${UI.escapeHtml(l.amount || '—')}</span></div>${box}`;
+        return `${divider}<div class="budget-row view-budget-row"><span class="b-label">Overheads 20%${basisNote}${note ? ' ' + note : ''}</span><span class="d-value">${UI.escapeHtml(l.amount || '—')}</span></div>${box}`;
       }
       const shares = sponsored && /^overhead/i.test(l.label || '') ? ohShareRows(parseInrAmount(l.amount)) : '';
       return `${lead}${divider}<div class="budget-row view-budget-row${isGrand ? ' grand-total' : ''}">
-        <span class="b-label">${UI.escapeHtml(l.label || '—')}${note ? ' ' + note : ''}</span>
+        <span class="b-label">${UI.escapeHtml(l.label || '—')}${/^overhead/i.test(l.label || '') ? basisNote : ''}${note ? ' ' + note : ''}</span>
         <span class="d-value">${UI.escapeHtml(l.amount || '—')}</span>
       </div>${shares}`;
     }).join('') + breakdownHtml;
@@ -1275,8 +1275,8 @@
       // Old records keep their Master / Specific label after the No.
       const stdTerms = isSeedLike || /standard/i.test(project.agreementType || '');
       const termsQaHtml = fieldHtml("Does this project follow IITB's standard terms and conditions?", stdTerms
-        ? "Yes, this project follows IITB's standard terms and conditions. · " + UI.docLinkHtml("Read IITB's standard terms", 'iitb.std-terms') /* B13 */ +
-          (isSeedLike ? '' : '<br>I agree to share them with the client.')
+        ? (isSeedLike ? 'Yes, this project follows ' : 'Yes, I agree to share ') + UI.docLinkHtml("IITB's standard terms and conditions", 'iitb.std-terms') /* B13 */ +
+          (isSeedLike ? '.' : ' with the client.')
         : 'No, my project follows an agreement.' + (/^(master|specific)/i.test(project.agreementType || '') ? ' (' + UI.escapeHtml(project.agreementType) + ')' : ''));
       // Kept whenever an MOU is linked, even on standard terms (old seed records such as DRP/045 have one).
       const agreementBlock = (stdTerms && !project.mouRequired) ? '' : `

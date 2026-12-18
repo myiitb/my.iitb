@@ -292,7 +292,7 @@
   gap: var(--space-2);
   width: fit-content;
   max-width: 100%;
-  border: none;
+  border: 1px solid transparent; /* keeps its height equal to the outlined button */
   background: var(--teal-500);
   color: #ffffff;
   font-family: inherit;
@@ -876,13 +876,13 @@ table.data-table {
 
 /* Spacing ladder (UI-60, 2026-12-08, user — ESTEM view): space comes from the container, never from the element inside
    it. Label → answer 8 px (the label's 4 + the field's 4 gap); answer → hint 4 px. Field → field 24 px, single or
-   paired; fields side by side 32 px. View (records.css) uses the same steps, so lines don't move between Edit and View. */
+   paired; fields side by side 24 px. View (records.css): label → value 4, rows 16, columns 24 (Abhikalpa, user 17 Dec). */
 /* A row of fields: the row carries the 24 px, the fields inside carry none. Fields that stack (narrow screens, a third
    field) are 24 px apart; a note under the row (.row-meta, spans both columns) sits 4 px under it. */
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-5) var(--space-6);
+  gap: var(--space-5);
   margin-bottom: var(--space-5);
 }
 
@@ -956,6 +956,16 @@ table.data-table {
   outline: none;
 }
 
+/* Control heights (Abhikalpa size.md / size.sm, user 17 Dec): 40 px in forms and on records … */
+.field-input, .field-select, .btn-outline, .btn-primary, .btn-accept, .btn-reject, .btn-clarify { min-height: var(--control-md); }
+.btn-outline, .btn-primary { justify-content: center; }
+/* … 32 px in table rows, toolbars, filters, budget rows and landing items. */
+:is(table, .toolbar, .list-row, .cf-filters, .pa-filter, .pa-hist-filters, .table-pager-size, .budget-row, .budget-subhead-row, .seed-row, .budget-currency, .card .todo-actions)
+  :is(.field-input, .field-select, .btn-outline, .btn-primary, .btn-accept, .btn-reject, .btn-clarify, .file-upload-control) {
+  min-height: var(--control-sm); padding-top: var(--space-1); padding-bottom: var(--space-1); }
+:is(table, .toolbar) .file-upload-control { padding: 0; }
+.btn-pill { min-height: var(--control-sm); padding-top: var(--space-1); padding-bottom: var(--space-1); }
+
 .field-input:focus,
 .field-select:focus,
 .field-textarea:focus {
@@ -966,13 +976,25 @@ table.data-table {
 .field-input:disabled,
 .field-select:disabled,
 .field-textarea:disabled {
-  background: var(--gray-50);
+  background-color: var(--gray-50);
   color: var(--gray-400);
   border-color: var(--gray-100);
   cursor: not-allowed;
 }
 
 .field-textarea { min-height: 5.5rem; resize: vertical; }
+
+/* Dropdowns draw their own chevron, 12 px in from the right edge like the text on the left (the browser's sat against
+   the border); the text keeps clear of it. Rules on a select use background-color, never the shorthand (user 17 Dec). */
+.field-select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%231e1f24' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--space-3) center;
+  background-size: 1rem 1rem;
+  padding-right: calc(var(--space-3) + 1rem + var(--space-2));
+}
 
 .radio-option.is-locked {
   opacity: 0.55;
@@ -1122,7 +1144,7 @@ table.data-table {
 .toggle-btn {
   appearance: none; border: 1px solid var(--gray-200); background: var(--gray-50);
   color: var(--gray-400); font-family: inherit; font-size: var(--text-body1); line-height: var(--lh-compact-heading); font-weight: 600;
-  padding: 0 var(--space-4); height: 2.25rem; border-radius: var(--radius-md); cursor: pointer;
+  padding: 0 var(--space-4); height: var(--control-md); border-radius: var(--radius-md); cursor: pointer;
 }
 
 .toggle-btn.active { background: var(--teal-500); border-color: var(--teal-500); color: #fff; }
@@ -1262,12 +1284,12 @@ table.data-table {
 
 .amount-field input { text-align: right; }
 
-/* Upload field = Figma Drona template 1179:1915 (2026-11-23, user), sized like our other fields (36 px tall, 12 px text): grey-50 with a grey-300 border,
+/* Upload field = Figma Drona template 1179:1915 (2026-11-23, user), sized like our other fields (40 px tall): grey-50 with a grey-300 border,
    radius 8; the button is a 114 px teal-300 block on the right with dark medium text and the upload icon. */
 .file-upload-control {
   display: flex;
   align-items: stretch;
-  min-height: 2.25rem;
+  min-height: var(--control-md);
   border: 1px solid var(--gray-300);
   border-radius: var(--radius-sm, 8px);
   background: var(--gray-50);
@@ -1329,7 +1351,7 @@ table.data-table {
   gap: var(--space-2);
 }
 
-.wizard-footer { display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-5); }
+.wizard-footer { display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-6); }
 
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
@@ -1435,7 +1457,7 @@ button.status-skip { margin-left: auto; margin-right: auto; padding: 0; border: 
 /* List toolbar (2026-11-12, user): one layout on every list page — search · Sort · Filter at a fixed width on the
    left, page extras next, the New button always flush right. Fixed widths + a fixed row height mean nothing moves
    between lists, roles (New hidden) or tabs. Sort / Filter (and MOU search) are placeholders until built. */
-.toolbar.list-toolbar { flex-wrap: nowrap; justify-content: flex-start; min-height: 2.5rem; }
+.toolbar.list-toolbar { flex-wrap: nowrap; justify-content: flex-start; min-height: var(--control-sm); }
 
 .toolbar-find, .toolbar-extra, .toolbar-create { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
 
@@ -1448,7 +1470,7 @@ button.status-skip { margin-left: auto; margin-right: auto; padding: 0; border: 
 .list-toolbar .table-search,
 .list-toolbar .btn-outline,
 .list-toolbar .btn-primary,
-.list-toolbar .field-select { min-height: 2.5rem; box-sizing: border-box; }
+.list-toolbar .field-select { min-height: var(--control-sm); padding-top: var(--space-1); padding-bottom: var(--space-1); box-sizing: border-box; }
 
 .list-toolbar .table-search { width: 15rem; flex-shrink: 0; }
 
@@ -1666,17 +1688,24 @@ input[type="checkbox"] { width: 0.75rem; height: 0.75rem; }
 .contact-box-head { margin-bottom: var(--space-3); }
 .contact-box-title { margin: 0; font-weight: 600; }
 .add-contact-btn { margin-top: var(--space-3); }
+/* New project, Client step: contact boxes on the 16 px of their own padding — title → fields, box → box, last box →
+   Add contact (UI-60, user 17 Dec). The MOU page keeps 12. */
+#newProjectRoot .contact-box-head { margin-bottom: var(--space-4); }
+#newProjectRoot .contact-boxes { gap: var(--space-4); }
+#newProjectRoot .add-contact-btn { margin-top: var(--space-4); }
+#newProjectRoot #legalContactBlock:not([hidden]) { margin-bottom: var(--space-4); }
 /* Add actions inside a form (UI-6 exception, as ESTEM; user 1 and 14 Dec): teal round plus with text. */
-.vd-add { appearance: none; display: inline-flex; align-items: center; gap: 0.6875rem; padding: var(--space-2) 0;
+.vd-add { appearance: none; display: inline-flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0;
   border: none; background: none; font: inherit; font-size: var(--text-h3); font-weight: 400; line-height: 1.5;
   color: var(--teal-600); cursor: pointer; }
 .vd-add:hover { color: var(--teal-700); text-decoration: underline; }
 .vd-add:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
 .vd-add svg { display: block; flex-shrink: 0; width: 1.25rem; height: 1.25rem; }
 /* Half-width field (PRJ-10, user 14 Dec). */
-.form-field.is-half { max-width: calc(50% - var(--space-2)); }
+.form-field.is-half { max-width: calc(50% - var(--space-3)); } /* = one column of a .form-row */
 .view-contact-box { margin-top: var(--space-3); }
 .view-contact-box .contact-box-title { margin-bottom: var(--space-3); }
+.view-contact-box .view-qa-row + .view-qa-row { margin-top: var(--space-4); }
 
 /* Project types not built yet: visible, greyed, not pickable. */
 .radio-option.is-soon { color: var(--gray-300); cursor: default; }
@@ -1687,7 +1716,9 @@ input[type="checkbox"] { width: 0.75rem; height: 0.75rem; }
    a strip of its own between the header and the form card, where the form's heading used to sit. Delete draft + Save
    draft show there once a field is filled; the strip keeps its height while empty, so the form never moves. It stays
    in view at all times: the form scrolls underneath it (sticky at the top of the scrolling .app-main, page colour
-   behind it so the card disappears under the strip, never under the buttons). New Project · New MOU · New IPR · Hire. */
+   behind it so the card disappears under the strip, never under the buttons). New Project · New MOU · New IPR · Hire.
+   18 Dec (UI-36, user): New Project, New MOU and New IPR drop the sticky band — the strip is the title only and scrolls
+   with the page; Delete moved to the footer (Back · Delete · Submit / Next). Hire request keeps its sticky band. */
 .app-shell .app-main .form-draftband,
 .app-shell > .app-main > .form-savebar {
   position: sticky; top: 0; z-index: 20;
@@ -1715,7 +1746,7 @@ input[type="checkbox"] { width: 0.75rem; height: 0.75rem; }
 textarea,
 .field-textarea {
   field-sizing: content;
-  line-height: var(--lh-body);
+  line-height: var(--lh-compact-text);
   min-height: calc(3lh + 2 * var(--space-2) + 2px);
   overflow-y: hidden;
   resize: none;
@@ -1844,7 +1875,7 @@ textarea,
 .data-table.projects-table tbody td.col-status > .chip { margin-inline: 0; }
 
 /* New MOU first-draft comment: one full line that grows as you type (2026-11-23, user). */
-textarea.field-textarea-line, .field-textarea.field-textarea-line { min-height: calc(1lh + 2 * var(--space-2) + 2px); }
+textarea.field-textarea-line, .field-textarea.field-textarea-line { min-height: var(--control-md); padding-block: calc((var(--control-md) - 2px - 1lh) / 2); }
 
 /* Draft band on the .form-page forms (New MOU · New IPR · Hire, 2026-11-23): the page's top padding would leave a strip
    where the form shows above the stuck band, so the band takes that padding over and sticks at the very top. */
@@ -1856,7 +1887,10 @@ textarea.field-textarea-line, .field-textarea.field-textarea-line { min-height: 
 
 /* The line under the header ("Project details", "New project" …) starts where the text inside the card starts —
    card padding + its 1px border (2026-11-24, user: applies everywhere). */
-.main-heading > h1, .form-band-title { padding-left: calc(var(--space-6) + 1px); }
+.main-heading > h1 { padding-left: calc(var(--space-5) + 1px); }
+/* A form band's title sits flush left, in line with the card edge (spacing review, user 17 Dec). */
+.form-band-title { padding-left: 0; }
+#hrSaveBar { margin-left: auto; margin-right: auto; } /* Hire: the form is centred, so its band is too */
 
 /* The stuck heading band covers the full width of the scrolling area, not just the card's width — the page colour
    is painted out to both sides so the form never shows beside it while scrolling (2026-11-24, user). */
@@ -2139,7 +2173,7 @@ textarea.field-textarea-line, .field-textarea.field-textarea-line { min-height: 
    shared columns. Lines run through the node centres (0.875rem down); the MOU rises into the project line at the left
    edge of the Dean's column. */
 .at-chain { display: grid; grid-template-columns: auto repeat(var(--at-cols), minmax(0, 1fr)); gap: 0; }
-.at-label { padding: 0.375rem var(--space-4) 0 0; font-size: 0.8125rem; line-height: 1.25; font-weight: 600; color: var(--gray-500); }
+.at-label { padding: var(--space-2) var(--space-4) 0 0; font-size: 0.8125rem; line-height: 1.25; font-weight: 600; color: var(--gray-500); }
 .at-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); min-width: 0; padding-bottom: var(--space-4); }
 .at-stage::before, .at-stage::after,
 .at-side.is-start::after, .at-side.is-line::after, .at-side.is-end::before { content: ""; position: absolute; top: 0.875rem; height: 2px; margin-top: -1px; background: var(--gray-200); }
@@ -2158,7 +2192,7 @@ textarea.field-textarea-line, .field-textarea.field-textarea-line { min-height: 
 .at-stage.has-join-mid .at-node-wrap { background: #fff; }
 .at-side.is-node-join { background: linear-gradient(var(--gray-200), var(--gray-200)) 50% 0 / 2px 0.875rem no-repeat; }
 .at-side.is-node-join::before { content: ""; position: absolute; top: 0.875rem; left: 0; right: 50%; height: 2px; margin-top: -1px; background: var(--gray-200); }
-.at-node-wrap { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 0.375rem; max-width: 100%; padding: 0 0.25rem; text-align: center; }
+.at-node-wrap { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); max-width: 100%; padding: 0 0.25rem; text-align: center; }
 .at-node { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: #fff; color: var(--gray-400); box-shadow: inset 0 0 0 1.5px var(--gray-300); }
 .at-node svg { width: 1rem; height: 1rem; }
 /* Teal accents only, ESTEM-style (UI-42, user 15 Dec): teal fill done · teal ring with them now · lighter teal ring waiting on
@@ -2190,31 +2224,32 @@ button.at-node-wrap[aria-expanded="true"] .at-node { outline: 2px solid var(--gr
 .ap-phone { font-family: var(--font-mono); white-space: nowrap; cursor: help; }
 
 /* Section cards (UI-51, 2026-12-04, user — ESTEM request-new-v3): the form is no box itself; each .form-section is a
-   white card with its heading, cards 16 px apart. Opt in with .form-cards on the form (pages move over one by one). */
-.form-card.form-cards { background: none; border: 0; border-radius: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
-.form-card.form-cards > .form-section, .form-card.form-cards > .card-section, .form-card.form-cards .section-card { margin: 0; padding: var(--space-5) var(--space-6); border: 0;
+   white card with its heading, cards 24 px apart. Opt in with .form-cards on the form (pages move over one by one). */
+.form-card.form-cards { background: none; border: 0; border-radius: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-5); }
+.form-card.form-cards > .form-section, .form-card.form-cards > .card-section, .form-card.form-cards .section-card { margin: 0; padding: var(--space-5); border: 0;
   border-radius: var(--radius-md); background: var(--surface); }
 .form-card.form-cards > .form-section > .section-heading, .form-card.form-cards > .card-section > .section-heading,
-.form-card.form-cards .section-card > .section-heading { margin: 0 0 var(--space-5); }
-/* A wrapper div between the form and its cards (New Project #step1Card) steps aside, so the cards stay 16 px apart. */
+.form-card.form-cards .section-card > .section-heading { margin: 0 0 var(--space-4); }
+/* A wrapper div between the form and its cards (New Project #step1Card) steps aside, so the cards stay 24 px apart. */
 .form-card.form-cards > .cards-pass { display: contents; }
 /* Groups merged into one card are just more fields: 24 px apart, like any field. */
 .section-card > .card-group + .card-group { margin-top: var(--space-5); }
-.form-card.form-cards > .form-errors, .form-card.form-cards > .form-actions { margin: 0; }
+.form-card.form-cards > .form-errors { margin: 0; }
+.form-card.form-cards > .form-actions { margin: var(--space-2) 0 0; } /* + the stack's 24 = 32 to the buttons */
 .form-card.form-cards[hidden], .form-card.form-cards > [hidden], .form-card.form-cards > .cards-pass > [hidden] { display: none; }
 
-/* View pages (UI-50, 2026-12-04): sections outside the card stack (Budget, Decision) look the same and sit 16 px below it. */
-.detail-card.section-card { border: 0; border-radius: var(--radius-md); padding: var(--space-5) var(--space-6); }
+/* View pages (UI-50, 2026-12-04): sections outside the card stack (Budget, Decision) look the same and sit 24 px below it. */
+.detail-card.section-card { border: 0; border-radius: var(--radius-md); padding: var(--space-5); }
 .form-cards + .detail-card.section-card, .detail-card.section-card + .detail-card.section-card,
-.form-cards ~ .detail-card.section-card { margin-top: var(--space-4); }
+.form-cards ~ .detail-card.section-card { margin-top: var(--space-5); }
 /* Groups inside a card: the first sits under the heading, the rest 16 px apart. */
 .section-card > .card-section { margin-top: var(--space-5); } /* UI-60: same 24 as field → field */
 .section-card > .card-section:first-child, .section-card > .section-heading + .card-section { margin-top: 0; }
 .section-card > .record-head:last-child, .section-card > .record-head + .card-section:empty { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
 
-/* UI-60 (8 Dec): a card heading with a hint under it — heading → hint 4, hint → first item 24 (ESTEM form). */
-.form-card.form-cards .section-card > .section-heading:has(+ .hint) { margin-bottom: var(--space-1); }
-.form-card.form-cards .section-card > .section-heading + .hint { margin: 0 0 var(--space-5); }
+/* UI-60 (8 Dec): a card heading with a hint under it — heading → hint 4, hint → first item 16. */
+.form-card.form-cards :is(.section-card, .form-section) > .section-heading:has(+ .hint:not([hidden])) { margin-bottom: var(--space-1); }
+.form-card.form-cards :is(.section-card, .form-section) > .section-heading + .hint { margin: 0 0 var(--space-4); }
 
 /* Step form (PRJ-2, 2026-12-08, user): New Project shows one step at a time. ESTEM stepper look (same nodes as the
    approval threads): circles on a 2px line, labels under; current = teal ring, done = teal fill with a tick. */
@@ -2242,7 +2277,9 @@ button.fsx-target:focus-visible { outline: 2px solid var(--teal-500); outline-of
   .fsx-target { flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
   .fsx-line { top: calc(var(--space-8) / 2 - 0.5px); bottom: auto; left: calc(50% + var(--space-8) / 2 + var(--space-2)); width: calc(100% - var(--space-8) - var(--space-4)); height: 1px; }
 }
-.step-nav .wizard-footer { margin-top: var(--space-5); }
+.step-nav .wizard-footer { margin-top: var(--space-6); }
+/* Inside the card stack its 24 px gap already counts: 8 more makes the 32 to the buttons. */
+.form-cards > .step-nav > .wizard-footer, .form-cards > .wizard-footer, .form-cards > .cards-pass > .wizard-footer { margin-top: var(--space-2); }
 /* Step 3 — Start the MOU (PRJ-10, 2026-12-08): what earlier steps said, read-only, then the few MOU questions. */
 .mou-step-lede { margin: 0 0 var(--space-3); }
 .mou-step-from { margin-bottom: var(--space-5); padding: var(--space-4); border-radius: var(--radius-md); background: var(--gray-50, #f7f7f8); }
@@ -2257,7 +2294,7 @@ button.fsx-target:focus-visible { outline: 2px solid var(--teal-500); outline-of
   font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-500); }
 .table-pager-info { margin: 0; white-space: nowrap; }
 .table-pager-size { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
-.table-pager-size .field-select { padding: var(--space-1) var(--space-2); }
+.table-pager-size .field-select { padding: var(--space-1) calc(var(--space-2) + 1rem + var(--space-2)) var(--space-1) var(--space-2); background-position: right var(--space-2) center; }
 .table-pager-pages { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; }
 .table-pager-btn { min-width: 2rem; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-md); background: none;
   font: inherit; color: var(--teal-600); cursor: pointer; }
@@ -2266,3 +2303,43 @@ button.fsx-target:focus-visible { outline: 2px solid var(--teal-500); outline-of
 .table-pager-btn:disabled { color: var(--gray-400); cursor: default; }
 .table-pager-btn:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 1px; }
 .table-pager-gap { padding: 0 var(--space-1); color: var(--gray-400); }
+
+/* ---------- Toast (UI-37, user 18 Dec) ----------
+   Abhikalpa's toast (KineticNotification placement "toast", KineticToaster): 288 px, held in the window at the top end
+   of the content, just under the header (space-4 in); success tint, faded edge (success at 40% on the tint), 3 px
+   leading edge in the status colour, control radius, space-4 inside, 20 px icon, menu shadow, Dismiss. One at a time. */
+.app-toast {
+  position: fixed;
+  top: calc(var(--header-height) + var(--space-4));
+  right: 0;
+  margin-right: var(--space-4);
+  z-index: 70; /* Abhikalpa layer.toast */
+  box-sizing: border-box;
+  width: 18rem; max-width: calc(100vw - 2 * var(--space-4));
+  display: flex; align-items: flex-start; column-gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--success) 40%, var(--success-bg));
+  border-left: 3px solid var(--success);
+  border-radius: var(--radius-md);
+  background: var(--success-bg);
+  box-shadow: var(--shadow-menu);
+  opacity: 0; transform: translateY(-0.25rem);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.app-toast.is-in { opacity: 1; transform: none; }
+.app-toast[hidden] { display: none; }
+.app-toast-icon { flex: none; width: 1.25rem; height: 1.25rem; color: var(--success); }
+.app-toast-msg { flex: 1 1 auto; min-width: 0; margin: 0; font-size: var(--text-body1); line-height: 1.25rem; color: var(--text-primary, inherit); }
+.app-toast-close {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 1.75rem; height: 1.75rem; margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) calc(-1 * var(--space-1)) 0;
+  padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: inherit; cursor: pointer;
+}
+.app-toast-close:hover { background: rgba(0, 0, 0, 0.06); }
+.app-toast-close svg { width: 1rem; height: 1rem; }
+@media (prefers-reduced-motion: reduce) { .app-toast { transition: none; transform: none; } }
+
+/* Title strip without the sticky band (UI-36, user 18 Dec): New Project (#projectSaveBar) and the FormDraft forms
+   (New MOU, New IPR — a .form-savebar with only the title). */
+.app-shell .app-main #projectSaveBar.form-draftband,
+.app-shell > .app-main > .form-savebar.is-static { position: static; }

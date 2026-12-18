@@ -201,11 +201,11 @@
 
 .hire-card-sub { font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-400); margin: 0 0 var(--space-5); }
 
-.hire-inline-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) var(--space-6); }
+.hire-inline-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
 
 .hire-inline-grid .form-field { margin-bottom: 0; }
 
-.hire-two-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-6); }
+.hire-two-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
 
 /* Fields in a grid (UI-60): the grid's 24 px row gap is the spacing, the fields add none — also inside a post's details row. */
 .hire-two-grid > .form-field, .hire-inline-grid > .form-field, .hire-elig-grid > .form-field,
@@ -506,7 +506,7 @@
 
 .hire-posts tbody tr.hire-blank-row:hover td { background: transparent; }
 
-.hire-posts tr.hire-blank-row .field-select { border-style: dashed; background: transparent; color: var(--gray-500); }
+.hire-posts tr.hire-blank-row .field-select { border-style: dashed; background-color: transparent; color: var(--gray-500); }
 
 .hire-blank-hint { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); }
 
@@ -535,7 +535,7 @@
 
 .hire-budget-warn { margin: var(--space-3) 0 0; text-align: right; font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--warning); }
 
-.hire-elig-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) var(--space-6); }
+.hire-elig-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
 
 
 .hire-elig-grid .form-field:nth-child(2) { grid-column: span 2; }

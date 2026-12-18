@@ -58,6 +58,8 @@
   --space-10: 5rem;
   --space-11: 6rem;
   --space-12: 8rem;
+  --control-md: 2.5rem; /* 40, Abhikalpa size.md: fields, dropdowns, uploads, buttons */
+  --control-sm: 2rem;   /* 32, Abhikalpa size.sm: the same in table rows, toolbars and filters */
 
   /* Type = Pradumna Sorte's scale in rem (px ÷ 16) so it grows with the fluid root, 1470 → 1920 px (UI-2, UI-3; 2026-12-11). */
   --text-display: 2.5rem;

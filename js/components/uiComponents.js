@@ -798,10 +798,62 @@
   MyIITB.Offline = { buildCsv: buildCsv, parseCsv: parseCsv, readSheet: readSheet, placeholderPdf: placeholderPdf, zip: zip, download: downloadFile, crc32: crc32 };
 
 
+  /* ---------- Toast (UI-37, user 18 Dec) ----------
+     Abhikalpa's toast (KineticToaster + KineticNotification placement "toast"): one at a time, a new one in place of
+     the last, 288 px, at the top end of the content just under the header, success tint + 3 px leading edge + menu
+     shadow, a Dismiss button. Announced once through a polite live region. Closes itself after `ms` (2 s for
+     "Draft saved"); the timer waits while the pointer or focus is on it. */
+  const toast = { el: null, timer: null, left: 0, paused: false };
+  function toastEl() {
+    if (toast.el) return toast.el;
+    const el = document.createElement('div');
+    el.className = 'app-toast';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.hidden = true;
+    el.innerHTML = '<svg class="app-toast-icon" aria-hidden="true"><use href="#icon-check-circle"></use></svg>' +
+      '<p class="app-toast-msg"></p>' +
+      '<button class="app-toast-close" type="button" aria-label="Dismiss"><svg aria-hidden="true"><use href="#icon-close"></use></svg></button>';
+    el.querySelector('.app-toast-close').addEventListener('click', hideToast);
+    const pause = () => { toast.paused = true; clearTimeout(toast.timer); };
+    const resume = () => { toast.paused = false; armToast(); };
+    el.addEventListener('pointerenter', pause); el.addEventListener('pointerleave', resume);
+    el.addEventListener('focusin', pause); el.addEventListener('focusout', resume);
+    document.body.appendChild(el);
+    toast.el = el;
+    return el;
+  }
+  function armToast() {
+    clearTimeout(toast.timer);
+    if (!toast.paused && toast.left > 0) toast.timer = setTimeout(hideToast, toast.left);
+  }
+  function hideToast() {
+    clearTimeout(toast.timer);
+    if (!toast.el || toast.el.hidden) return;
+    toast.el.classList.remove('is-in');
+    setTimeout(() => { if (!toast.el.classList.contains('is-in')) toast.el.hidden = true; }, 200);
+  }
+  function showToast(message, opts) {
+    const o = opts || {};
+    const el = toastEl();
+    // Line it up with the end of the content area, as Abhikalpa holds it in the window.
+    const main = document.querySelector('.app-main');
+    const box = main ? main.getBoundingClientRect() : null;
+    el.style.right = box ? (document.documentElement.clientWidth - box.right) + 'px' : '0px';
+    const msg = el.querySelector('.app-toast-msg');
+    const same = !el.hidden && msg.textContent === message;
+    if (!same) msg.textContent = message; // the same toast again only restarts its timer — announced once
+    el.hidden = false;
+    requestAnimationFrame(() => el.classList.add('is-in'));
+    toast.left = o.ms || 2000;
+    armToast();
+  }
+  MyIITB.Toast = { show: showToast, hide: hideToast };
+
   /* ---------- Form drafts (UI rule 5 — Phase 5, 2026-11-12) ----------
-     Sticky Save top right + autosave + owner Delete draft (inline confirm), for any big form that has no
-     save bar of its own (New IPR, New MOU). Drafts live in their own collection (iprDrafts / mouDrafts), never
-     in the records list, so no queue sees them; the owner finds them at the top of their list.
+     Autosave + owner Delete, for any big form that has no save bar of its own (New IPR, New MOU). Drafts live in
+     their own collection (iprDrafts / mouDrafts), never in the records list, so no queue sees them; the owner finds
+     them at the top of their list. Each autosave shows "Draft saved" for 2 s (UI-37, user 18 Dec).
      The draft is a snapshot of the form's named controls; reopening restores them. */
   function formDraftAttach(o) {
     const S = MyIITB.State;
@@ -812,9 +864,14 @@
     let savedAt = '';
     let timer = null;
 
+    // The form's title strip (not sticky, no buttons) and Delete in the footer: Back · Delete · Submit (UI-36, user 18 Dec).
     const bar = document.createElement('div');
-    bar.className = 'form-savebar';
+    bar.className = 'form-savebar is-static';
     o.mount.insertBefore(bar, o.mount.firstChild);
+    if (o.heading) bar.innerHTML = '<h1 class="form-band-title">' + escapeHtml(o.heading) + '</h1>';
+    const del = document.createElement('button');
+    del.type = 'button'; del.className = 'btn-outline'; del.textContent = 'Delete'; del.hidden = true;
+    if (o.deleteBefore && o.deleteBefore.parentNode) o.deleteBefore.parentNode.insertBefore(del, o.deleteBefore);
 
     function controls() {
       return Array.prototype.filter.call(form.elements, (el) => (el.id || el.name) && el.type !== 'file' && el.type !== 'submit' && el.type !== 'button');
@@ -843,7 +900,7 @@
     function stampNow() {
       return new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
     }
-    function save() {
+    function save(quiet) {
       if (!draftId) draftId = o.kind + '-draft-' + Date.now();
       timer = null;
       savedAt = stampNow();
@@ -854,36 +911,30 @@
         global.history.replaceState(null, '', u);
       }
       paint();
+      if (!quiet) showToast('Draft saved. ' + (o.savedIn || 'You can come back to it from your list.'));
     }
-    // Draft band (2026-11-23, user): Delete draft + Save draft show together once a field is filled (or a draft reopens).
+    // Delete shows once a field is filled (or a draft reopens) and deletes at once — no confirm (user, 2026-11-20).
     let touched = false;
-    function paint() {
-      // Delete draft deletes at once — no confirm step (user, 2026-11-20).
-      // The band names the action on the left, always (2026-11-24, user): "New MOU", "New IPR".
-      bar.innerHTML = (o.heading ? '<h1 class="form-band-title">' + escapeHtml(o.heading) + '</h1>' : '') +
-        (draftId || touched ? '<div class="form-savebar-inner">' +
-          '<button class="btn-outline" type="button" data-fd="delete">Delete draft</button>' +
-          '<button class="btn-primary" type="button" data-fd="save">Save draft</button></div>' : '');
-    }
-    bar.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-fd]');
-      if (!b) return;
-      const a = b.dataset.fd;
-      if (a === 'save') save();
-      if (a === 'delete') { clearTimeout(timer); timer = null; if (draftId) S.remove(o.collection, draftId); global.location.href = o.afterDelete; }
+    function paint() { del.hidden = !(draftId || touched); }
+    del.addEventListener('click', () => {
+      clearTimeout(timer); timer = null; hideToast();
+      if (draftId) S.remove(o.collection, draftId);
+      global.location.href = o.afterDelete;
     });
+    let restoring = false;
     const later = () => {
+      if (restoring) return; // reopening a draft is not an edit
       if (!touched) { touched = true; paint(); }
-      clearTimeout(timer); timer = setTimeout(save, 800);
+      clearTimeout(timer); timer = setTimeout(() => save(), 800);
     };
     form.addEventListener('input', later);
     form.addEventListener('change', later);
-    // Leaving the page (Back, closing the tab) saves what is pending — autosave is silent (UI rule 5).
-    global.addEventListener('pagehide', () => { if (timer) { clearTimeout(timer); timer = null; save(); } });
+    // Leaving the page (Back, closing the tab) saves what is pending, without a toast.
+    global.addEventListener('pagehide', () => { if (timer) { clearTimeout(timer); timer = null; save(true); } });
 
     if (draftId) {
       const d = S.findById(o.collection, draftId);
-      if (d && d.values) { restore(d.values); savedAt = d.savedAt ? new Date(d.savedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : ''; }
+      if (d && d.values) { restoring = true; restore(d.values); restoring = false; savedAt = d.savedAt ? new Date(d.savedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : ''; }
       else draftId = '';
     }
     paint();

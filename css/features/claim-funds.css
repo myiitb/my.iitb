@@ -22,7 +22,7 @@
 .cf-filters .cf-date { width: 8.5rem; }
 
 /* Dean filter bars (2026-11-23, user): the Claim funds filters on the Dean's Projects and MOU lists (js/listFilters.js). */
-.cf-filters .cf-select { width: auto; max-width: 16rem; padding: var(--space-1) var(--space-2); font-size: var(--text-body1); line-height: var(--lh-compact-text); }
+.cf-filters .cf-select { width: auto; max-width: 16rem; padding: var(--space-1) calc(var(--space-2) + 1rem + var(--space-2)) var(--space-1) var(--space-2); background-position: right var(--space-2) center; font-size: var(--text-body1); line-height: var(--lh-compact-text); }
 
 .cf-filter.is-off { opacity: 0.5; cursor: not-allowed; }
 

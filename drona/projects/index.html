@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../css/app.css?v=20261216f2">
+<link rel="stylesheet" href="../../css/app.css?v=20261218foot">
 <script src="../../js/core/fitZoom.js?v=20261211rem"></script>
 </head>
 <body>
@@ -57,7 +57,7 @@
   </main>
 </div>
 
-<script src="../../js/components/uiComponents.js?v=20261216e1"></script>
+<script src="../../js/components/uiComponents.js?v=20261218foot"></script>
 <script src="../../js/core/stateManager.js?v=20261216e1"></script>
 <script src="../../js/data/seedData.js?v=20261216r4"></script>
 <script src="../../js/data/facultyDirectorySeed.js?v=20261127dir"></script>
@@ -65,7 +65,7 @@
 <script src="../../js/core/mockData.js?v=20261127dir"></script>
 <script src="../../js/core/sessionChrome.js?v=20261211stud"></script>
 <script src="../../js/core/storeObserver.js?v=20261127dir"></script>
-<script src="../../js/features/drona/detailRenderer.js?v=20261216f3"></script>
+<script src="../../js/features/drona/detailRenderer.js?v=20261217oh2"></script>
 
 <template id="projectEditTpl">
 <div class="app-shell detail-shell" id="newProjectRoot">
@@ -82,14 +82,10 @@
 
   <main class="app-main">
     <div class="page-wrap wizard-wrap">
-      <!-- Draft band (2026-11-23, user): the strip between the header and the form (where "New Project" used to be).
-           Delete draft + Save draft show there once a field is filled; no floating, no sticky. -->
+      <!-- Title strip (UI-36, user 18 Dec): not sticky, no buttons. Delete sits in the footer: Back · Delete · Next /
+           Submit, once a field is filled; autosave says "Draft saved" in a toast (UI-37). -->
       <div class="form-draftband" id="projectSaveBar">
         <h1 class="form-band-title">New project</h1>
-        <div class="form-draftband-inner" id="draftBarIdle" hidden>
-          <button class="btn-outline" type="button" id="deleteDraftBtn">Delete draft</button>
-          <button class="btn-primary" type="button" id="saveDraftBtn">Save draft</button>
-        </div>
       </div>
       <!-- Step form (PRJ-2, AJ review 10 Dec, user 11 Dec): Project details · Client · Agreement · Ethics and Safety · Budget,
            always all five; a step the project doesn't need is greyed out. Next checks that step's * fields; seen steps
@@ -128,8 +124,11 @@
             <option value="rnd_grant">R&amp;D Grant</option>
             <option value="healthcare">Health Care Initiative</option>
             <option value="student_project">Student Project</option>
+            <option value="scpp">SCPP</option>
             <option value="other">Other</option>
           </select>
+          <!-- SCPP is an Internal category (BRD note, user 17 Dec); its rules show once picked. -->
+          <p class="hint" id="internalTypeHint" hidden>Seed funding for Collaboration and Partnership Projects: one project of up to ₹10 lakh per faculty member.</p>
           <!-- Shown once a type is picked (2026-11-19, user). Same for every type until Dean lines per type are known. -->
           <p class="hint type-approver is-empty" id="typeApprover">The Dean R&amp;D is the final approver of this project.</p>
         </div>
@@ -299,21 +298,20 @@
         <div class="card-group">
         <div id="agreementSection">
           <!-- First on the Agreement step (PRJ-9; user 11 and 14 Dec): one question, no default. Yes is the agreement to
-               share IITB's terms and ends the step; No asks about an agreement. The terms link is a meta line under Yes. -->
+               share IITB's terms and ends the step; No asks about an agreement. The terms are a link inside Yes. -->
           <div class="form-field">
             <label>Does this project follow IITB's standard terms and conditions?*</label>
             <div class="radio-group radio-stack" id="agreementRadioGroup">
-              <div class="std-terms-yes"><label class="radio-option"><input type="radio" name="fAgreementType" value="standard"> <span>Yes, this project follows IITB's standard terms and conditions.</span></label>
-                <a class="doc-link std-terms-link" href="../document/?doc=iitb.std-terms" target="_blank" rel="noopener">Read IITB's standard terms</a>
-                <!-- The share tick, as on Drona (PRJ-9, user 16 Dec): shows on Yes, required. Not for Internal / Seed Grant. -->
-                <label class="radio-option std-terms-tick" id="stdTermsTick" hidden><input type="checkbox" id="fStdTermsShare"> <span>I agree to share the IITB standard terms and conditions with the client.*</span></label></div>
+              <label class="radio-option"><input type="radio" name="fAgreementType" value="standard"> <span>Yes, I agree to share <a class="doc-link" href="../document/?doc=iitb.std-terms" target="_blank" rel="noopener">IITB's standard terms and conditions</a> with the client.</span></label>
               <label class="radio-option"><input type="radio" name="fAgreementType" value="separate"> <span>No, my project follows an agreement.</span></label>
             </div>
+            <!-- Applied Materials is a check on the client (BRD note, user 17 Dec): standard terms are not offered. -->
+            <p class="hint" id="amatHint" hidden>Applied Materials projects need an agreement and a project-specific two-way NDA.</p>
           </div>
           <!-- Agreement needed (PRJ-10, user 15 Dec): no Yes / No question. The notice shows at once and stays; then
                "Link to an agreement" (only with one to link), then "or start a new one". Picking a link greys the new part. -->
           <div class="form-field" id="mouBlock" style="display:none; margin-bottom:0;">
-            <div class="info-notice mou-new-notice" id="mouNotice">Project approval is subject to an active agreement.</div>
+            <div class="info-notice mou-new-notice" id="mouNotice">The Dean will approve this project only if the agreement is active.</div>
             <div id="mouContext"></div>
             <!-- No MOU yet (PRJ-10, PRJ-33; user 11 Dec): no questions — the notice, the IITB templates, an optional draft
                  and a comment, always on view. On submit the MOU is saved as the PI's Draft; the PI submits it from the
@@ -395,6 +393,7 @@
         <div class="form-errors" id="stepErrors" hidden></div>
         <div class="wizard-footer">
           <button class="btn-outline" type="button" id="stepBackBtn">Back</button>
+          <button class="btn-outline js-delete-draft" type="button" hidden>Delete</button>
           <button class="btn-primary" type="button" id="stepNextBtn">Next</button>
         </div>
       </div>
@@ -423,11 +422,10 @@
         <div class="budget-box budget-box-heads">
           <div class="budget-rows" id="budgetRows"></div>
         </div>
-        <!-- Funds layout (2026-11-19, user): heads · one line on where the overheads go · charges · breakdown on demand. -->
-        <p class="oh-basis" id="ohBasisLine"></p>
+        <!-- Funds layout (2026-11-19, user): heads · charges, with one line under Overheads on where they go. -->
         <div class="budget-box budget-rows" id="budgetSummary">
-          <div class="budget-row">
-            <span class="b-label"><span id="ohLabelText">Overheads</span><span id="ohRateWrap"><span id="ohAtText"> @ </span><input id="ohPctInput" class="field-input pct-input" type="number" min="0" max="100" value="20">%</span><span class="oh-on-note" id="ohOnNote" hidden></span></span>
+          <div class="budget-row oh-row">
+            <span class="b-label"><span id="ohLabelText">Overheads</span><span id="ohRateWrap"><span id="ohAtText"> @ </span><span class="pct-box"><input id="ohPctInput" class="field-input pct-input" type="number" min="0" max="100" value="20" aria-label="Overheads, percent"><span class="pct-sign" aria-hidden="true">%</span></span></span><span class="oh-on-note" id="ohOnNote" hidden></span></span>
             <span class="b-value b-plain" id="fOhAmount">0</span>
           </div>
           <!-- Overhead rate changed from 20% (2026-11-18, user — AJ item 26): a short reason, shown only then. -->
@@ -485,8 +483,8 @@
 
       <!-- Additional documents (renamed 2026-11-23, user — several files, one chip each; was Supporting documents) (2026-11-23, user — IRCC demo): one upload box at the end of the form, e.g. the consultancy
            client's communication letter, the proposal document, a clearance already in hand. -->
-      <div class="form-field" id="projSupportField" style="margin-top:var(--space-6);">
-        <label>Additional documents <span class="label-more" id="projSupportMore">— sanction letter, scope of work, or an email screenshot</span></label>
+      <div class="form-field" id="projSupportField" style="margin-top:var(--space-5);">
+        <label>Upload additional documents <span class="label-more" id="projSupportMore">— sanction letter, scope of work, or an email screenshot</span></label>
         <div class="file-upload-control mou-upload" id="projSupportDrop">
           <span class="file-name">Add additional documents</span>
           <button class="file-upload-btn" type="button"><svg aria-hidden="true"><use href="#icon-upload"></use></svg>Upload</button>
@@ -505,6 +503,7 @@
       <div class="form-errors" id="step2Errors" hidden></div>
       <div class="wizard-footer">
         <button class="btn-outline" type="button" id="submitBackBtn">Back</button>
+        <button class="btn-outline js-delete-draft" type="button" hidden>Delete</button>
         <button class="btn-primary" type="button" id="submitProjectBtn">Submit</button>
       </div>
         </div>
@@ -514,7 +513,7 @@
   </main>
 </div>
 </template>
-<script src="../../js/features/projects/newProjectForm.js?v=20261216e1"></script>
+<script src="../../js/features/projects/newProjectForm.js?v=20261218foot"></script>
 
 <script>
 let currentId = null;

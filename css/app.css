@@ -1,13 +1,13 @@
 /* MyIITB V3 — the one stylesheet every page links. It pulls in the rest in this order; later files win ties.
    tokens → base → layouts → components → features. Bump ?v= here (and on the page links) after a CSS change. */
-@import url("tokens.css?v=20261216abk");
+@import url("tokens.css?v=20261217abh5");
 @import url("base.css?v=20261211rem");
 @import url("layouts.css?v=20261216abk");
-@import url("components.css?v=20261216c2");
-@import url("features/records.css?v=20261216f2");
-@import url("features/hiring.css?v=20261210abh3");
-@import url("features/attendance.css?v=20261211rem");
-@import url("features/claim-funds.css?v=20261209chips");
+@import url("components.css?v=20261218foot");
+@import url("features/records.css?v=20261217oh2");
+@import url("features/hiring.css?v=20261217abh5");
+@import url("features/attendance.css?v=20261217abh5");
+@import url("features/claim-funds.css?v=20261217sp2");
 @import url("features/faculty-portal.css?v=20261211flag");
 @import url("features/careers.css?v=20261210abh3");
 @import url("features/landing.css?v=20261216br");

@@ -309,8 +309,8 @@
   border: 1px solid var(--gray-200);
   background: var(--surface);
   color: var(--gray-400);
-  width: 2.375rem;
-  height: 2.375rem;
+  width: var(--control-md);
+  height: var(--control-md);
   border-radius: var(--radius-md);
   cursor: pointer;
   flex-shrink: 0;
@@ -337,7 +337,7 @@
   border-color: var(--gray-200, #e5e7eb);
 }
 
-#installmentRows { margin-top: 2px; }
+#installmentRows { margin-top: var(--space-1); }
 
 #installmentRows .budget-row { padding: var(--space-2) 0; }
 
@@ -362,13 +362,13 @@
 
 /* Banded head sections — Equipment / Non-Equipment / Salary Component (sponsored) and Base /
    Extended Seed Grant blocks share this visual language: each head is a bordered, table-like
-   card — a header row, then divided/zebra-striped body rows — instead of relying on whitespace
+   card — a header row, then divided body rows — instead of relying on whitespace
    and thin dividers to separate them. */
 .budget-band {
   background: var(--surface);
   border: 1px solid var(--gray-200);
   border-radius: var(--radius-md);
-  padding: 2px var(--space-4);
+  padding: 0 var(--space-4);
   margin-bottom: var(--space-3);
   overflow: hidden;
 }
@@ -376,19 +376,15 @@
 .budget-band .budget-row { padding: var(--space-3) 0; }
 
 /* Equipment / Non-Equipment / Salary Component (or Fees / Staff / Ops for consultancy) each
-   render as one zebra-striped row-block inside the shared band above — same table-list
+   render as one row-block, a thin line between them, inside the shared band above — same table-list
    language as the Seed Grant rows and the sub-head rows below, at the head level too. */
 .budget-head-block + .budget-head-block { border-top: 1px solid var(--gray-100); }
-
-.budget-head-block:nth-child(even) .budget-band-head { background: var(--gray-50); }
 
 .budget-band .budget-row.budget-band-head {
   align-items: center;
   margin: 0 calc(var(--space-3) * -1);
   padding: var(--space-3) var(--space-4);
 }
-
-.budget-head-block.is-expanded .budget-band-head { border-bottom: 1px solid var(--gray-200); }
 
 .budget-band-head .b-label { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; }
 
@@ -418,16 +414,11 @@
   column-gap: var(--space-3);
   align-items: center;
   padding: var(--space-2) var(--space-4);
-  border-bottom: 1px solid var(--gray-100);
 }
-
-.budget-subhead-row:last-child { border-bottom: none; }
-
-.budget-subhead-row:nth-child(even) { background: var(--gray-50); }
 
 .budget-subhead-row .b-amount { text-align: right; }
 
-.budget-subhead-row select.field-input { font-size: var(--text-body1); line-height: var(--lh-compact-text); }
+.budget-subhead-row .field-select { font-size: var(--text-body1); line-height: var(--lh-compact-text); }
 
 .budget-subhead-row .budget-subhead-name { font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-900); }
 
@@ -459,12 +450,10 @@
 
 .budget-band .seed-row:last-child { border-bottom: none; }
 
-.budget-band .seed-row:nth-child(even) { background: var(--gray-50); }
-
 .budget-band .btn-tag { margin: var(--space-2) var(--space-3) var(--space-1); }
 
 .budget-band .seed-total-row {
-  margin: var(--space-1) calc(var(--space-3) * -1) -2px;
+  margin: var(--space-1) calc(var(--space-3) * -1) 0;
   padding: var(--space-3) var(--space-4);
   border-top: 1px solid var(--gray-200);
   background: var(--gray-50);
@@ -555,7 +544,7 @@
   border: 1px solid var(--gray-200);
   border-radius: var(--radius-md);
   background: var(--surface);
-  padding: 2px var(--space-4);
+  padding: 0 var(--space-4);
   margin: 0 0 var(--space-3);
 }
 
@@ -601,16 +590,13 @@
 /* View: each additional client gets a small subhead (Phase 2 · 3.2). */
 .client-details-view .view-subhead { margin: var(--space-4) 0 0; font-weight: 600; color: var(--gray-700); }
 
-/* Head meta ("Includes: …") belongs to its head's stripe (2026-11-11): same side inset and zebra
-   fill as the head row, tucked under it, so it never sits outside the grey band. */
+/* Head meta ("Includes: …") belongs to its head: same side inset, tucked under it. */
 .budget-band .budget-head-block > .budget-row-meta {
   margin: 0 calc(var(--space-3) * -1);
   padding: 0 var(--space-4) var(--space-3);
 }
 
 .budget-band .budget-band-head:has(+ .budget-row-meta) { padding-bottom: var(--space-1); }
-
-.budget-head-block:nth-child(even) > .budget-row-meta { background: var(--gray-50); }
 
 /* Financial step (New Project): every amount at one size so digits and commas line up across
    heads, sub-heads, overheads, shares, GST, Final total and installments (2026-11-11).
@@ -708,9 +694,8 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 .oh-share-row .b-plain,
 .view-oh-shares .oh-share-row .d-value { margin-right: calc(9.375rem + var(--space-3)); }
 
-.oh-share-row .b-label { padding-left: var(--space-6); }
-
-.oh-shares-title { padding-left: var(--space-6); }
+/* They start under "Overheads", in the lighter grey, so they read as its parts (UI-40, user 17 Dec). */
+.budget-rows .budget-row.oh-share-row :is(.b-label, .b-value, .b-plain, .d-value) { color: var(--gray-400); }
 
 /* Consultancy (2026-11-19, user): the Overheads row itself reads "Total overheads" and opens to where it goes —
    DDF, IRCC, Institute main account, Director's fund (CPRN §15). +/− sits right after the label. */
@@ -731,8 +716,6 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 /* Funds layout (2026-11-19, user): heads · one line on where the overheads go · charges · a closed
    "Where the overheads go" box at the foot of the charges (form #ohBreakdown and project View). */
-.oh-basis { margin: var(--space-2) 0; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-600); }
-
 .oh-on-note { display: block; margin-top: var(--space-1); font-size: var(--text-body2); line-height: var(--lh-supporting-text); font-weight: 400; color: var(--gray-500); }
 
 .oh-breakdown { border-top: 1px solid var(--gray-100); }
@@ -753,7 +736,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 /* New Project (2026-11-17): Budget heading opens the funds part of the one-card form. */
 #financialSection .budget-heading { margin: var(--space-6) 0 var(--space-1); }
-.form-cards #financialSection > .budget-heading:first-child { margin: 0 0 var(--space-5); font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); } /* UI-51: Funds card heading */
+.form-cards #financialSection > .budget-heading:first-child { margin: 0 0 var(--space-4); font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); } /* UI-51: Funds card heading */
 
 #financialSection .installment-hint { margin: 0 0 var(--space-2); }
 
@@ -827,7 +810,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .versions-table tr.version-add-more td { background: var(--teal-50); border-top: none; padding-top: 0; }
 
-.version-add-more-inner { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3) var(--space-6); }
+.version-add-more-inner { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3) var(--space-5); }
 
 .version-add-more-inner .todo-actions { margin-left: auto; }
 
@@ -934,6 +917,10 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 /* New MOU from the project form (PRJ-10, user 10 Dec): the notice sits above the draft question. */
 .mou-new-notice { margin-bottom: var(--space-5); }
+/* Agreement step: the card pads 24 px at the bottom whatever is picked — the space sits above the second block, not
+   under the first (UI-60, user 17 Dec). */
+#agreementSection > .form-field { margin-bottom: 0; }
+#agreementSection > .form-field + .form-field { margin-top: var(--space-5); }
 /* Agreement needed (PRJ-10, user 15 Dec): link, "or start a new one", then the new part — greyed when a link is picked. */
 .mou-link-field { margin-bottom: var(--space-4); }
 .mou-or { margin: var(--space-5) 0 var(--space-4); font-size: var(--text-body2); font-weight: 600; color: var(--gray-500); }
@@ -1009,8 +996,8 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .versions-table .radio-group.version-by .radio-option { white-space: nowrap; }
 
-/* Type approver line keeps its space before a Type is picked, so the form below does not jump (user, 2026-11-20). */
-.type-approver.is-empty { visibility: hidden; }
+/* Type approver line: no space kept for it before a Type is picked, so Type → Project scope is 24 px (UI-60, user 17 Dec). */
+.type-approver.is-empty { display: none; }
 
 /* Type field (UI-60): the internal list shows under the types only for Internal. */
 .type-field > [hidden] { display: none; }
@@ -1116,11 +1103,11 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
    People — compact blocks, not a table (AJ review 20 Nov). */
 .mou-block-title { font-size: var(--text-h3); font-weight: 500; margin: 0 0 var(--space-3); }
 
-.mou-dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5) var(--space-6); margin: 0; } /* UI-60 */
+.mou-dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); margin: 0; } /* UI-60 */
 
 .mou-dl > div { min-width: 0; }
 
-.mou-dl dt { font-size: var(--text-body3); line-height: var(--lh-supporting-text); color: var(--gray-500); margin: 0 0 var(--space-2); }
+.mou-dl dt { font-size: var(--text-body3); line-height: var(--lh-supporting-text); color: var(--gray-500); margin: 0 0 var(--space-1); }
 
 .mou-dl dd { margin: 0; font-size: var(--text-body1); line-height: var(--lh-compact-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -1222,7 +1209,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .mou-form .mou-term-hint { display: block; margin-bottom: var(--space-4); }
 
-.mou-form .mou-party { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: var(--space-6); align-items: start; }
+.mou-form .mou-party { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: var(--space-5); align-items: start; }
 
 .mou-form .mou-contact-card { border: 1px solid var(--grey-300, #d0d5dd); border-radius: var(--radius-sm, 8px); padding: var(--space-4); }
 
@@ -1399,10 +1386,6 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 /* B13 (2026-11-24): "Read IITB's standard terms" sits under the T&C tick, lined up with its text. */
 .std-terms-link { display: inline-block; margin: var(--space-1) 0 0 calc(12px + var(--space-2)); font-size: var(--text-body2); line-height: var(--lh-supporting-text); }
 /* Meta line under the Yes text, lined up with it: radio 1rem + its 4 px gap (PRJ-9, user 14 Dec). */
-.std-terms-yes { display: flex; flex-direction: column; align-items: flex-start; }
-.std-terms-yes .std-terms-link { margin: var(--space-1) 0 0 1.25rem; }
-.std-terms-yes .std-terms-tick { margin: var(--space-3) 0 0 1.25rem; } /* the share tick under Yes (PRJ-9) */
-.std-terms-yes .std-terms-tick[hidden] { display: none; }
 
 /* Ethics clearance status on New Project (2026-11-24, user — Drona stories 1.8 / 14.2). */
 .ethics-apply [hidden], .ethics-apply[hidden] { display: none !important; }
@@ -1450,7 +1433,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .app-shell.detail-shell .detail-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-5) var(--space-6);
+  gap: var(--space-4) var(--space-5);
 }
 
 /* Chunked cards (project-detail Edit + View) were authored as 2-field pairs per row —
@@ -1598,10 +1581,10 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   background: var(--surface);
   border: 1px solid transparent; /* record and form sections: no border (Abhikalpa, user 10 Dec) */
   border-radius: var(--radius-lg);
-  padding: var(--space-5) var(--space-6);
+  padding: var(--space-5);
 }
 
-.detail-card + .detail-card { margin-top: var(--space-6); }
+.detail-card + .detail-card { margin-top: var(--space-5); }
 
 .detail-card.wizard-cards-wrap {
   background: none;
@@ -1609,7 +1592,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   padding: 0;
 }
 
-.wizard-cards-wrap .detail-card + .detail-card { margin-top: var(--space-6); }
+.wizard-cards-wrap .detail-card + .detail-card { margin-top: var(--space-5); }
 
 /* One merged card, several logical groups inside it (Partner Information,
    Project Info, Client Details, ...) — spacing alone separates them, no
@@ -1669,20 +1652,20 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   font-size: var(--text-h3);
   font-weight: 600;
   line-height: var(--lh-card-heading);
-  margin: 0 0 var(--space-5); /* UI-60: card heading → first item 24 */
+  margin: 0 0 var(--space-4); /* UI-60: card heading → first item 16 */
 }
 
 .detail-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-5) var(--space-6); /* same steps as Edit: 24 down, 32 across (UI-60) */
+  gap: var(--space-4) var(--space-5); /* 16 down, 24 across (UI-60) */
 }
 
 .detail-field .d-label {
   font-size: var(--text-body1);
   line-height: var(--lh-compact-text);
   color: var(--gray-400);
-  margin: 0 0 var(--space-2); /* UI-60: label → answer 8 */
+  margin: 0 0 var(--space-1); /* UI-60: label → value 4 */
 }
 
 .detail-field .d-value {
@@ -1705,13 +1688,13 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   line-height: var(--lh-compact-heading);
   font-weight: 600;
   color: var(--gray-400);
-  margin: 0 0 var(--space-2); /* label → answer 8 px, as in Edit (UI-60) */
+  margin: 0 0 var(--space-1); /* label → value 4 (UI-60) */
 }
 
 .view-qa .detail-field .d-value,
 .project-qa .detail-field .d-value {
   color: var(--gray-700);
-  padding: var(--space-2) 0 var(--space-2);
+  padding: 0;
   min-height: 1.4em; /* no divider under answers — spacing groups them (2026-11-10) */
   margin: 0;
   white-space: pre-wrap;
@@ -1751,7 +1734,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 .view-qa-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 .view-qa-stack .view-field-full,
@@ -1762,7 +1745,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 .view-qa-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-5) var(--space-6);
+  gap: var(--space-4) var(--space-5);
   align-items: start;
 }
 
@@ -2047,7 +2030,6 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 .budget-row.view-budget-row { font: var(--role-compact-text); }
 
 /* Compact text — Equipment ₹2,00,000 */
-.oh-basis { font: var(--role-supporting-text); }
 
 /* Supporting text — Overheads are added on all four heads */
 .budget-cprn-note { font: var(--role-supporting-text); }
@@ -2153,8 +2135,8 @@ textarea.field-textarea.disc-input { font: var(--role-interface-body); }
 .budget-heading-row .budget-heading { margin-bottom: 0; }
 .budget-currency { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; }
 .budget-currency label { margin: 0; font-size: var(--text-body2, 0.875rem); color: var(--gray-500); font-weight: 400; }
-.budget-currency .field-select { width: auto; min-width: 0; padding-right: var(--space-8, 2rem); }
-.form-cards #financialSection > .budget-heading-row:first-child { margin: 0 0 var(--space-5); }
+.budget-currency .field-select { width: auto; min-width: 0; }
+.form-cards #financialSection > .budget-heading-row:first-child { margin: 0 0 var(--space-4); }
 .form-cards #financialSection > .budget-heading-row:first-child .budget-heading { margin: 0; font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); }
 
 /* Ethics by committee (PRJ-12, PRJ-13, 2026-12-10): option on the left, its status on the right of the same row. */
@@ -2198,3 +2180,46 @@ textarea.field-textarea.disc-input { font: var(--role-interface-body); }
 
 /* MOU team IITB-template tick on the latest version (MOU-20, user 11 Dec). */
 .version-tpl-tick { margin-top: var(--space-2); }
+
+/* ---------- Budget step spacing (UI-60, user 17 Dec) ---------- */
+/* The + / − is drawn, not typed, so it sits dead centre in its circle. */
+#financialSection .budget-band-toggle { position: relative; font-size: 0; }
+#financialSection .budget-band-toggle::before,
+#financialSection .budget-band-toggle::after { content: ""; position: absolute; left: 50%; top: 50%; width: 0.625rem; height: 2px;
+  border-radius: 1px; background: currentColor; transform: translate(-50%, -50%); }
+#financialSection .budget-band-toggle::after { transform: translate(-50%, -50%) rotate(90deg); }
+#financialSection .budget-head-block.is-expanded .budget-band-toggle::after { display: none; }
+/* Head rows and the lines between them run edge to edge of the box; their text and amounts stay 20 px in. */
+#financialSection .budget-band .budget-row.budget-band-head,
+#financialSection .budget-band .budget-head-block > .budget-row-meta { margin-left: calc(var(--space-4) * -1); margin-right: calc(var(--space-4) * -1); padding-left: calc(var(--space-4) + var(--space-1)); padding-right: calc(var(--space-4) + var(--space-1)); }
+#financialSection .budget-subheads { margin-left: calc(var(--space-4) * -1); margin-right: calc(var(--space-4) * -1); padding-top: 0; }
+/* An opened head: the × sits in the toggle's 24 px column and the sub-head starts where the head's name starts. The
+   amount keeps its inner column (UI-40). */
+#financialSection .budget-subhead-row { grid-template-columns: 1.5rem 1fr 9.375rem 9.375rem; padding-left: calc(var(--space-4) + var(--space-1)); padding-right: calc(var(--space-4) + var(--space-1)); }
+#financialSection .budget-subhead-row > .field-select,
+#financialSection .budget-subhead-row > .budget-subhead-name { margin-left: calc(var(--space-2) - var(--space-3)); }
+#financialSection .budget-subhead-row .inventor-remove { width: 1.5rem; height: 1.5rem; padding: 0; display: inline-flex; align-items: center;
+  justify-content: center; font-size: var(--text-body1); line-height: 1; }
+/* Wide enough for the longest name ("Installation & Commissioning"), no wider (user 17 Dec). */
+#financialSection .budget-subhead-row > .field-select { width: 100%; max-width: 16rem; }
+/* The % sits inside its box. */
+.pct-box { position: relative; display: inline-block; }
+.budget-row .pct-box .pct-input { width: 4rem; padding-right: calc(var(--space-2) + 1.125rem); }
+.pct-sign { position: absolute; right: var(--space-2); top: 50%; transform: translateY(-50%); color: var(--gray-500); pointer-events: none; }
+/* Heading → hint 4 px, hint → heads box 16 px. Currency is out of the row's flow, centred on heading + hint together
+   (24 + 4 + 16 = 44); the hint keeps clear of it. Narrow screens: back in the row. */
+@media (min-width: 641px) {
+  #financialSection > .budget-heading-row:has(+ #financialStandard:not([style*="none"])) { position: relative; margin-bottom: var(--space-1); }
+  #financialSection > .budget-heading-row:has(+ #financialStandard:not([style*="none"])) > .budget-currency { position: absolute; right: 0; top: calc((1.5rem + var(--space-1) + 1rem - var(--control-sm)) / 2); }
+  #financialSection #financialHeadsHint { padding-right: 13rem; }
+}
+#financialSection #financialHeadsHint + .budget-box-heads > #budgetRows { margin-top: var(--space-4); }
+/* 24 px between blocks. */
+#financialSection .budget-box-heads + #budgetSummary { margin-top: var(--space-5); }
+#financialSection #budgetSummary { margin-bottom: var(--space-5); }
+/* Where the overheads go: one grey band edge to edge of the box, no lines around it (user 17 Dec). Same in View. */
+.budget-rows .oh-breakdown > .oh-shares { margin: 0 calc(var(--space-4) * -1); padding: var(--space-2) var(--space-4); border: 0; background: var(--gray-50); }
+.budget-rows .view-oh-breakdown { margin: var(--space-1) 0; }
+.budget-rows .view-oh-shares .oh-shares-title { margin-left: 0; margin-right: 0; }
+/* The amount stays level with "Overheads", not with the note under it. */
+.budget-box.budget-rows .oh-row { align-items: baseline; }

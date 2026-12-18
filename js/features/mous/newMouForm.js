@@ -275,7 +275,7 @@
   function syncShape() {
     const mode = radio('mouMode');
     $('mouModeHint').textContent = mode === 'review' ? "Upload the party's draft under Documents below. It goes to the MOU team."
-      : mode === 'create' ? "Send the party a template and Save draft. Upload the party's draft under Documents when it comes back." : '';
+      : mode === 'create' ? "Send the party a template; your work is saved as a draft. Upload the party's draft under Documents when it comes back." : '';
     $('mouV1Empty').hidden = !!mode;
     $('mouV1Wrap').hidden = !mode;
     $('mouV1Upload').hidden = !mode;
@@ -317,12 +317,12 @@
     $('mouDraftedOpts').dataset.key = JSON.stringify([draftParties(), draftedBy]);
     extraChanged();
   });
-  // Submit is greyed until the draft is uploaded (MOU-9, AJ 3 Dec); Save draft stays open.
+  // Submit is greyed until the draft is uploaded (MOU-9, AJ 3 Dec); the draft autosaves meanwhile.
   function syncSubmit() {
     const off = !mouUploadedFile;
     $('mouSubmitBtn').disabled = off;
     // The reason is the tooltip only (MOU-9, user 15 Dec), dropped once Submit opens.
-    $('mouSubmitWrap').title = off ? 'Upload the draft to submit. Save draft keeps your work until then.' : '';
+    $('mouSubmitWrap').title = off ? 'Upload the draft to submit. Your work is saved as a draft until then.' : '';
     $('mouSubmitHint').hidden = !off;
   }
   document.querySelectorAll('input[name="mouMode"]').forEach((r) => r.addEventListener('change', syncShape));
@@ -944,7 +944,7 @@
   const draft = MyIITB.FormDraft.attach({
     form: mouFormEl, mount: mouFormEl.closest('main') || mouFormEl.parentNode, collection: 'mouDrafts', kind: 'mou', heading: 'New MOU or agreement',
     title: () => (currentProject() || {}).title || $('mouPartyName').value.trim() || ((categoryFor() || {}).cat || ''),
-    afterDelete: MyIITB.ROOT + 'drona/?view=mous'
+    afterDelete: MyIITB.ROOT + 'drona/?view=mous', deleteBefore: $('mouSubmitWrap'), savedIn: 'You’ll find it in MOUs and agreements.'
   });
 
   mouFormEl.addEventListener('submit', (e) => {

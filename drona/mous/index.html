@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../css/app.css?v=20261216f2">
+<link rel="stylesheet" href="../../css/app.css?v=20261218foot">
 <script src="../../js/core/fitZoom.js?v=20261211rem"></script>
 </head>
 <body>
@@ -57,7 +57,7 @@
   </main>
 </div>
 
-<script src="../../js/components/uiComponents.js?v=20261216e1"></script>
+<script src="../../js/components/uiComponents.js?v=20261218foot"></script>
 <script src="../../js/core/stateManager.js?v=20261216e1"></script>
 <script src="../../js/data/seedData.js?v=20261216r4"></script>
 <script src="../../js/core/mockData.js?v=20261127dir"></script>
@@ -65,7 +65,7 @@
 <script src="../../js/core/storeObserver.js?v=20261127dir"></script>
 <script src="../../js/data/facultyDirectorySeed.js?v=20261127dir"></script>
 <script src="../../js/data/clientDirectorySeed.js?v=20261209party"></script>
-<script src="../../js/features/drona/detailRenderer.js?v=20261216f3"></script>
+<script src="../../js/features/drona/detailRenderer.js?v=20261217oh2"></script>
 
 <template id="mouEditTpl">
 <div class="app-shell detail-shell">
@@ -364,10 +364,11 @@
     <div class="form-errors" id="mouErrors" hidden role="alert"></div>
     <!-- Footer right-aligned, as New Project (UI-65). Why Submit is greyed is its tooltip, set on the wrapper because a
          disabled button shows none (MOU-9). -->
+    <!-- Footer (UI-65, user 18 Dec): Back · Delete (once a draft exists, added by FormDraft) · Submit. -->
     <div class="form-actions wizard-footer">
-      <a class="btn-outline" href="../?view=mous">Cancel</a>
-      <span class="mou-submit-wrap" id="mouSubmitWrap" title="Upload the draft to submit. Save draft keeps your work until then."><button class="btn-primary" type="submit" id="mouSubmitBtn" disabled aria-describedby="mouSubmitHint">Submit</button></span>
-      <span class="sr-only" id="mouSubmitHint">Upload the draft to submit. Save draft keeps your work until then.</span>
+      <a class="btn-outline" href="../?view=mous">Back</a>
+      <span class="mou-submit-wrap" id="mouSubmitWrap" title="Upload the draft to submit. Your work is saved as a draft until then."><button class="btn-primary" type="submit" id="mouSubmitBtn" disabled aria-describedby="mouSubmitHint">Submit</button></span>
+      <span class="sr-only" id="mouSubmitHint">Upload the draft to submit. Your work is saved as a draft until then.</span>
     </div>
   </form>
 </main>
@@ -555,15 +556,17 @@
       <label for="chkCertifyIpr">I hereby certify that the information provided in this disclosure, including inventorship, prior art knowledge and licensing details, is true and accurate to the best of my knowledge.</label>
     </div>
 
-    <div class="wizard-footer-centered">
-      <button class="btn-primary" type="submit">Submit to IPR Team</button>
+    <!-- Footer (UI-65, user 18 Dec): Back · Delete (once a draft exists) · Submit. -->
+    <div class="form-actions wizard-footer">
+      <a class="btn-outline" href="../ipr/">Back</a>
+      <button class="btn-primary" type="submit" id="iprSubmitBtn">Submit to IPR Team</button>
     </div>
   </form>
 </main>
 </div>
 </template>
-<script src="../../js/features/mous/newMouForm.js?v=20261215e"></script>
-<script src="../../js/features/ipr/newIprForm.js?v=20261127rmk"></script>
+<script src="../../js/features/mous/newMouForm.js?v=20261218foot"></script>
+<script src="../../js/features/ipr/newIprForm.js?v=20261218foot"></script>
 
 <script>
 let currentType = 'mou';
