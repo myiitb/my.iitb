@@ -2610,6 +2610,7 @@
   function saveDraft(quiet) {
     if (submitted || restoring) return;
     const State = MyIITB.State;
+    const firstSave = !draftId; // the first save says where the draft lives; later ones just confirm (UI-37, user 18 Dec)
     if (!draftId) {
       draftId = 'draft-' + Date.now();
       draftCreatedAt = new Date().toISOString();
@@ -2634,7 +2635,7 @@
       form: draftSnapshot()
     });
     showDraftBand();
-    if (!quiet && MyIITB.Toast) MyIITB.Toast.show('Draft saved. You’ll find it in Projects.');
+    if (!quiet && MyIITB.Toast) MyIITB.Toast.show(firstSave ? 'Draft saved. You’ll find it in Projects.' : 'Draft saved successfully.');
   }
 
   /** Footer Delete (UI-36, user 18 Dec): shows once a field is filled. */
@@ -2668,8 +2669,8 @@
       if (e.target.closest('#projectSaveBar')) return; // Delete is not an edit
       if (e.target.closest('button, .typeahead-results, .chip')) scheduleAutosave();
     });
-    // Delete deletes at once — no confirm step (user, 2026-11-20).
-    document.querySelectorAll('.js-delete-draft').forEach((b) => b.addEventListener('click', deleteDraft));
+    // Delete: a 3 s hold deletes, no confirm step (UI-36, user 18 Dec).
+    document.querySelectorAll('.js-delete-draft').forEach((b) => MyIITB.holdToDelete(b, deleteDraft));
     window.addEventListener('pagehide', () => {
       if (autosaveTimer && !submitted) { clearTimeout(autosaveTimer); saveDraft(true); }
     });

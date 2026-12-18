@@ -850,10 +850,50 @@
   }
   MyIITB.Toast = { show: showToast, hide: hideToast };
 
+  /* ---------- Hold to delete (UI-36, user 18 Dec) ----------
+     Delete runs only after a 3 s press-and-hold (mouse, touch, or Enter / Space held). A red fill sweeps across the
+     button while held; letting go early cancels it. A short click says "Hold to delete" on the button for a moment. */
+  function holdToDelete(btn, onDone, ms) {
+    const dur = ms || 3000;
+    btn.classList.add('btn-hold-delete');
+    btn.style.setProperty('--hold-ms', dur + 'ms');
+    btn.title = 'Hold for 3 seconds to delete';
+    btn.setAttribute('aria-description', 'Hold for 3 seconds to delete the draft');
+    const label = btn.textContent;
+    btn.innerHTML = '<span class="hold-fill" aria-hidden="true"></span><span class="hold-label"></span>';
+    const text = btn.querySelector('.hold-label');
+    text.textContent = label;
+    let timer = null, started = 0, hintTimer = null;
+    function start(e) {
+      if (timer || btn.disabled) return;
+      if (e && e.type === 'pointerdown') { if (e.button !== 0) return; btn.setPointerCapture && btn.setPointerCapture(e.pointerId); }
+      started = Date.now();
+      clearTimeout(hintTimer); text.textContent = label;
+      btn.classList.add('is-holding');
+      timer = setTimeout(() => { timer = null; btn.classList.remove('is-holding'); btn.classList.add('is-done'); onDone(); }, dur);
+    }
+    function stop() {
+      if (!timer) return;
+      clearTimeout(timer); timer = null;
+      btn.classList.remove('is-holding');
+      if (Date.now() - started < 600) { // a click, not a hold: say how
+        text.textContent = 'Hold to delete';
+        clearTimeout(hintTimer); hintTimer = setTimeout(() => { text.textContent = label; }, 1500);
+      }
+    }
+    btn.addEventListener('pointerdown', start);
+    ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach((ev) => btn.addEventListener(ev, stop));
+    btn.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); start(e); } });
+    btn.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') stop(); });
+    btn.addEventListener('click', (e) => e.preventDefault()); // a click alone never deletes
+    btn.addEventListener('contextmenu', (e) => { if (timer) e.preventDefault(); }); // long-press on touch
+  }
+  MyIITB.holdToDelete = holdToDelete;
+
   /* ---------- Form drafts (UI rule 5 — Phase 5, 2026-11-12) ----------
      Autosave + owner Delete, for any big form that has no save bar of its own (New IPR, New MOU). Drafts live in
      their own collection (iprDrafts / mouDrafts), never in the records list, so no queue sees them; the owner finds
-     them at the top of their list. Each autosave shows "Draft saved" for 2 s (UI-37, user 18 Dec).
+     them at the top of their list. Each autosave shows a toast for 2 s: the first says where the draft lives, later ones "Draft saved successfully." (UI-37, user 18 Dec).
      The draft is a snapshot of the form's named controls; reopening restores them. */
   function formDraftAttach(o) {
     const S = MyIITB.State;
@@ -901,6 +941,7 @@
       return new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
     }
     function save(quiet) {
+      const firstSave = !draftId; // the first save says where the draft lives; later ones just confirm (UI-37, user 18 Dec)
       if (!draftId) draftId = o.kind + '-draft-' + Date.now();
       timer = null;
       savedAt = stampNow();
@@ -911,12 +952,12 @@
         global.history.replaceState(null, '', u);
       }
       paint();
-      if (!quiet) showToast('Draft saved. ' + (o.savedIn || 'You can come back to it from your list.'));
+      if (!quiet) showToast(firstSave ? 'Draft saved. ' + (o.savedIn || 'You can come back to it from your list.') : 'Draft saved successfully.');
     }
-    // Delete shows once a field is filled (or a draft reopens) and deletes at once — no confirm (user, 2026-11-20).
+    // Delete shows once a field is filled (or a draft reopens); a 3 s hold deletes it — no confirm step.
     let touched = false;
     function paint() { del.hidden = !(draftId || touched); }
-    del.addEventListener('click', () => {
+    holdToDelete(del, () => { // 3 s hold, no confirm (UI-36, user 18 Dec)
       clearTimeout(timer); timer = null; hideToast();
       if (draftId) S.remove(o.collection, draftId);
       global.location.href = o.afterDelete;

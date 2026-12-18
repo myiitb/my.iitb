@@ -29,6 +29,8 @@
   --info-bg: #eef6ff;
   /* Status tints = VD draft error/success/warning 50 */
   --error-bg: #fff1ef;
+  --danger: #b91c1c;        /* Abhikalpa danger.text / danger.background — destructive actions (Delete) */
+  --danger-hover: #991b1b;  /* Abhikalpa danger.hover */
   --success-bg: #eef7f0;
   --warning-bg: #fff7e6;
 

@@ -2343,3 +2343,24 @@ button.fsx-target:focus-visible { outline: 2px solid var(--teal-500); outline-of
    (New MOU, New IPR — a .form-savebar with only the title). */
 .app-shell .app-main #projectSaveBar.form-draftband,
 .app-shell > .app-main > .form-savebar.is-static { position: static; }
+
+/* Hold to delete (UI-36, user 18 Dec): Delete is a red-accent button on hover — red border, red text, light red tint
+   (Abhikalpa danger; an exception to the grey secondary rule, 22 Nov) — and deletes after a 3 s press-and-hold; a
+   deeper red fill sweeps across while held and runs back when let go. */
+.btn-hold-delete { position: relative; overflow: hidden; isolation: isolate; touch-action: none; user-select: none; -webkit-user-select: none; }
+.btn-hold-delete:hover,
+.btn-hold-delete:focus-visible,
+.btn-hold-delete.is-holding {
+  border-color: var(--danger); color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 6%, #fff);
+}
+.btn-hold-delete .hold-fill {
+  position: absolute; inset: 0; z-index: -1;
+  background: color-mix(in srgb, var(--danger) 18%, #fff);
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform 0.2s ease-out;
+}
+.btn-hold-delete.is-holding .hold-fill,
+.btn-hold-delete.is-done .hold-fill { transform: scaleX(1); transition: transform var(--hold-ms, 3000ms) linear; }
+.btn-hold-delete .hold-label { position: relative; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .btn-hold-delete .hold-fill { transition: none; } }
