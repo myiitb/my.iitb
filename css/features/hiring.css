@@ -437,7 +437,6 @@
 
 .hire-slot-act { margin-top: var(--space-2); }
 
-.hire-slot-act .todo-actions { justify-content: flex-start; }
 
 .hire-check-inline { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
 

@@ -961,7 +961,7 @@
 
 @media (max-width: 800px) {
   .pa-req { grid-template-columns: 1fr; }
-  .pa-req > .pa-actions { grid-column: 1; grid-row: auto; justify-content: flex-start; margin-top: var(--space-2); }
+  .pa-req > .pa-actions { grid-column: 1; grid-row: auto; margin-top: var(--space-2); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../css/app.css?v=20261218red">
+<link rel="stylesheet" href="../../css/app.css?v=20261222abk17">
 <script src="../../js/core/fitZoom.js?v=20261211rem"></script>
 </head>
 <body>
@@ -57,7 +57,7 @@
   </main>
 </div>
 
-<script src="../../js/components/uiComponents.js?v=20261218toast"></script>
+<script src="../../js/components/uiComponents.js?v=20261222abk"></script>
 <script src="../../js/core/stateManager.js?v=20261216e1"></script>
 <script src="../../js/data/seedData.js?v=20261216r4"></script>
 <script src="../../js/data/facultyDirectorySeed.js?v=20261127dir"></script>
@@ -65,7 +65,7 @@
 <script src="../../js/core/mockData.js?v=20261127dir"></script>
 <script src="../../js/core/sessionChrome.js?v=20261211stud"></script>
 <script src="../../js/core/storeObserver.js?v=20261127dir"></script>
-<script src="../../js/features/drona/detailRenderer.js?v=20261217oh2"></script>
+<script src="../../js/features/drona/detailRenderer.js?v=20261222abk3"></script>
 
 <template id="projectEditTpl">
 <div class="app-shell detail-shell" id="newProjectRoot">
@@ -111,24 +111,27 @@
           <div class="radio-group">
             <label class="radio-option"><input type="radio" name="fType" value="sponsored"> <span>Sponsored</span></label>
             <label class="radio-option"><input type="radio" name="fType" value="consultancy"> <span>Consultancy</span></label>
-            <label class="radio-option"><input type="radio" name="fType" value="internal"> <span>Internal</span></label>
+            <!-- Internal's list sits on its line, and under it when the form is narrow (UI-60, user 22 Dec). -->
+            <div class="radio-line">
+              <label class="radio-option"><input type="radio" name="fType" value="internal"> <span>Internal</span></label>
+              <select class="field-select" id="fInternalType" aria-label="Kind of internal project" hidden>
+                <option value="seed_grant">Seed Grant</option>
+                <option value="other_grants">Other Grants</option>
+                <option value="internship">Internship</option>
+                <option value="rnd_grant">R&amp;D Grant</option>
+                <option value="healthcare">Health Care Initiative</option>
+                <option value="student_project">Student Project</option>
+                <option value="scpp">SCPP</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          <!-- SCPP is an Internal category (BRD note, user 17 Dec); its rules show once picked. -->
+          <p class="hint" id="internalTypeHint" hidden>Seed funding for Collaboration and Partnership Projects: one project of up to ₹10 lakh per faculty member.</p>
             <!-- AJ review (2026-11-20, user): types not built yet stay visible, greyed out — it's a vision deck. -->
             <label class="radio-option is-soon" title="Coming soon"><input type="radio" name="fType" value="dean-acr" disabled> <span>Dean ACR</span></label>
             <label class="radio-option is-soon" title="Coming soon"><input type="radio" name="fType" value="head-csif" disabled> <span>Head CSIF</span></label>
             <label class="radio-option is-soon" title="Coming soon"><input type="radio" name="fType" value="dean-aa" disabled> <span>Dean AA</span></label>
           </div>
-          <select class="field-select" id="fInternalType" hidden>
-            <option value="seed_grant">Seed Grant</option>
-            <option value="other_grants">Other Grants</option>
-            <option value="internship">Internship</option>
-            <option value="rnd_grant">R&amp;D Grant</option>
-            <option value="healthcare">Health Care Initiative</option>
-            <option value="student_project">Student Project</option>
-            <option value="scpp">SCPP</option>
-            <option value="other">Other</option>
-          </select>
-          <!-- SCPP is an Internal category (BRD note, user 17 Dec); its rules show once picked. -->
-          <p class="hint" id="internalTypeHint" hidden>Seed funding for Collaboration and Partnership Projects: one project of up to ₹10 lakh per faculty member.</p>
           <!-- Shown once a type is picked (2026-11-19, user). Same for every type until Dean lines per type are known. -->
           <p class="hint type-approver is-empty" id="typeApprover">The Dean R&amp;D is the final approver of this project.</p>
         </div>
@@ -375,7 +378,7 @@
         </div>
         <div class="card-group">
         <div class="form-field">
-          <label for="fFacilities">IITB facilities needed</label>
+          <label for="fFacilities">IITB facilities needed<span class="req-mark" id="facilitiesReqMark" aria-hidden="true">*</span></label>
           <textarea class="field-textarea" id="fFacilities" placeholder="For example: extra lab space, computing resources, equipment or instrumentation, technical staff"></textarea>
         </div>
         </div>
@@ -513,7 +516,7 @@
   </main>
 </div>
 </template>
-<script src="../../js/features/projects/newProjectForm.js?v=20261218toast"></script>
+<script src="../../js/features/projects/newProjectForm.js?v=20261222abk5"></script>
 
 <script>
 let currentId = null;

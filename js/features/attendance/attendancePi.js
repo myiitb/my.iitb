@@ -243,8 +243,8 @@
         <textarea class="field-textarea" rows="2" id="rej-${req.id}" data-reject-text="${req.id}" placeholder="e.g. Needed on site for the install that week">${esc(draft)}</textarea>
         <p class="pa-hint" id="rej-hint-${req.id}">${draft.trim() ? '' : 'Add a reason to reject.'}</p>
         <div class="pa-actions">
-          <button type="button" class="btn-primary btn-danger" data-confirm-reject="${req.id}"${draft.trim() ? '' : ' disabled'} aria-describedby="rej-hint-${req.id}">Reject request</button>
           <button type="button" class="att-link-btn" data-cancel-reject="${req.id}">Cancel</button>
+          <button type="button" class="btn-primary btn-danger" data-confirm-reject="${req.id}"${draft.trim() ? '' : ' disabled'} aria-describedby="rej-hint-${req.id}">Reject request</button>
         </div>
       </div>` : `
       ${remarking ? `
@@ -253,9 +253,9 @@
         <input class="field-input" type="text" id="rem-${req.id}" data-approve-text="${req.id}" value="${esc(draft)}">
       </div>` : ''}
       <div class="pa-actions">
-        <button type="button" class="btn-accept" data-approve="${req.id}" aria-label="Approve ${esc(staff.name)}'s ${esc(req.type)}, ${esc(fmtRange(req.from, req.to))}">Approve leave</button>
-        <button type="button" class="btn-reject" data-reject="${req.id}" aria-label="Reject ${esc(staff.name)}'s ${esc(req.type)}, ${esc(fmtRange(req.from, req.to))}">Reject</button>
         ${remarking ? '' : `<button type="button" class="att-link-btn" data-remark="${req.id}">Add remark</button>`}
+        <button type="button" class="btn-reject" data-reject="${req.id}" aria-label="Reject ${esc(staff.name)}'s ${esc(req.type)}, ${esc(fmtRange(req.from, req.to))}">Reject</button>
+        <button type="button" class="btn-accept" data-approve="${req.id}" aria-label="Approve ${esc(staff.name)}'s ${esc(req.type)}, ${esc(fmtRange(req.from, req.to))}">Approve leave</button>
       </div>`}
     </li>`;
   }

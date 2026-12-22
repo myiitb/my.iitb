@@ -71,12 +71,43 @@
     if (/awaiting signature|partially signed|for your review|invite received/.test(s)) return true;
     return pats.some((re) => re.test(s));
   }
-  // Yellow chips carry the warning triangle (sprite icon-alert-circle — a triangle despite its name), not the circle (2026-11-24, user).
-  const CHIP_ICON = {
-    active: '<svg class="chip-icon" aria-hidden="true"><use href="#icon-status-check"></use></svg>',
-    pending: '<svg class="chip-icon chip-icon-warn" aria-hidden="true"><use href="#icon-alert-circle"></use></svg>',
-    info: '<span class="dot"></span>'
-  };
+  // Abhikalpa's status chip (UI-11, user 22 Dec): one icon per tone, the words always in the text colour.
+  // icon-alert-circle is a triangle despite its name.
+  const CHIP_ICON = { active: 'icon-status-check', pending: 'icon-alert-circle', info: 'icon-info', draft: 'icon-clock',
+    closed: 'icon-clock', rejected: 'icon-close' };
+  /** The chip itself: 136 px at most, one line; a longer label ends in "…" and slides to its end on hover or focus. */
+  function chipMarkup(cls, text, extra, attrs) {
+    const c = cls === 'granted' ? 'active' : CHIP_ICON[cls] ? cls : 'draft';
+    return `<span class="status-badge ${c}${extra ? ' ' + extra : ''}"${attrs || ''}><svg class="chip-icon" aria-hidden="true"><use href="#${CHIP_ICON[c]}"></use></svg><span class="chip-label">${escapeHtml(text)}</span></span>`;
+  }
+  // Abhikalpa's slide: measured when the pointer or focus arrives; 40 px a second, never quicker than 0.6 s.
+  function measureChip(chip) {
+    const label = chip.querySelector('.chip-label');
+    if (!label || (label.hasAttribute('data-cut') && getComputedStyle(label).whiteSpace === 'normal')) return;
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    const words = Math.max(range.getBoundingClientRect().width, label.scrollWidth);
+    const over = Math.ceil(words - label.clientWidth);
+    if (over > 1) {
+      label.style.width = Math.ceil(words) + 'px';
+      label.style.setProperty('--chip-slide', '-' + (over + 4) + 'px');
+      label.style.setProperty('--chip-slide-time', Math.max(0.6, (over + 4) / 40).toFixed(2) + 's');
+      label.dataset.cut = '';
+    } else if (label.hasAttribute('data-cut')) {
+      delete label.dataset.cut;
+      label.removeAttribute('style');
+    }
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('mouseover', (e) => {
+      const chip = e.target.closest && e.target.closest('.status-badge');
+      if (chip && !chip.contains(e.relatedTarget)) measureChip(chip);
+    });
+    document.addEventListener('focusin', (e) => {
+      const row = e.target.closest && e.target.closest('tr, li');
+      if (row) row.querySelectorAll('.status-badge').forEach(measureChip);
+    });
+  }
   /** One chip, any colour class (active · pending · info · draft · closed · rejected · granted). A yellow chip that
    *  isn't the viewer's move turns blue. extra = more classes, attrs = raw attributes (title=…). */
   function chipHtml(cls, text, extra, attrs, mine) {
@@ -87,13 +118,13 @@
     // Rule (2026-11-24, user — AJ review A3): when the next move is the viewer's, a "Waiting with …" / "With …" chip
     // says "Waiting with you", whatever the role (Dean, Head, PI, MOU team …).
     if (c === 'pending' && /^(waiting )?with /i.test(String(text || '')) && !/ for clarification/i.test(String(text))) text = 'Waiting with you';
-    return `<span class="status-badge ${c}${extra ? ' ' + extra : ''}"${attrs || ''}>${CHIP_ICON[c] || ''}${escapeHtml(text)}</span>`;
+    return chipMarkup(c, text, extra, attrs);
   }
   function statusBadge(status, label) {
-    const text = label || status || '—';
+    const text = label || status || 'Unavailable';
     const cls = statusBadgeClass(status);
     if (cls === 'pending' && isMyMove(text + ' ' + (status || ''))) return chipHtml('pending', text);
-    return cls === 'pending' ? `<span class="status-badge info">${CHIP_ICON.info}${escapeHtml(text)}</span>` : chipHtml(cls, text);
+    return cls === 'pending' ? chipMarkup('info', text) : chipHtml(cls, text);
   }
 
   const PENDING_WITH_LABELS = {
@@ -312,9 +343,10 @@
     const tip = [c.landline ? 'Landline ' + c.landline : '', c.mobile ? 'Mobile ' + c.mobile : '', email || ''].filter(Boolean).join(' · ');
     return last4 ? ' · <span class="ap-phone" title="' + escapeHtml(tip) + '">' + escapeHtml(last4) + '</span>' : '';
   }
-  /** Form stepper (PRJ-2, DS: Abhikalpa Stepper.tsx, user 11 Dec): 48 px circles, done / current filled teal with a tick
-   *  or the number, upcoming edged grey; the name beside it (no "Step N", user 15 Dec); the line teal once passed. Across from a 640 px
-   *  container, down the page under it. Our one addition: 'off' = not needed for this project, greyed, never clickable.
+  /** Form stepper (PRJ-2, DS: Abhikalpa Stepper.tsx, user 11 and 22 Dec): 48 px circles — done filled with a tick,
+   *  current a 2 px ring with its number bold, upcoming a 1 px grey ring; the name under its circle (beside it down the
+   *  page, no "Step N" shown); the line takes the accent once passed. Across from a 640 px container. Our one addition:
+   *  'off' = not needed for this project, greyed, never clickable. The approval chain uses the same marks.
    *  steps: [{ go, label, state: 'done'|'current'|'upcoming'|'off', can }] — can = clickable. */
   function formStepperHtml(steps) {
     const cur = steps.findIndex((s) => s.state === 'current');
@@ -322,7 +354,7 @@
     return '<ol class="fsx-list">' + steps.map((s, i) => {
       const circle = s.state === 'done' ? '<svg aria-hidden="true"><use href="#icon-check"></use></svg>' : String(i + 1);
       const inner = '<span class="fsx-circle" aria-hidden="true">' + circle + '</span><span class="fsx-words">' +
-        '<span class="fsx-name">' + escapeHtml(s.label) + '</span>' +
+        '<span class="sr-only">Step ' + (i + 1) + ', </span><span class="fsx-name">' + escapeHtml(s.label) + '</span>' +
         '<span class="sr-only">, ' + words[s.state] + '</span></span>';
       const line = i < steps.length - 1 ? '<span class="fsx-line' + (i < cur ? ' is-passed' : '') + '" aria-hidden="true"></span>' : '';
       const target = s.can && s.state !== 'off' && s.state !== 'current'
@@ -331,106 +363,101 @@
       return '<li class="fsx-step is-' + s.state + '"' + (s.state === 'current' ? ' aria-current="step"' : '') + '>' + line + target + '</li>';
     }).join('') + '</ol>';
   }
-  /** Approval chain as threads (PRJ-3, UI-42; AJ's sketch 7 Dec, ESTEM's stepper, burst 7 on 14 Dec): one row per thread
-   *  on shared columns; a stage can stack several people (co-PIs, Heads). Only people in the approval chain show.
-   *  Node colours are teal only, ESTEM-style (user 15 Dec): done teal fill (tick) · current teal ring, with them now ·
-   *  wait thin teal ring, a back-and-forth waiting on the other side · todo grey (clock) · ended red (cross).
-   *  Agreement row (o.mou): its nodes one per column from the left, rising into the project line at `joinAt` (the Dean);
-   *  when its last node lands in that column it sits under the Dean with a straight line up. Ethics row (o.ethics): its
-   *  nodes one per column, never joining. More nodes than columns fold into the last one.
-   *  A node with `people` [{name, role, contact, email, line}] is a button; a click shows them under the chain.
-   *  o = { stages:[{state, people:[node]}], joinAt, mou:{label, nodes:[node]}, ethics:{nodes:[node]}, label, note }
-   *  node = { name, role, state, people } */
-  const AT_ICON = { todo: 'icon-clock', current: 'icon-alert-circle', wait: 'icon-undo', done: 'icon-check', ended: 'icon-close' };
-  const AT_STATUS = { done: 'Done', current: 'With them now', wait: 'Waiting on the other side', todo: 'To come', ended: 'Rejected' };
-  let atSeq = 0;
-  function approvalThreadsHtml(o) {
-    o = o || {};
-    const stages = (o.stages || []).filter(Boolean);
-    if (!stages.length) return '';
-    let joinAt = Math.min(Math.max(1, o.joinAt == null ? stages.length - 1 : o.joinAt), stages.length - 1);
-    // E1 (user R1-11): the agreement always joins just before the Dean. When its row is longer than the columns before
-    // the Dean (no co-PIs), empty spacer columns go in before the Dean, so the MOU team never sits under him.
-    if (o.mou) {
-      const want = (o.mou.nodes || [o.mou]).filter(Boolean).length;
-      while (want > joinAt && joinAt < 6) { stages.splice(joinAt, 0, { spacer: true }); joinAt++; }
-    }
-    const n = stages.length;
-    const pops = [];
-    const node = (p, state) => {
-      const st = AT_ICON[p.state || state] ? (p.state || state) : 'todo';
-      const inner = '<span class="at-node"><svg aria-hidden="true"><use href="#' + AT_ICON[st] + '"></use></svg></span>' +
-        '<span class="at-name">' + escapeHtml(p.name || '') + '</span>' +
-        (p.role ? '<span class="at-role">' + escapeHtml(p.role) + '</span>' : '') +
-        '<span class="sr-only"> — ' + escapeHtml(AT_STATUS[st] || '') + '</span>';
-      const cls = 'at-node-wrap is-' + st;
-      const cur = st === 'current' ? ' aria-current="step"' : '';
-      const people = (p.people || []).filter((x) => x && x.name);
-      if (!people.length) return '<div class="' + cls + '"' + cur + '>' + inner + '</div>';
-      const id = 'atPop' + (++atSeq);
-      pops.push('<div class="at-pop" id="' + id + '" hidden><ul class="at-pop-list">' + people.map((x) =>
-        '<li><span class="at-pop-name">' + escapeHtml(x.name) + '</span>' +
-        '<span class="at-pop-meta">' + escapeHtml(x.role || '') + apContact(x.contact, x.email) + '</span>' +
-        (x.line ? '<span class="at-pop-line">' + escapeHtml(x.line) + '</span>' : '') + '</li>').join('') + '</ul></div>');
-      return '<button type="button" class="' + cls + '"' + cur + ' aria-expanded="false" aria-controls="' + id + '">' + inner + '</button>';
-    };
-    const fold = (list, max) => {
-      list = (list || []).filter(Boolean);
-      if (list.length <= max) return list;
-      const rest = list.slice(max - 1);
-      return list.slice(0, max - 1).concat([{ name: rest.map((p) => p.name).join(' · '), role: rest[rest.length - 1].role,
-        state: rest.some((p) => p.state === 'current') ? 'current' : rest[rest.length - 1].state,
-        people: [].concat.apply([], rest.map((p) => p.people || [])) }]);
-    };
-    const mouNodes = o.mou ? fold(o.mou.nodes || [o.mou], joinAt + 1) : [];
-    const mouUnderJoin = mouNodes.length === joinAt + 1; // the last node sits under the stage it joins: a straight line up
-    const cell = (cls, inner) => '<div class="at-cell ' + cls + '">' + (inner || '') + '</div>';
-    const label = (t) => '<div class="at-label">' + escapeHtml(t) + '</div>';
-    let html = label(o.mainLabel || 'Project'); // Project on the form too (sprint 15 Dec E2)
-    stages.forEach((s, i) => {
-      const pos = i === 0 ? ' is-first' : i === n - 1 ? ' is-last' : '';
-      const join = o.mou && i === joinAt ? (mouUnderJoin ? ' has-join-mid' : ' has-join') : '';
-      html += cell('at-stage' + pos + join + (s.spacer ? ' is-spacer' : '') + ' is-' + (s.state || 'todo'), (s.people || []).map((p) => node(p, s.state)).join(''));
-    });
-    // Agreement: nodes from the left, a line on to the join, then the rise.
-    if (o.mou) {
-      html += label(o.mou.label || 'Agreement');
-      for (let i = 0; i < n; i++) {
-        const p = mouNodes[i];
-        if (p && i === joinAt) html += cell('at-side is-node-join', node(p, 'todo'));
-        else if (p) html += cell(i === 0 ? 'at-side is-start' : 'at-side is-line', node(p, 'todo'));
-        else if (i < joinAt) html += cell('at-side is-line', '');
-        else if (i === joinAt) html += cell('at-side is-join', '');
-        else html += cell('at-side is-empty', '');
-      }
-    }
-    // Ethics: nodes from the left, joined by a line, ending at the last one.
-    if (o.ethics) {
-      const en = fold(o.ethics.nodes || [], n);
-      html += label('Ethics');
-      for (let i = 0; i < n; i++) {
-        const p = en[i];
-        if (!p) html += cell('at-side is-empty', '');
-        else html += cell('at-side ' + (en.length === 1 ? 'is-solo' : i === 0 ? 'is-start' : i === en.length - 1 ? 'is-end' : 'is-line'), node(p, 'todo'));
-      }
-    }
-    const chain = '<div class="at-chain" role="group" aria-label="' + escapeHtml(o.label || 'Approval chain') + '" style="--at-cols:' + n + '">' + html + '</div>';
-    const note = o.note ? '<p class="hint at-note">' + escapeHtml(o.note) + '</p>' : '';
-    return pops.length ? '<div class="at-wrap">' + chain + pops.join('') + note + '</div>' : chain + note;
+  /** Approval chain (UI-42, DS: Abhikalpa ApprovalChain.tsx, user 22 Dec). Each stage is a bar and a pill (its mark and its
+   *  name), with who acts there, where it stands and when in words under it. Nothing on hover or behind a click.
+   *  Done = solid bar, filled tick · current = dashed bar, 2 px ring · to come = 1 px grey · returned (amber, back arrow) ·
+   *  rejected (red, cross) · onHold (grey, pause) · stopped (grey, square: withdrawn or abandoned, the last stage).
+   *  Several people at a stage split its bar. Across when each stage has its width, else down the page; under a 640 px
+   *  window two or more approved stages fold behind a button.
+   *  o = { label, chains: [{ title, stages: [stage] }] } — one chain each for the project, its agreement and its ethics.
+   *  stage = { label, state, people: [person], needs, status, when, note }   status replaces the state's own word
+   *  person = { name, role, state, status, contact, email }   contact: the extension; at the stage where the record
+   *  stands, also the mobile and the email. */
+  const APC = {
+    done: { tone: 'accent', word: 'Done', sign: 'icon-check' }, current: { tone: 'accent', word: 'Now' },
+    returned: { tone: 'warning', word: 'Sent back', sign: 'icon-undo' }, rejected: { tone: 'error', word: 'Rejected', sign: 'icon-close' },
+    onHold: { tone: 'neutral', word: 'On hold', sign: 'pause' }, stopped: { tone: 'neutral', word: 'Stopped', sign: 'square' },
+    toCome: { tone: 'grey', word: 'To come' }
+  };
+  const APC_STANDS = /^(current|returned|rejected|onHold|stopped)$/;
+  let apcSeq = 0;
+  /** Across needs 128 px a stage (more when a split bar does) and 8 px between: one container rule per width. */
+  function apcAcross(least) {
+    const id = 'apc-across-' + least;
+    if (typeof document === 'undefined' || document.getElementById(id)) return;
+    const c = '.apc-list[data-least="' + least + '"]';
+    const el = document.createElement('style');
+    el.id = id;
+    el.textContent = '@container apc (min-width: ' + least + 'px) {' +
+      c + ' { flex-direction: row; }' +
+      c + ' > .apc-stage { flex: 1 1 0; flex-direction: column; padding-bottom: 0; }' +
+      c + ' .apc-bar { flex-direction: row; width: auto; height: 2px; }' +
+      c + ' .apc-piece { min-width: 24px; min-height: 0; width: auto; height: var(--apc-weight); --apc-angle: 90deg; } }';
+    document.head.appendChild(el);
   }
-  // A node with people opens them under its chain; one open at a time (UI-42, no modal).
+  function approvalChainHtml(o) {
+    const mark = (state, cls) => {
+      const s = APC[state].sign;
+      return '<span class="apc-mark' + cls + '" aria-hidden="true">' + (!s ? '' : s === 'pause' || s === 'square'
+        ? '<i class="apc-' + s + '"></i>' : '<svg><use href="#' + s + '"></use></svg>') + '</span>';
+    };
+    const look = (state) => 'data-state="' + state + '" data-tone="' + APC[state].tone + '"';
+    const line = (cls, t) => (t ? '<span class="' + cls + '">' + escapeHtml(t) + '</span>' : '');
+    const who = (p) => line('apc-who', p.name + (p.role ? ', ' + p.role : ''));
+    const contact = (p, full) => {
+      const c = p.contact || {};
+      return (c.landline ? line('apc-line num', landlineExt(c.landline)) : '') +
+        (full && c.mobile ? line('apc-line num', c.mobile) : '') + (full ? line('apc-line', p.email) : '');
+    };
+    const chains = ((o && o.chains) || []).filter((c) => c && (c.stages || []).length);
+    if (!chains.length) return '';
+    return '<div class="apc-wrap">' + chains.map((c) => {
+      const stages = c.stages.map((s) => Object.assign({}, s, { state: APC[s.state] ? s.state : 'toCome', people: (s.people || []).filter((p) => p && p.name) }));
+      const stands = stages.findIndex((s) => APC_STANDS.test(s.state));
+      const firstOpen = stages.findIndex((s) => s.state !== 'done');
+      const upTo = stands >= 0 ? stands : firstOpen >= 0 ? firstOpen : stages.length - 1;
+      const foldable = stages.slice(0, upTo).filter((s) => s.state === 'done').length;
+      const fold = foldable >= 2;
+      const need = Math.max.apply(null, [128].concat(stages.map((s) => (s.people.length > 1 ? s.people.length * 28 - 4 : 0))));
+      const least = need * stages.length + 8 * (stages.length - 1);
+      const across = stages.length >= 2 && stages.length <= 12;
+      if (across) apcAcross(least);
+      const id = 'apcList' + (++apcSeq);
+      const items = stages.map((s, i) => {
+        const several = s.people.length > 1;
+        const stateOf = (p) => (APC[p.state] ? p.state : s.state);
+        const full = (st) => APC_STANDS.test(st);
+        return '<li class="apc-stage' + (fold && i < upTo && s.state === 'done' ? ' is-foldable' : '') + '" ' + look(s.state) + (i === stands ? ' aria-current="step"' : '') + '>' +
+          '<span class="apc-bar" aria-hidden="true">' + (several ? s.people.map(stateOf) : [s.state]).map((st) => '<span class="apc-piece" ' + look(st) + '></span>').join('') + '</span>' +
+          '<span class="apc-body"><span class="apc-pill">' + mark(s.state, '') + '<span class="apc-name">' + escapeHtml(s.label || '') + '</span></span>' +
+          '<span class="apc-lines">' + (s.people.length === 1 ? who(s.people[0]) : '') + (several ? line('apc-line', s.needs) : '') +
+          line(i === stands ? 'apc-now' : 'apc-line', (s.status || APC[s.state].word) + (s.when ? ', ' + s.when : '')) +
+          line('apc-line', s.note) + (s.people.length === 1 ? contact(s.people[0], full(s.state)) : '') +
+          (several ? '<span class="apc-people" role="list">' + s.people.map((p) => {
+            const st = stateOf(p);
+            return '<span class="apc-person" role="listitem" ' + look(st) + '>' + mark(st, ' is-person') + '<span class="apc-person-lines">' + who(p) +
+              line('apc-line', p.status || APC[st].word) + contact(p, full(st)) + '</span></span>';
+          }).join('') + '</span>' : '') +
+          '</span></span></li>';
+      }).join('');
+      return '<div class="apc-chain" data-chain="' + escapeHtml(c.title || '') + '">' + (c.title ? '<h3 class="apc-title">' + escapeHtml(c.title) + '</h3>' : '') +
+        (fold ? '<button type="button" class="apc-fold" aria-expanded="false" aria-controls="' + id + '" data-count="' + foldable + '">Show ' + foldable + ' approved stages</button>' : '') +
+        '<ol class="apc-list" id="' + id + '"' + (across ? ' data-least="' + least + '"' : '') + ' aria-label="' + escapeHtml((o.label || 'Approval chain') + (c.title ? ': ' + c.title : '')) + '">' + items + '</ol></div>';
+    }).join('') + '</div>';
+  }
   if (typeof document !== 'undefined') {
     document.addEventListener('click', (e) => {
-      const btn = e.target && e.target.closest ? e.target.closest('.at-node-wrap[aria-controls]') : null;
+      const btn = e.target && e.target.closest ? e.target.closest('.apc-fold') : null;
       if (!btn) return;
-      const wrap = btn.closest('.at-wrap');
-      const pop = wrap && wrap.querySelector('#' + btn.getAttribute('aria-controls'));
-      if (!pop) return;
-      const open = pop.hidden;
-      wrap.querySelectorAll('.at-pop').forEach((x) => { x.hidden = true; });
-      wrap.querySelectorAll('.at-node-wrap[aria-controls]').forEach((x) => x.setAttribute('aria-expanded', 'false'));
-      pop.hidden = !open;
+      const open = btn.getAttribute('aria-expanded') !== 'true';
       btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Hide approved stages' : 'Show ' + btn.dataset.count + ' approved stages';
+    });
+    // A stage name too long for its pill shows whole on hover; one that fits has no tooltip.
+    document.addEventListener('mouseover', (e) => {
+      const pill = e.target.closest && e.target.closest('.apc-pill');
+      const name = pill && pill.querySelector('.apc-name');
+      if (name) pill.title = name.scrollWidth - name.clientWidth > 1 ? name.textContent : '';
     });
   }
   // UI-61: list pages pin their column headings right under the sticky .hub-top block, so each panel needs that
@@ -1087,7 +1114,7 @@
     statusTrailHtml: statusTrailHtml,
     costTableHtml: costTableHtml,
     currencySymbol: currencySymbol,
-    approvalThreadsHtml: approvalThreadsHtml,
+    approvalChainHtml: approvalChainHtml,
     money: money,
     offlineRoundTripHtml: offlineRoundTripHtml,
     qs: qs,

@@ -717,61 +717,29 @@
     renderSupport();
   });
 
-  /* ---------- Approval chain (UI-42, MOU-9, AJ 3 Dec, user 9 Dec) ----------
-     At the end, above Submit, as New Project's threads (UI.approvalThreadsHtml). Always the agreement: You → co-PIs (one
-     stacked step) → MOU team → Dean R&D (signs) → the party (signs). With a linked project, the project's own line
-     under it, where it stands now, ending at the Dean: only people in the approval chain show (PRJ-3, user 14 Dec).
-     Redrawn as the form changes. */
+  /* ---------- Approval chain (UI-42, MOU-9, AJ 3 Dec, user 9 and 22 Dec) ----------
+     At the end, above Submit (UI.approvalChainHtml). The agreement: You → co-PIs → MOU team → Dean R&D (signs) → the party
+     (signs). With a linked project still in approval, the project's own chains instead (MOU-16). Redrawn as the form changes. */
   const deptShort = (d) => (d && UI.deptShort ? UI.deptShort(d) : d || '');
-  function projectThreadStages(p) {
-    const stt = String(p.status || '');
-    const c = p.clarify || {};
-    const log = Array.isArray(p.commentLog) ? p.commentLog : [];
-    const stages = [{ key: 'pi', people: [{ name: session.code && session.code === p.piCode ? 'You' : (p.pi || 'PI'), role: 'PI' }] }];
-    const invites = (p.coPiInvites || []).filter((i) => i.status !== 'rejected' && i.name);
-    if (invites.length) stages.push({ key: 'copi', people: invites.map((i) => ({ name: i.name, role: 'Co-PI' + (deptOf(i.name) ? ' · ' + deptShort(deptOf(i.name)) : '') })) });
-    const dir = FACULTY.find((f) => f.code === p.piCode);
-    const ownDept = p.piDept || (dir && dir.dept) || p.dept || '';
-    const depts = [ownDept, p.dept].filter((d, i, arr) => d && !/dean r&d/i.test(d) && arr.indexOf(d) === i);
-    const hod = (State.findRole && State.findRole('hod')) || {};
-    if (depts.length) stages.push({ key: 'head', people: depts.map((d) => ({ name: hod.name && hod.dept === d ? hod.name : 'Head of ' + deptShort(d), role: 'Head · ' + deptShort(d) })) });
-    const deanId = /consult/i.test(String(p.type || p.typeLabel || '')) ? 'adean' : 'dean';
-    const dean = (State.findRole && State.findRole(deanId)) || {};
-    stages.push({ key: 'dean', people: [{ name: dean.name || (deanId === 'adean' ? 'Associate Dean R&D' : 'Dean R&D'), role: deanId === 'adean' ? 'Associate Dean R&D' : 'Dean R&D' }] });
-    const at = (k) => stages.findIndex((s) => s.key === k);
-    const headOrDean = at('head') >= 0 ? at('head') : at('dean');
-    let cur = headOrDean, ended = false;
-    if (/^(dean-accepted|claim-funds|active|closed|complete)/.test(stt)) cur = stages.length; // the Dean has approved: all done
-    else if (!stt || stt === 'draft') cur = 0;
-    else if (/^(awaiting-copi|copi-declined)$/.test(stt)) cur = at('copi') >= 0 ? at('copi') : headOrDean;
-    else if (stt === 'clarification') cur = c.from === 'dean' ? at('dean') : headOrDean;
-    else if (stt === 'awaiting-dean') cur = at('dean');
-    else if (stt === 'rejected') { ended = true; const rej = log.slice().reverse().find((x) => x.kind === 'reject'); cur = rej && rej.role === 'hod' ? headOrDean : at('dean'); }
-    else if (stt === 'withdrawn') { ended = true; cur = p.headApprovedAt ? at('dean') : headOrDean; }
-    return stages.map((s, i) => ({ people: s.people,
-      state: i < cur ? 'done' : i === cur ? (ended ? 'ended' : 'current') : 'todo' }));
-  }
   function renderChain() {
     const el = $('mouApprovalChain');
     if (!el) return;
     const p = currentProject();
     const dean = (State.findRole && State.findRole('dean')) || {};
-    const stages = [{ state: 'current', people: [{ name: 'You', role: 'PI' + (piDept ? ' · ' + deptShort(piDept) : '') }] }];
-    if (coPis.length) stages.push({ people: coPis.map((c) => ({ name: c.name, role: 'Co-PI' + (c.dept ? ' · ' + deptShort(c.dept) : '') })) });
-    stages.push({ people: [{ name: 'MOU team', role: 'IRCC' }] });
-    stages.push({ people: [{ name: dean.name || 'Dean R&D', role: 'Dean R&D · signs' }] });
+    const stages = [{ label: 'PI', state: 'current', people: [{ name: 'You', role: deptShort(piDept) }], note: 'Submits it' }];
+    if (coPis.length) stages.push({ label: coPis.length > 1 ? 'Co-PIs' : 'Co-PI', people: coPis.map((c) => ({ name: c.name, role: deptShort(c.dept) })) });
+    stages.push({ label: 'MOU team', note: 'Reviews it' });
+    stages.push({ label: 'Dean R&D', people: [{ name: dean.name || 'Dean R&D' }], note: 'Signs' });
     const parties = [$('mouPartyName').value.trim()]
       .concat(otherParties.map((o) => String(o.name || '').trim())).filter(Boolean);
-    stages.push({ people: (parties.length ? parties : ['The party']).map((n) => ({ name: n, role: 'Party · signs' })) });
+    stages.push({ label: parties.length > 1 ? 'Parties' : 'Party', people: parties.map((n) => ({ name: n })), needs: 'All of them sign', note: 'Signs' });
     const kind = WHAT_LABEL[what()] || 'Agreement';
-    let html = UI.approvalThreadsHtml({ label: 'Who approves and signs this ' + (/^(MOU|NDA)$/.test(kind) ? kind : kind.toLowerCase()), stages })
-      .replace('<div class="at-label">Project</div>', '<div class="at-label">' + esc(kind) + '</div>');
+    let html = UI.approvalChainHtml({ label: 'Who approves and signs this ' + (/^(MOU|NDA)$/.test(kind) ? kind : kind.toLowerCase()), chains: [{ title: kind, stages }] });
     // With a linked project, its own chain (Project, then its Agreement) replaces the form's agreement row (MOU-16, user 15 Dec).
     const projectChain = p && MyIITB.Detail && MyIITB.Detail.projectChainHtml ? MyIITB.Detail.projectChainHtml(p) : '';
     // A project past approval (Active …) gives people tiles, not a chain: then only this agreement's row shows.
-    if (/at-label">Agreement</.test(projectChain)) html = projectChain;
-    else if (/at-chain/.test(projectChain)) html = projectChain + html;
-    else if (p && !projectChain) html += UI.approvalThreadsHtml({ label: p.code + ' approval', stages: projectThreadStages(p) });
+    if (/data-chain="Agreement/.test(projectChain)) html = projectChain;
+    else if (/apc-chain/.test(projectChain)) html = projectChain + html;
     el.innerHTML = html;
   }
 

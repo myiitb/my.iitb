@@ -284,7 +284,7 @@
     if (opts.reminder) {
       // pillTone 'warn' = always yellow (chipHtml turns yellow blue when it isn't the viewer's move).
       const pill = !opts.pill ? ''
-        : opts.pillTone === 'warn' ? '<span class="status-badge pending reminder-pill"><svg class="chip-icon chip-icon-warn" aria-hidden="true"><use href="#icon-alert-circle"></use></svg>' + UI.escapeHtml(opts.pill) + '</span>'
+        : opts.pillTone === 'warn' ? UI.chipHtml('pending', opts.pill, 'reminder-pill', '', true)
         : UI.chipHtml(opts.pillTone || 'info', opts.pill, 'reminder-pill');
       return `
       <a class="list-row reminder-row${opts.warn ? ' is-warn' : ''}" href="${UI.escapeHtml(href || '#')}"${tabAttr}${openAttr}${readAttr}>

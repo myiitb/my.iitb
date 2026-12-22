@@ -438,42 +438,53 @@
 .table-search input::placeholder { color: var(--gray-400); }
 
 /* ---------- Status badges ---------- */
-/* ESTEM chips (2026-11-18, user): 20 px tall, medium text, full-colour border on a pale tint, an icon per state —
-   green ✓ ring (done) · yellow warning circle (your move) · blue dot (with someone else) · none for red and grey.
-   UI.chipHtml / UI.statusBadge pick yellow vs blue from this tab's role. */
+/* Status chip (UI-11, DS: Abhikalpa KineticStatusChip.tsx, user 22 Dec): one line, 136 px at most, an icon per tone and
+   the words in the text colour. A longer label ends in "…" and slides to its end once the pointer has rested on the chip
+   for half a second, or focus is in its row; with reduced motion it wraps instead. UI.chipHtml picks yellow or blue. */
+@property --chip-fade { syntax: "<number>"; inherits: false; initial-value: 1; }
 .status-badge {
+  --chip-tone: var(--gray-400);
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-1);
   box-sizing: border-box;
-  height: 1.25rem;
-  white-space: nowrap;
-  font-size: var(--text-body2);
-  font-weight: 500;
-  line-height: var(--lh-body);
-  padding: 0 var(--space-2);
+  max-width: 8.5rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--gray-200);
   border-radius: var(--radius-pill);
-  border: 1px solid currentColor;
+  background: var(--gray-50);
+  color: var(--gray-700);
+  font: var(--role-compact-text);
+  text-align: start;
+  vertical-align: middle;
 }
 
-.status-badge:has(.chip-icon, .dot) { padding-left: var(--space-1); }
+.status-badge .chip-icon { width: 1rem; height: 1rem; margin: calc((1lh - 1rem) / 2) 0; flex-shrink: 0; color: var(--chip-tone); }
 
-.status-badge .chip-icon { width: 0.75rem; height: 0.75rem; flex-shrink: 0; }
+.status-badge .chip-label {
+  min-width: 0; flex-shrink: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-indent: 0;
+  -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / var(--chip-fade)), #000 12px);
+  mask-image: linear-gradient(to right, rgb(0 0 0 / var(--chip-fade)), #000 12px);
+  transition: text-indent 0.25s ease-out, --chip-fade 0.25s ease-out;
+}
 
-.status-badge .chip-icon-warn { width: 1rem; height: 1rem; }
+:is(.status-badge:hover, :is(tr, li):has(:focus-visible) .status-badge) > .chip-label[data-cut] {
+  text-indent: var(--chip-slide, 0); --chip-fade: 0;
+  transition: text-indent var(--chip-slide-time, 2s) linear 0.5s, --chip-fade 0.25s linear 0.5s;
+}
 
-.status-badge .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .status-badge .chip-label { transition: none; }
+  :is(.status-badge:hover, :is(tr, li):has(:focus-visible) .status-badge) > .chip-label[data-cut] { text-indent: 0; --chip-fade: 1; white-space: normal; transition: none; }
+}
 
-.status-badge.active, .status-badge.granted { background: var(--success-bg); color: var(--success); }
+.status-badge.active, .status-badge.granted { --chip-tone: var(--status-success); border-color: var(--status-success-border); background: var(--success-bg); }
 
-.status-badge.pending { background: var(--warning-bg); color: var(--warning); }
+.status-badge.pending { --chip-tone: var(--status-warning); border-color: var(--status-warning-border); background: var(--warning-bg); }
 
-.status-badge.info { background: var(--info-bg); color: var(--info); }
+.status-badge.info { --chip-tone: var(--status-info); border-color: var(--status-info-border); background: var(--info-bg); }
 
-.status-badge.draft,
-.status-badge.closed { background: var(--gray-100); color: var(--gray-400); }
-
-.status-badge.rejected { background: var(--error-bg); color: var(--error); }
+.status-badge.rejected { --chip-tone: var(--status-error); border-color: var(--status-error-border); background: var(--error-bg); }
 
 .status-date {
   font-size: var(--text-body2);
@@ -1014,7 +1025,7 @@ table.data-table {
 .radio-option {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2); /* box to words, Abhikalpa choice.tsx (UI-60, user 22 Dec) */
   font-size: var(--text-body1);
   line-height: var(--lh-compact-text);
   color: var(--gray-700);
@@ -1080,6 +1091,9 @@ table.data-table {
 
 .form-errors li { margin: 2px 0; }
 
+/* Each line goes to its field (UI-69). */
+.form-error-link { appearance: none; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
 .field-input.field-invalid,
 .field-select.field-invalid,
 .field-textarea.field-invalid {
@@ -1087,8 +1101,10 @@ table.data-table {
   box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.12);
 }
 
-.toggle-group.field-invalid,
-.radio-group.field-invalid {
+/* A tick or radio on its own, and any group or block that isn't a text field. */
+.radio-option input.field-invalid { outline: 2px solid #c0392b; outline-offset: 1px; border-radius: 3px; }
+
+.field-invalid:not(input, select, textarea) {
   outline: 2px solid #c0392b;
   outline-offset: 2px;
   border-radius: var(--radius-md);
@@ -1103,18 +1119,19 @@ table.data-table {
   flex-shrink: 0;
 }
 
-/* 24 px between options side by side; 8 px when they wrap to a second line (UI-60). */
-.radio-group { display: flex; gap: var(--space-2) var(--space-5); margin-top: 0; flex-wrap: wrap; }
+/* Abhikalpa's option layout (UI-60, user 22 Dec): 16 px side by side, 8 px stacked or wrapped; the box 8 px before its
+   words and beside their first line, so a long option wraps under itself. */
+.radio-group { display: flex; gap: var(--space-2) var(--space-4); margin-top: 0; flex-wrap: wrap; }
+
+.radio-option { align-items: flex-start; }
+
+.radio-option input[type="radio"] { margin-top: calc((1lh - 1rem) / 2); font: inherit; line-height: inherit; }
 
 .radio-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3); /* options one under another: 12 px (UI-60, user 16 Dec) */
+  gap: var(--space-2);
 }
-
-/* Stacked options are often sentences that wrap: reading line height, so a wrapped option reads as one block and the
-   gap between options stays the larger space (UI-60, user 16 Dec). */
-.radio-stack .radio-option, .radio-stack-item, .ethics-list .radio-option { line-height: var(--lh-reading-text); }
 
 .radio-stack-item {
   display: flex;
@@ -1127,7 +1144,7 @@ table.data-table {
   color: var(--gray-700);
 }
 
-.radio-stack-item input { margin-top: var(--space-1); flex-shrink: 0; }
+.radio-stack-item input { margin-top: 0.125rem; flex-shrink: 0; }
 
 .form-field.inline-question { flex-direction: row; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
 
@@ -1520,8 +1537,6 @@ button.status-skip { margin-left: auto; margin-right: auto; padding: 0; border: 
 
 /* ── Phase 3 (2026-11-11) ─────────────────────────────────────────────────
    Rule 11: waiting time rides on the status badge — yellow within the standard, red past it. */
-.status-badge.wait-badge { font-weight: 500; }
-
 /* ESTEM chips: medium like every chip (2026-11-18) */
 .data-table td .wait-badge + .btn-table-review { margin-top: var(--space-2); }
 
@@ -1842,7 +1857,7 @@ textarea,
 
 .data-table tbody td.col-status > .status-badge,
 .data-table tbody td.col-status > .chip {
-  display: inline-flex; width: auto; max-width: none; margin-inline: -50rem;
+  display: inline-flex; width: auto; margin-inline: -50rem;
   position: relative; z-index: 1; vertical-align: top;
 }
 
@@ -2096,9 +2111,6 @@ textarea.field-textarea-line, .field-textarea.field-textarea-line { min-height: 
 /* Compact heading — Today */
 .card-title { font: var(--role-card-heading); }
 
-/* Supporting text — A4J7O2@iitb.ac.in */
-.status-badge { font: var(--role-compact-text); }
-
 /* Compact text — Ends in 1 month · Low on funds · Active */
 .btn-pill,
 .btn-primary,
@@ -2169,59 +2181,53 @@ textarea.field-textarea-line, .field-textarea.field-textarea-line { min-height: 
 /* New Project form: the strip sits under the title, above the form card (PRJ-3). */
 .approval-chain { margin: 0 0 var(--space-4); }
 
-/* Approval chain as threads (PRJ-3, 2026-12-07 — AJ's sketch, ESTEM stepper look): rows Project · MOU · Ethics on
-   shared columns. Lines run through the node centres (0.875rem down); the MOU rises into the project line at the left
-   edge of the Dean's column. */
-.at-chain { display: grid; grid-template-columns: auto repeat(var(--at-cols), minmax(0, 1fr)); gap: 0; }
-.at-label { padding: var(--space-2) var(--space-4) 0 0; font-size: 0.8125rem; line-height: 1.25; font-weight: 600; color: var(--gray-500); }
-.at-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); min-width: 0; padding-bottom: var(--space-4); }
-.at-stage::before, .at-stage::after,
-.at-side.is-start::after, .at-side.is-line::after, .at-side.is-end::before { content: ""; position: absolute; top: 0.875rem; height: 2px; margin-top: -1px; background: var(--gray-200); }
-.at-stage::before { left: 0; right: 50%; }
-.at-stage::after { left: 50%; right: 0; }
-.at-stage.is-first::before, .at-stage.is-last::after { display: none; }
-.at-stage.is-done::after, .at-stage.is-done + .at-stage::before { background: var(--teal-500); }
-.at-side.is-start::after { left: 50%; right: 0; }
-.at-side.is-line::after { left: 0; right: 0; }
-.at-side.is-end::before { left: 0; right: 50%; }
-.at-stage.has-join { background: linear-gradient(var(--gray-200), var(--gray-200)) 0 0.875rem / 2px calc(100% - 0.875rem) no-repeat; }
-.at-side.is-join { background: linear-gradient(var(--gray-200), var(--gray-200)) 0 0 / 2px 0.875rem no-repeat; }
-/* Side row's last node under the stage it joins (no co-PIs): a straight line up through the middle; the stage's own
-   name and role sit on white so the line shows only below them (user 14 Dec). */
-.at-stage.has-join-mid { background: linear-gradient(var(--gray-200), var(--gray-200)) 50% 0.875rem / 2px calc(100% - 0.875rem) no-repeat; }
-.at-stage.has-join-mid .at-node-wrap { background: #fff; }
-.at-side.is-node-join { background: linear-gradient(var(--gray-200), var(--gray-200)) 50% 0 / 2px 0.875rem no-repeat; }
-.at-side.is-node-join::before { content: ""; position: absolute; top: 0.875rem; left: 0; right: 50%; height: 2px; margin-top: -1px; background: var(--gray-200); }
-.at-node-wrap { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); max-width: 100%; padding: 0 0.25rem; text-align: center; }
-.at-node { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: #fff; color: var(--gray-400); box-shadow: inset 0 0 0 1.5px var(--gray-300); }
-.at-node svg { width: 1rem; height: 1rem; }
-/* Teal accents only, ESTEM-style (UI-42, user 15 Dec): teal fill done · teal ring with them now · lighter teal ring waiting on
-   the other side of a back-and-forth · grey to come · red rejected. */
-.at-node-wrap.is-done .at-node { background: var(--teal-500); color: #fff; box-shadow: none; }
-.at-node-wrap.is-current .at-node { background: var(--teal-50); color: var(--teal-600); box-shadow: inset 0 0 0 2px var(--teal-500); }
-.at-node-wrap.is-wait .at-node { background: #fff; color: var(--teal-600); box-shadow: inset 0 0 0 1.5px var(--teal-500); }
-.at-node-wrap.is-ended .at-node { background: var(--error); color: #fff; box-shadow: none; }
-.at-name { font-size: 0.8125rem; line-height: 1.25; color: var(--gray-500); overflow-wrap: anywhere; }
-.at-role { margin-top: -0.25rem; font-size: 0.75rem; line-height: 1.25; color: var(--gray-400); overflow-wrap: anywhere; }
-.at-node-wrap.is-done .at-name { color: var(--gray-700); }
-.at-node-wrap.is-current .at-name { color: var(--gray-700); font-weight: 600; }
-.at-node-wrap.is-wait .at-name { color: var(--gray-700); }
-/* A node with people is a button: a click shows them under the chain (UI-42). */
-button.at-node-wrap { appearance: none; border: 0; background: none; font: inherit; cursor: pointer; border-radius: var(--radius-md); }
-button.at-node-wrap:hover .at-name { text-decoration: underline; }
-button.at-node-wrap:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
-button.at-node-wrap[aria-expanded="true"] .at-node { outline: 2px solid var(--gray-300); outline-offset: 2px; }
-.at-pop { margin: var(--space-2) 0 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--gray-200); border-radius: var(--radius-md); background: #fff; }
-.at-pop[hidden] { display: none; }
-.at-pop-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
-.at-pop-list li { display: flex; flex-direction: column; gap: 2px; }
-.at-pop-name { font-size: var(--text-body2); font-weight: 600; color: var(--gray-700); }
-.at-pop-meta, .at-pop-line { font-size: 0.75rem; line-height: 1.25; color: var(--gray-500); }
-.at-note { margin: var(--space-1) 0 0; }
+/* Approval chain (UI-42, DS: Abhikalpa ApprovalChain.tsx, user 22 Dec). Down the page each stage is a row: its bar at its
+   left, then its pill and its words. Across (rules from apcAcross in uiComponents.js) the bar runs above the pill. */
+.apc-wrap { display: flex; flex-direction: column; gap: var(--space-5); }
+.apc-wrap + .apc-wrap { margin-top: var(--space-5); }
+.apc-chain { container: apc / inline-size; min-width: 0; }
+.apc-title { margin: 0 0 var(--space-2); font: var(--role-compact-heading); color: var(--gray-700); }
+.apc-list { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.apc-stage { display: flex; align-items: stretch; gap: var(--space-3); min-width: 0; padding-bottom: var(--space-4); }
+.apc-stage:last-child { padding-bottom: 0; }
+.apc-wrap [data-tone] { --apc-tone: var(--progress-accent); --apc-weight: 2px; }
+.apc-wrap [data-tone="warning"] { --apc-tone: var(--status-warning); }
+.apc-wrap [data-tone="error"] { --apc-tone: var(--status-error); }
+.apc-wrap [data-tone="neutral"] { --apc-tone: var(--gray-400); }
+.apc-wrap [data-tone="grey"] { --apc-tone: var(--gray-300); --apc-weight: 1px; }
+.apc-bar { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); flex-shrink: 0; width: 2px; }
+.apc-piece { --apc-angle: 180deg; flex: 1 1 0; min-height: 24px; width: var(--apc-weight); border-radius: var(--radius-pill); background: var(--apc-tone); print-color-adjust: exact; }
+.apc-piece[data-state="current"] { background: repeating-linear-gradient(var(--apc-angle), var(--apc-tone) 0 8px, transparent 8px 12px); }
+.apc-body { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.apc-pill { display: flex; align-items: center; gap: var(--space-2); box-sizing: border-box; height: 34px; padding: 4px 12px 4px 4px; border: 1px solid var(--apc-tone); border-radius: 17px; }
+.apc-name { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: var(--role-compact-heading); color: var(--gray-700); }
+.apc-mark { display: grid; place-items: center; flex-shrink: 0; box-sizing: border-box; width: 24px; height: 24px; border: var(--apc-weight) solid var(--apc-tone); border-radius: 50%; color: var(--apc-tone); print-color-adjust: exact; }
+.apc-mark svg { width: 14px; height: 14px; }
+.apc-mark.is-person { width: 16px; height: 16px; margin-top: 2px; }
+.apc-mark.is-person svg { width: 10px; height: 10px; }
+[data-state="done"] > .apc-body > .apc-pill > .apc-mark, .apc-person[data-state="done"] > .apc-mark { border-width: 1px; background: var(--apc-tone); color: #fff; }
+.apc-square { width: 8px; height: 8px; border-radius: 1px; background: currentColor; }
+.apc-pause { width: 8px; height: 10px; box-sizing: border-box; border: solid currentColor; border-width: 0 2px; }
+.is-person .apc-square { width: 4px; height: 4px; }
+.is-person .apc-pause { width: 6px; height: 6px; }
+.apc-lines { display: flex; flex-direction: column; min-width: 0; margin-top: var(--space-2); overflow-wrap: anywhere; }
+.apc-who { font: var(--role-compact-text); color: var(--gray-700); }
+.apc-now { font: var(--role-compact-heading); color: var(--gray-700); }
+.apc-line { font: var(--role-supporting-text); color: var(--gray-400); }
+.apc-line.num { font-family: var(--font-mono); }
+.apc-people { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); }
+.apc-person { display: flex; align-items: flex-start; gap: var(--space-2); min-width: 0; }
+.apc-person-lines { display: flex; flex-direction: column; min-width: 0; }
+/* Phone: two or more approved stages fold behind a button. */
+.apc-fold { display: none; appearance: none; min-height: 2.75rem; margin: 0 0 var(--space-2); padding: 0 var(--space-4) 0 var(--space-2); border: 0; border-left: 2px solid var(--progress-accent); background: none; font: var(--role-compact-heading); color: var(--progress-accent); cursor: pointer; }
+.apc-fold:hover { background: var(--gray-50); }
+.apc-fold:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+@media screen and (max-width: 639.98px) {
+  .apc-fold { display: block; }
+  .apc-fold[aria-expanded="false"] + .apc-list > .is-foldable { display: none; }
+}
 .approval-threads { margin-top: var(--space-6); }
 .approval-threads > h3 { margin: 0 0 var(--space-4); font-size: 0.875rem; font-weight: 600; line-height: 1.4; color: var(--gray-700); }
-
-.ap-phone { font-family: var(--font-mono); white-space: nowrap; cursor: help; }
 
 /* Section cards (UI-51, 2026-12-04, user — ESTEM request-new-v3): the form is no box itself; each .form-section is a
    white card with its heading, cards 24 px apart. Opt in with .form-cards on the form (pages move over one by one). */
@@ -2251,8 +2257,8 @@ button.at-node-wrap[aria-expanded="true"] .at-node { outline: 2px solid var(--gr
 .form-card.form-cards :is(.section-card, .form-section) > .section-heading:has(+ .hint:not([hidden])) { margin-bottom: var(--space-1); }
 .form-card.form-cards :is(.section-card, .form-section) > .section-heading + .hint { margin: 0 0 var(--space-4); }
 
-/* Step form (PRJ-2, 2026-12-08, user): New Project shows one step at a time. ESTEM stepper look (same nodes as the
-   approval threads): circles on a 2px line, labels under; current = teal ring, done = teal fill with a tick. */
+/* Step form (PRJ-2, 2026-12-08, user): New Project shows one step at a time. Same marks as the
+   approval chain. */
 .is-stepped [data-step]:not(.is-step-on) { display: none !important; }
 /* Form stepper (PRJ-2, DS — Abhikalpa Stepper.tsx, user 11 Dec): 48 px circles; across from a 640 px container, down under it. */
 .form-stepper { container: fsx / inline-size; margin: 0 0 var(--space-5); padding: var(--space-4) 0 0; scroll-margin-top: 6rem; }
@@ -2263,14 +2269,15 @@ button.at-node-wrap[aria-expanded="true"] .at-node { outline: 2px solid var(--gr
 button.fsx-target { cursor: pointer; border-radius: var(--radius-sm); }
 button.fsx-target:hover .fsx-name { text-decoration: underline; }
 button.fsx-target:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
-.fsx-circle { display: grid; place-items: center; flex-shrink: 0; box-sizing: border-box; width: var(--space-8); height: var(--space-8); border-radius: 50%; border: 1px solid var(--gray-200); background: #fff; color: var(--gray-500); font: var(--role-compact-heading); }
+.fsx-circle { display: grid; place-items: center; flex-shrink: 0; box-sizing: border-box; width: var(--space-8); height: var(--space-8); border-radius: 50%; border: 1px solid var(--gray-300); background: #fff; color: var(--gray-400); font: var(--role-compact-text); }
 .fsx-circle svg { width: 1.25rem; height: 1.25rem; }
-.fsx-step.is-done .fsx-circle, .fsx-step.is-current .fsx-circle { border-color: var(--teal-500); background: var(--teal-500); color: #fff; }
+.fsx-step.is-done .fsx-circle { border-color: var(--progress-accent); background: var(--progress-accent); color: #fff; }
+.fsx-step.is-current .fsx-circle { border: 2px solid var(--progress-accent); color: var(--progress-accent); font: var(--role-compact-heading); }
 .fsx-words { display: flex; flex-direction: column; min-width: 0; }
 .fsx-name { font: var(--role-compact-text); overflow-wrap: break-word; }
 .fsx-step.is-off .fsx-target { opacity: 0.4; cursor: default; }
-.fsx-line { position: absolute; left: calc(var(--space-8) / 2 - 0.5px); top: calc(var(--space-8) + var(--space-1)); bottom: var(--space-1); width: 1px; background: var(--gray-200); }
-.fsx-line.is-passed { background: var(--teal-500); }
+.fsx-line { position: absolute; left: calc(var(--space-8) / 2 - 0.5px); top: calc(var(--space-8) + var(--space-1)); bottom: var(--space-1); width: 1px; background: var(--gray-300); }
+.fsx-line.is-passed { background: var(--progress-accent); }
 @container fsx (min-width: 640px) {
   .fsx-list { flex-direction: row; }
   .fsx-step { flex: 1 1 0; padding-bottom: 0; }
@@ -2364,3 +2371,55 @@ button.fsx-target:focus-visible { outline: 2px solid var(--teal-500); outline-of
 .btn-hold-delete.is-done .hold-fill { transform: scaleX(1); transition: transform var(--hold-ms, 3000ms) linear; }
 .btn-hold-delete .hold-label { position: relative; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .btn-hold-delete .hold-fill { transition: none; } }
+
+/* Button rows (UI-65, DS: Abhikalpa ButtonGroup.tsx, user 22 Dec): at the right end, the primary last, 12 px apart. Under a
+   640 px window they stack full width with the primary on top. Landing cards keep their own small button (UI-46). */
+body :is(.wizard-footer, .form-actions, .todo-actions, .hire-actions, .cf-claim-actions, .lr-withdraw-actions, .pa-actions, .fsa-plan-edit-actions) { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-3); }
+body :is(.wizard-footer, .form-actions, .todo-actions, .hire-actions, .cf-claim-actions, .lr-withdraw-actions, .pa-actions, .fsa-plan-edit-actions)[hidden],
+body :is(.wizard-footer, .form-actions, .todo-actions, .hire-actions, .cf-claim-actions, .lr-withdraw-actions, .pa-actions, .fsa-plan-edit-actions) > [hidden] { display: none !important; }
+@media (max-width: 639.98px) {
+  body :is(.wizard-footer, .form-actions, .todo-actions, .hire-actions, .cf-claim-actions, .lr-withdraw-actions, .pa-actions, .fsa-plan-edit-actions):not(.card *) { flex-direction: column-reverse; flex-wrap: nowrap; align-items: stretch; reading-flow: flex-visual; }
+  body :is(.wizard-footer, .form-actions, .todo-actions, .hire-actions, .cf-claim-actions, .lr-withdraw-actions, .pa-actions, .fsa-plan-edit-actions):not(.card *) > :not([hidden], .sr-only) { width: 100% !important; max-width: 100%; margin-inline: 0; }
+}
+
+/* ---------- Form width and columns (UI-68, DS: Abhikalpa KineticForm.tsx, user 22 Dec) ----------
+   What a form asks stops at --form-max: two columns of 436 px, 24 px apart. A field takes one column, a long answer too
+   (taller, not wider); the second column is for the other half of the same answer (.form-row). Only tables, boxes and
+   option lists take both. Under 640 px of form width everything stacks. Read-only pages stop at the same width. */
+.app-main, .cand-portal { container: app-main / inline-size; }
+.wizard-body-card :is(.form-field, .form-row, .split-row),
+.form-card :is(.form-field, .form-row, .split-row, .contact-box, .party-box),
+.hire-block > :is(.form-field, .hire-two-grid),
+#newProjectRoot .section-card > *,
+form.form-card > .form-section > *,
+.project-qa { max-width: var(--form-max); }
+@container app-main (min-width: 640px) {
+  .form-row:not(.form-row-3) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :is(.form-card, .wizard-body-card, .hire-block) .form-field:not(.type-field, .coi-question-row):not(:is(.form-row, .split-row, .inv-grid, .hire-two-grid, .hire-elig-grid, .hire-candidate-row, td, .att-more-opts) > *):has(> :is(.field-input, .field-select, .field-textarea, .file-upload-control, .typeahead-anchor)) {
+    max-width: min(calc(50% - var(--space-3)), calc(var(--form-max) / 2 - var(--space-3))); }
+  :is(.form-card, .wizard-body-card, .hire-block) .form-field > .field-textarea:not(.field-textarea-line, .hire-ad-editor, .hire-req-box, .disc-input) {
+    min-height: calc(6lh + 2 * var(--space-2) + 2px); }
+}
+@container app-main (width < 640px) {
+  .form-row { grid-template-columns: minmax(0, 1fr); }
+  .form-field.is-half { max-width: none; }
+}
+
+/* Radios (UI-60, DS: Abhikalpa KineticRadioGroup.tsx, user 22 Dec): stacked; side by side only for two or three short choices. */
+.radio-group:has(> .radio-option:nth-of-type(4)) { display: flex; flex-flow: column nowrap; align-items: flex-start; gap: var(--space-2); }
+/* A follow-up sits right under its option, level with its words. */
+.radio-group > .hint { margin: 0 0 0 calc(1rem + var(--space-2)); }
+/* An option that opens a list has it on its own line. The line keeps an option's height, so nothing moves when the list
+   shows; the list starts past the longest label above it. Narrow: under the option (UI-60, user 22 Dec). */
+.radio-line { display: flex; align-items: center; gap: 2.5rem; }
+.radio-line > .field-select { width: 13.75rem; margin-block: calc((1lh - 2.5rem) / 2); }
+@container app-main (width < 640px) {
+  .radio-line { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+  .radio-line > .field-select { margin: 0 0 0 calc(1rem + var(--space-2)); }
+}
+/* The cards of a form, and of the record it makes, are as wide as the fields and centred, with their title, stepper and
+   buttons (UI-68, APP: user 22 Dec; Abhikalpa narrows the fields only). */
+.app-shell.detail-shell > .app-main > *, .app-shell > .app-main.form-page:has(> .form-card) > * { max-width: var(--form-card); }
+.app-shell.detail-shell > .app-main.form-page > .form-savebar { margin-inline: auto; }
+/* Hiring after the request (advertisement, scrutiny, selection, report) is tables, not a form: the page's width. */
+.app-shell.detail-shell > .app-main:not(:has(> #hrSaveBar)) > #hireRoot { max-width: var(--content-width); }

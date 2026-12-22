@@ -34,6 +34,17 @@
   --success-bg: #eef7f0;
   --warning-bg: #fff7e6;
 
+  /* Status chip and progress marks (Abhikalpa status.*, primary.text, border.subtle; user 22 Dec) */
+  --status-success: #15803d;
+  --status-success-border: #97c7a8;
+  --status-warning: #b45309;
+  --status-warning-border: #e1b58e;
+  --status-error: #b91c1c;
+  --status-error-border: #e39c9b;
+  --status-info: #2563eb;
+  --status-info-border: #9ebbf7;
+  --progress-accent: #006b61;
+
   --radius-sm: 0.5rem;  /* draft has no 6 — smallest draft radius is 8 (= md) */
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
@@ -116,6 +127,8 @@
   /* Content width after the left nav (2026-11-12, user: 90%, was 80% / 970): 1092 px, ≈91% of the space at 1440.
      A max width: wider screens keep 1092 and gain margin; the --space-6 gutter takes over on narrow screens. */
   --content-width: 68.25rem;
+  --form-max: 56rem;         /* 896, Abhikalpa breakpoint.formMax: two columns of 436, 24 apart (UI-68) */
+  --form-card: calc(var(--form-max) + 2 * var(--space-5)); /* 944: a form or record card, its fields + 24 each side (UI-68) */
   --font-sans: "DM Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: "DM Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 

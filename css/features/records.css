@@ -213,10 +213,9 @@
 /* Yes/No on one row — fixed label column so every Yes/No pair in a form lines up */
 .form-field.coi-question-row {
   display: grid;
-  grid-template-columns: 18.75rem 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  column-gap: var(--space-4);
-  row-gap: 0;
+  gap: var(--space-2) var(--space-5);
 }
 
 .form-field.coi-question-row > label {
@@ -270,7 +269,7 @@
 
 #durationPickerRow {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(3, minmax(7rem, calc((var(--form-max) / 2 - var(--space-3) * 3) / 3))); /* three boxes = one column (UI-68), never narrower than "11 Months" */
 }
 
 #durationPickerRow .duration-picker-field { flex: none; }
@@ -390,20 +389,27 @@
 
 .budget-band-toggle {
   appearance: none;
-  border: 1px solid var(--gray-200);
-  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
   color: var(--teal-600);
   width: 1.5rem;
   height: 1.5rem;
-  border-radius: 50%;
-  font-size: var(--text-h3);
-  line-height: var(--lh-reading-text);
+  border-radius: var(--radius-sm);
   cursor: pointer;
   flex-shrink: 0;
   padding: 0;
 }
 
 .budget-band-toggle:hover { background: var(--teal-100); }
+
+.budget-band-toggle .icon { width: 1rem; height: 1rem; }
+
+.budget-band-toggle[aria-expanded="true"] .icon { transform: rotate(180deg); }
+
+.budget-band-space { width: 1.5rem; flex-shrink: 0; }
 
 .budget-subheads { margin: 0 calc(var(--space-3) * -1); padding: 2px 0 var(--space-2); }
 
@@ -888,10 +894,16 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .copi-share-fixed { font-family: 'DM Mono', monospace; padding-right: var(--space-4); }
 
-/* +/− from the even split beside each share (PRJ-4, 2026-12-08, user) — form only; red border when not 100%. */
+/* +/− from the even split beside each share (PRJ-4, 2026-12-08, user) — form only. Not 100% on Next: the whole
+   share column is red, the table's border stays grey (user 22 Dec). */
 .copi-share-delta { display: inline-block; min-width: 2.25rem; margin-right: var(--space-2); text-align: right; font-family: 'DM Mono', monospace; font-size: 0.8125rem; color: var(--gray-500); }
-.copi-shares .table-card.is-share-off, #coPiChips .table-card.is-share-off { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
-#coPiChips .is-share-off .copi-total-meta { color: var(--error); }
+.data-table.copi-share-table .copi-total-row .copi-total-meta { white-space: normal; }
+.is-share-off .data-table.copi-share-table :is(th, td).copi-share-col { border-color: #f5c6cb; }
+.is-share-off .copi-share-col { background: #fff1ef; box-shadow: inset 2px 0 var(--error), inset -2px 0 var(--error); }
+.is-share-off th.copi-share-col { box-shadow: inset 2px 0 var(--error), inset -2px 0 var(--error), inset 0 2px var(--error); }
+.is-share-off .copi-total-row .copi-share-col { box-shadow: inset 2px 0 var(--error), inset -2px 0 var(--error), inset 0 -2px var(--error); }
+.is-share-off :is([data-total-share], .copi-share-gap) { color: #9b1c1c; }
+.copi-share-gap { padding-right: var(--space-4); }
 
 /* Fixed column widths (2026-11-22, user): adding a co-PI must not move the headings — the remove column is
    there from the start, empty until a co-PI row needs it. */
@@ -972,14 +984,13 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .copi-share-table tr.copi-add-row .field-input { border-style: dashed; }
 
-.copi-share-table tr.copi-add-row .typeahead-anchor { max-width: 50%; }
+.copi-share-table tr.copi-add-row .typeahead-anchor { max-width: 27.25rem; }
 
 /* Total-row layout (2026-11-19, user — compare with the note under the table). */
 .copi-share-table tr.copi-total-row, .copi-share-table tr.copi-total-row:hover { background: var(--table-header-bg); }
 
 .copi-share-table tr.copi-total-row td { border-top: 1px solid var(--table-row-line); }
 
-.copi-share-table .copi-total-meta { white-space: normal; }
 
 /* Overhead split rows sit straight under Overheads: no toggle, no heading (2026-11-20, user). */
 .oh-breakdown.is-open { border-top: 0; }
@@ -1002,7 +1013,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 /* Type field (UI-60): the internal list shows under the types only for Internal. */
 .type-field > [hidden] { display: none; }
 
-.type-field #fInternalType { max-width: 13.75rem; }
+.radio-line > [hidden] { display: none; }
 
 /* MOU page tables (Versions, People): no background colour inside the table — no stripes, no green hover, no tint
    while a row is edited (AJ review 2026-11-20: "within a table we don't need a background colour"). */
@@ -1038,7 +1049,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 /* Decision box (2026-11-22, user sketch): buttons sit bottom right; Request clarification is its own block under
    Reject / Accept, with "Ask" checkboxes. One box with three buttons comes later. */
-.todo-actions.decision-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-4); }
+.todo-actions.decision-actions { margin-top: var(--space-4); }
 
 .clar-block { border-top: 1px solid var(--gray-100); margin-top: var(--space-5); padding-top: var(--space-5); }
 
@@ -2111,8 +2122,6 @@ textarea.field-textarea.disc-input { font: var(--role-interface-body); }
 /* No draft: the IITB templates, one link each. */
 .mou-form .mou-tpl-links .doc-link { max-width: none; }
 /* Approval chain: the agreement and the project's line share the label column so their nodes start together. */
-.mou-approval .at-label { min-width: 6.5rem; }
-.mou-approval .at-chain + .at-chain { margin-top: var(--space-2); }
 /* MOU page Terms for the MOU team (MOU-15): fields, then Save terms on the right. */
 .mou-terms-edit > .mou-block-title { margin-bottom: var(--space-4); }
 .mou-terms-edit .field-textarea { width: 100%; }
@@ -2140,7 +2149,7 @@ textarea.field-textarea.disc-input { font: var(--role-interface-body); }
 .form-cards #financialSection > .budget-heading-row:first-child .budget-heading { margin: 0; font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); }
 
 /* Ethics by committee (PRJ-12, PRJ-13, 2026-12-10): option on the left, its status on the right of the same row. */
-.ethics-list { display: flex; flex-direction: column; gap: var(--space-3); } /* stacked options 12 px apart (UI-60, user 16 Dec) */
+.ethics-list { display: flex; flex-direction: column; gap: var(--space-2); } /* stacked options 8 px apart (UI-60, user 22 Dec) */
 /* Ethics and Safety rows (PRJ-12, PRJ-13, user 11, 14 and 15 Dec): the statement with its examples inline and a meta
    line 4 px under it on the left; the status select in a fixed right column, shown once ticked, so the text never moves. */
 .ethics-row { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; column-gap: var(--space-5); align-items: start; } /* top-aligned: a revealed line never moves the status select */
@@ -2150,7 +2159,7 @@ textarea.field-textarea.disc-input { font: var(--role-interface-body); }
 .ethics-main > .radio-option { flex: 1 1 auto; margin: 0; align-items: flex-start; }
 .ethics-main .link-btn { flex: none; appearance: none; border: 0; background: none; padding: 0; color: var(--teal-600); text-decoration: underline; cursor: pointer; font: inherit; }
 .ethics-examples { color: var(--gray-500); } /* inline after the statement, grey (PRJ-12, user 15 Dec) */
-.ethics-promise { margin: var(--space-1) 0 0 1rem; } /* meta line; 1rem = the checkbox + gap, so it lines up under the statement */
+.ethics-promise { margin: var(--space-1) 0 0 1.25rem; } /* meta line; 1rem = the checkbox + gap, so it lines up under the statement */
 /* Conditional reveal (UI-60, user 16 Dec): the small line appears under a ticked row and pushes only the rows below. */
 #ethicsChecks .ethics-row:not(.is-ticked) .ethics-promise { display: none; }
 /* Ethics View (sprint F1, user 15 Dec): the form's rows, a static tick in place of the checkbox (UI-32). */
@@ -2182,16 +2191,11 @@ textarea.field-textarea.disc-input { font: var(--role-interface-body); }
 .version-tpl-tick { margin-top: var(--space-2); }
 
 /* ---------- Budget step spacing (UI-60, user 17 Dec) ---------- */
-/* The + / − is drawn, not typed, so it sits dead centre in its circle. */
-#financialSection .budget-band-toggle { position: relative; font-size: 0; }
-#financialSection .budget-band-toggle::before,
-#financialSection .budget-band-toggle::after { content: ""; position: absolute; left: 50%; top: 50%; width: 0.625rem; height: 2px;
-  border-radius: 1px; background: currentColor; transform: translate(-50%, -50%); }
-#financialSection .budget-band-toggle::after { transform: translate(-50%, -50%) rotate(90deg); }
-#financialSection .budget-head-block.is-expanded .budget-band-toggle::after { display: none; }
 /* Head rows and the lines between them run edge to edge of the box; their text and amounts stay 20 px in. */
 #financialSection .budget-band .budget-row.budget-band-head,
 #financialSection .budget-band .budget-head-block > .budget-row-meta { margin-left: calc(var(--space-4) * -1); margin-right: calc(var(--space-4) * -1); padding-left: calc(var(--space-4) + var(--space-1)); padding-right: calc(var(--space-4) + var(--space-1)); }
+/* "Includes …" starts where the head's name starts, after the arrow. */
+#financialSection .budget-band.has-toggles .budget-head-block > .budget-row-meta { padding-left: calc(var(--space-4) + var(--space-1) + 1.5rem + var(--space-2)); }
 #financialSection .budget-subheads { margin-left: calc(var(--space-4) * -1); margin-right: calc(var(--space-4) * -1); padding-top: 0; }
 /* An opened head: the × sits in the toggle's 24 px column and the sub-head starts where the head's name starts. The
    amount keeps its inner column (UI-40). */

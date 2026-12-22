@@ -402,10 +402,9 @@
   }
 
   /** People (PRJ-3, PRJ-40, UI-42; burst 7, user 11 and 14 Dec). While the project is in approval: the approval chain
-   *  (UI.approvalThreadsHtml) with only people in the approval chain — Project: PI → co-PIs → Head(s) → Dean / Associate
-   *  Dean; Agreement (a separate agreement): PI · Client · MOU team, rising into the Dean; Ethics: PI → one node per
-   *  committee. Accounts and Claim funds are the project's own steps after approval, not in the chain. A click on a node
-   *  shows its people. From Claim funds on: thin people tiles (PI, co-PIs, Head(s), the Dean's office, agreement people,
+   *  (UI.approvalChainHtml), one chain each with only people in it — Project: PI → co-PIs → Head(s) → Dean / Associate
+   *  Dean; Agreement (a separate agreement, before the Dean): PI → Client → MOU team; Ethics: PI → one stage per
+   *  committee. Accounts and Claim funds are the project's own steps after approval, not in the chain. From Claim funds on: thin people tiles (PI, co-PIs, Head(s), the Dean's office, agreement people,
    *  dealing staff). */
   function projectPeopleBlocksHtml(project, coPis, dealing) {
     const UI = MyIITB.UI;
@@ -497,68 +496,66 @@
       cur = (deanPost || project.deanAccepted) ? idx('dean') : headDone ? idx('dean') : idx('head');
     } else cur = idx('head');
     if (cur < 0) cur = idx('head');
-    const stateAt = (i) => (i < cur ? 'done' : i === cur ? (ended ? 'ended' : asker ? 'wait' : 'current') : 'todo');
-    // People panel lines (dates from the discussion log and the record).
+    const declined = st === 'copi-declined';
+    const stateAt = (i) => (i < cur ? 'done' : i > cur ? 'toCome' : st === 'withdrawn' ? 'stopped' : ended || declined ? 'rejected' : asker ? 'returned' : 'current');
+    // Dates from the discussion log and the record; "Head · IDC" reads as the stage's name and the person's department.
     const logAt = (role, kind) => { const x = log.slice().reverse().find((y) => y.role === role && y.kind === kind); return x ? x.at : ''; };
     const since = project.withSince || project.submittedAt || '';
-    const lineFor = (state, doneWord, doneAt) => state === 'done' ? doneWord + (doneAt ? ' on ' + doneAt : '')
-      : state === 'current' ? 'With them now' + (since ? ' · since ' + since : '')
-      : state === 'wait' ? 'Asked a question · waiting for the PI\'s answer'
-      : state === 'ended' ? (st === 'withdrawn' ? 'Withdrawn' : 'Rejected') : 'Upcoming';
-    const nodeOf = (p, state, line, name) => ({ name: name || p.name, role: p.role, state,
-      people: [{ name: p.name, role: p.role, contact: p.contact, email: p.email, line }] });
-    const piState = asker ? 'current' : 'done';
-    const stages = [{ state: piState, people: [nodeOf(pi, piState, asker ? 'Answers the question' : 'Submitted' + (project.submittedAt ? ' on ' + project.submittedAt : ''))] }];
+    const person = (p, more) => Object.assign({ name: p.name, role: String(p.role || '').replace(/^(PI|Co-PI|Head|Associate Dean RnD|Dean RnD)( · )?/, ''), contact: p.contact, email: p.email }, more);
+    const day = (v) => (/^\d{4}-\d\d-\d\d/.test(String(v || '')) ? new Date(v).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : v || '');
+    const stage = (label, state, people, doneWord, doneAt) => ({ label, state, people,
+      status: state === 'done' ? doneWord : state === 'stopped' ? 'Withdrawn' : '',
+      when: state === 'done' ? day(doneAt) : /^(current|returned)$/.test(state) && since ? 'since ' + day(since) : '',
+      note: state === 'returned' ? 'Waiting for the PI’s answer' : '' });
+    const stages = [stage('PI', 'done', [person(pi)], 'Submitted', project.submittedAt)];
     if (coPiPeople.length) {
       const sst = stateAt(idx('copi'));
-      stages.push({ state: sst, people: coPiPeople.map((p) => {
-        const ps = p.done ? 'done' : p.sub === 'Declined' ? 'ended' : sst;
-        return nodeOf(p, ps, ps === 'ended' ? 'Declined' : lineFor(ps, 'Accepted', ''));
-      }) });
+      const one = coPiPeople.length === 1;
+      stages.push(Object.assign(stage(one ? 'Co-PI' : 'Co-PIs', sst, coPiPeople.map((p) => person(p, p.done ? { state: 'done', status: 'Accepted' }
+        : p.sub === 'Declined' ? { state: 'rejected', status: 'Declined' } : { state: declined ? 'current' : sst })), 'Accepted', ''),
+        { needs: 'All of them accept' }, declined ? { status: 'Declined', note: 'Waiting for the PI' } : {}));
     }
-    const hst = stateAt(idx('head'));
-    stages.push({ state: hst, people: heads.map((h) => nodeOf(h, hst, lineFor(hst, 'Approved', logAt('hod', 'approve')))) });
-    const dst = stateAt(idx('dean'));
-    stages.push({ state: dst, people: [nodeOf(deanP, dst, lineFor(dst, 'Approved', (project.deanAccepted && project.deanAccepted.at) || logAt('dean', 'approve')))] });
-    const live = ended ? stages.slice(0, cur + 1) : stages; // after a rejection nothing more is coming
+    stages.push(Object.assign(stage(heads.length > 1 ? 'Heads' : 'Head', stateAt(idx('head')), heads.map((h) => person(h, Object.assign(/^Head of /.test(h.name) ? { role: '' } : {}, headDone ? { status: 'Approved' } : {}))), 'Approved', logAt('hod', 'approve')),
+      { needs: 'All of them approve' }));
+    stages.push(stage((actor || owner) === 'adean' ? 'Associate Dean R&D' : 'Dean R&D', stateAt(idx('dean')), [person(deanP)], 'Approved',
+      (project.deanAccepted && project.deanAccepted.at) || logAt('dean', 'approve')));
+    const chains = [{ title: 'Project', stages: ended ? stages.slice(0, cur + 1) : stages }]; // after a rejection nothing more is coming
 
-    // Agreement line: PI · Client · MOU team (the back-and-forth shows in yellow / blue).
-    let agreement = null;
+    // Agreement: PI → Client → MOU team. Sent back to the PI, the MOU team's stage says so (PRJ-40).
     if (!ended && needsMou) {
       const w = mou ? String(mou.pendingWith || '') : 'pi';
       const withTeam = mou && !mouDone && /^(mou|dean)$/.test(w);
       const seen = !!(mou && mou.submittedAt && !/^draft/i.test(mou.status || ''));
-      const sides = mouDone ? ['done', 'done', 'done'] : withTeam ? ['wait', 'wait', 'current'] : ['current', 'current', seen ? 'wait' : 'todo'];
-      const mLine = (state, who) => state === 'done' ? 'Signed' + (mou && mou.signingDate ? ' on ' + mou.signingDate : '')
-        : state === 'current' ? 'With them now' + (mou && mou.withSince ? ' · since ' + mou.withSince : '')
-        : state === 'wait' ? 'Waiting on ' + who : 'Upcoming';
-      const team = mem.name ? { name: mem.name, role: 'MOU team', contact: contact({ name: mem.name }), email: mem.email || '' }
-        : { name: 'Manisha Pulate', role: 'MOU team · assigning a team member', contact: contact({ role: 'mou', name: 'Manisha Pulate' }) };
+      const sides = mouDone ? ['done', 'done', 'done'] : withTeam ? ['done', 'done', 'current']
+        : w === 'client' ? ['done', 'current', 'toCome'] : seen ? ['done', 'done', 'returned'] : ['current', mou ? 'current' : 'toCome', 'toCome'];
+      const mSince = mou && mou.withSince ? 'since ' + mou.withSince : '';
+      const side = (label, i, people, doneWord, note) => ({ label, state: sides[i], people,
+        status: sides[i] === 'done' ? (mouDone ? 'Signed' : doneWord) : sides[i] === 'returned' ? 'Sent back to the PI' : '',
+        when: sides[i] === 'done' ? (mouDone && mou.signingDate ? mou.signingDate : '') : sides[i] === 'toCome' ? '' : mSince,
+        note: sides[i] === 'toCome' || !mou ? note : '' });
+      const team = mem.name ? { name: mem.name, contact: contact({ name: mem.name }), email: mem.email || '' }
+        : { name: 'Manisha Pulate', role: 'assigning a team member', contact: contact({ role: 'mou', name: 'Manisha Pulate' }) };
       const party = (mou && mou.party) || project.clientName || 'Client';
-      agreement = { label: 'Agreement', nodes: [
-        { name: pi.name, role: 'PI', state: sides[0], people: [{ name: pi.name, role: 'PI', contact: pi.contact, email: pi.email, line: mou ? mLine(sides[0], 'the MOU team') : 'Starts the agreement' }] },
-        { name: party, role: 'Client', state: sides[1], people: [{ name: clientName || party, role: 'Client', contact: clientContact, email: clientMail, line: mLine(sides[1], 'the MOU team') }] },
-        // E4 (user R4-15): once assigned, the node names the member, with MOU team under it.
-        { name: mem.name || 'MOU team', role: mem.name ? 'MOU team' : (mou && mou.code ? mou.code : 'Reviews it'), state: sides[2], people: [Object.assign({}, team, { line: mLine(sides[2], 'the PI and the client') })] }] };
+      const clientIs = clientName && clientName !== party ? { name: clientName, role: party } : { name: party };
+      chains.push({ title: 'Agreement, before the Dean', stages: [
+        side('PI', 0, [{ name: pi.name, contact: pi.contact, email: pi.email }], 'Submitted', 'Starts the agreement'),
+        side('Client', 1, [Object.assign({ contact: clientContact, email: clientMail }, clientIs)], 'Done', 'Agrees the terms'),
+        side('MOU team', 2, [team], 'Reviewed', 'Reviews it')] });
     }
 
-    // Ethics line: PI → one node per committee (PRJ-13). The PI is done once every committee is applied for.
-    let ethics = null;
+    // Ethics: PI → one stage per committee (PRJ-13). The PI is done once every committee is applied for.
     const opts = State.ethicsOptions || [];
     const boards = (Array.isArray(project.ethicsClearances) ? project.ethicsClearances : []).filter((x) => (opts.find((o) => o.key === x.key) || {}).board);
     if (!ended && boards.length) {
-      const notStarted = boards.filter((x) => (x.status || 'none') === 'none').map((x) => opts.find((o) => o.key === x.key).board);
-      const piE = notStarted.length ? 'current' : 'done';
-      ethics = { nodes: [{ name: pi.name, role: 'PI', state: piE, people: [{ name: pi.name, role: 'PI', contact: pi.contact, email: pi.email,
-        line: notStarted.length ? 'Not applied for yet: ' + notStarted.join(', ') : 'Applied for every clearance' }] }]
-        .concat(boards.map((x) => {
-          const o = opts.find((y) => y.key === x.key);
-          const done = x.status === 'received';
-          return { name: o.board, role: done ? 'Cleared' : 'Clears it', state: done ? 'done' : 'current',
-            people: [{ name: o.board + ' — ' + (o.boardName || ''), role: 'Committee', line: (done ? 'Clearance received' : x.status === 'review' ? 'In process' : 'Not applied for yet') + (x.ref ? ' · ' + x.ref : '') }] };
-        })) };
+      const boardOf = (x) => opts.find((o) => o.key === x.key);
+      const notStarted = boards.filter((x) => (x.status || 'none') === 'none').map((x) => boardOf(x).board);
+      chains.push({ title: 'Ethics', stages: [{ label: 'PI', state: notStarted.length ? 'current' : 'done', status: notStarted.length ? '' : 'Applied',
+        people: [{ name: pi.name, contact: pi.contact, email: pi.email }], note: notStarted.length ? 'Not applied for yet: ' + notStarted.join(', ') : '' }]
+        .concat(boards.map((x) => ({ label: boardOf(x).board, people: boardOf(x).boardName ? [{ name: boardOf(x).boardName }] : [],
+          state: x.status === 'received' ? 'done' : x.status === 'review' ? 'current' : 'toCome',
+          status: x.status === 'received' ? 'Cleared' : x.status === 'review' ? 'In process' : '', note: x.ref || '' }))) });
     }
-    return '<h2 class="mou-block-title">People</h2>' + UI.approvalThreadsHtml({ label: 'Approval chain', stages: live, joinAt: live.length - 1, mou: agreement, ethics });
+    return '<h2 class="mou-block-title">People</h2>' + UI.approvalChainHtml({ label: 'Approval chain', chains });
   }
 
   /** Partner Information — PI / Co-PI(s) / Dealing staff, as a table, not sidebar metadata.
@@ -1172,6 +1169,8 @@
             // Ticking someone makes it a question: Approve / Reject step aside.
             const tick = !!(noMouBox && noMouBox.checked);
             b.disabled = (m.needsText && !has) || (m.decide && any) || (any && m.id === 'comment') || (m.needsTick && !tick) || (m.noTick && tick);
+            // Approve and Approve in principle: only the one the tick allows shows, so three buttons at most (UI-65).
+            if (m.needsTick || m.noTick) b.hidden = m.needsTick ? !tick : tick;
           });
         };
         if (box) box.addEventListener('input', sync);
@@ -2754,18 +2753,25 @@
     const mem = mou.mouMember || {};
     const dean = (State.findRole && State.findRole('dean')) || {};
     const coPis = (State.mouStakeholders ? State.mouStakeholders(mou) : []).filter((x) => x.role === 'copi');
-    const stages = [{ key: 'pi', people: [{ name: mou.pi || 'PI', role: 'PI' }] }];
-    if (coPis.length) stages.push({ key: 'copi', people: coPis.map((c) => ({ name: c.name, role: 'Co-PI' })) });
-    stages.push({ key: 'mou', people: [{ name: mem.name || 'MOU team', role: mem.name ? 'MOU team' : 'IRCC' }] });
-    stages.push({ key: 'dean', people: [{ name: dean.name || 'Dean R&D', role: 'Dean R&D · signs' }] });
-    stages.push({ key: 'client', people: [{ name: mou.party || 'The party', role: 'Party · signs' }] });
-    const at = (k) => stages.findIndex((x) => x.key === k);
     const signed = mou.signedBy || {};
-    let cur = done ? stages.length : pw === 'legal' ? at('mou') : at(pw) >= 0 ? at(pw) : at('mou');
+    const sentBack = !ended && !done && /^(pi|copi|client)$/.test(pw) && !signed.dean && !!mou.submittedAt && !/^draft/i.test(st);
+    const stages = [{ key: 'pi', label: 'PI', people: [{ name: mou.pi || 'PI' }], word: 'Submitted' }];
+    if (coPis.length) stages.push({ key: 'copi', label: coPis.length > 1 ? 'Co-PIs' : 'Co-PI', people: coPis.map((c) => ({ name: c.name })) });
+    stages.push({ key: 'mou', label: 'MOU team', people: mem.name ? [{ name: mem.name }] : [], word: 'Reviewed' });
+    stages.push({ key: 'dean', label: 'Dean R&D', people: [{ name: dean.name || 'Dean R&D' }], word: 'Signed', note: 'Signs' });
+    stages.push({ key: 'client', label: 'Party', people: [{ name: mou.party || 'The party' }], word: 'Signed', note: 'Signs' });
+    const at = (k) => stages.findIndex((x) => x.key === k);
+    let cur = done ? stages.length : sentBack || pw === 'legal' ? at('mou') : at(pw) >= 0 ? at(pw) : at('mou');
     if (!done && signed.dean && pw !== 'client') cur = at('client');
-    const kind = mou.mouType || 'Agreement';
-    return UI.approvalThreadsHtml({ label: 'Who approves and signs this agreement', mainLabel: kind,
-      stages: stages.map((x, i) => ({ people: x.people, state: i < cur ? 'done' : i === cur ? (ended ? 'ended' : 'current') : 'todo' })) });
+    const here = /abandon|withdrawn/i.test(st) ? 'stopped' : ended ? 'rejected' : sentBack ? 'returned' : 'current';
+    const list = stages.map((x, i) => {
+      const state = i < cur || (x.key === 'client' && signed.client && !ended) ? 'done' : i === cur ? here : 'toCome';
+      return { label: x.label, people: x.people, state,
+        status: state === 'done' ? x.word : state === 'stopped' ? (/abandon/i.test(st) ? 'Abandoned' : 'Withdrawn') : state === 'returned' ? (pw === 'client' ? 'With the client' : 'Sent back to the PI') : '',
+        when: /^(current|returned)$/.test(state) && mou.withSince ? 'since ' + mou.withSince : '', note: state === 'toCome' ? x.note : '' };
+    });
+    return UI.approvalChainHtml({ label: 'Who approves and signs this agreement',
+      chains: [{ title: mou.mouType || 'Agreement', stages: ended ? list.slice(0, cur + 1) : list }] });
   }
 
   /** The project's approval strip alone, for other forms (New MOU linked to a project, PRJ-10 / MOU-6, 2026-12-08). */

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../css/app.css?v=20261218red">
+<link rel="stylesheet" href="../../css/app.css?v=20261222abk17">
 <script src="../../js/core/fitZoom.js?v=20261211rem"></script>
 <style>
   /* STANDALONE REVIEW PROTOTYPE (2026-11-24) — the budget app's Discussion element. Page-only styles; nothing here
@@ -167,10 +167,8 @@
   function role() { return (document.querySelector('input[name="dpRole"]:checked') || {}).value || 'hod'; }
 
   function chip(cls, text) {
-    const icon = cls === 'active' ? '<svg class="chip-icon" aria-hidden="true"><use href="#icon-status-check"></use></svg>'
-      : cls === 'pending' ? '<svg class="chip-icon chip-icon-warn" aria-hidden="true"><use href="#icon-alert-circle"></use></svg>'
-      : cls === 'info' ? '<span class="dot"></span>' : '';
-    return '<span class="status-badge ' + cls + '">' + icon + text + '</span>';
+    const icon = { active: 'icon-status-check', pending: 'icon-alert-circle', info: 'icon-info', rejected: 'icon-close' }[cls] || 'icon-clock';
+    return '<span class="status-badge ' + cls + '"><svg class="chip-icon" aria-hidden="true"><use href="#' + icon + '"></use></svg><span class="chip-label">' + text + '</span></span>';
   }
   function chipFor(stage, r) {
     switch (stage) {

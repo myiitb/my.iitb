@@ -869,6 +869,7 @@
   function syncInternalTypeHint() {
     const hint = document.getElementById('internalTypeHint');
     if (hint) hint.hidden = !(currentType === 'internal' && (document.getElementById('fInternalType') || {}).value === 'scpp');
+    syncFacilitiesMark();
   }
 
   // Applied Materials (AMAT) is a check on the client, not a question (BRD note, user 17 Dec): with AMAT as a client,
@@ -990,18 +991,20 @@
      left), then one row per co-PI with a share box and a remove ×. Rule 14 cells: name, code under (no designation, PRJ-4). */
   function shareWarning() {
     const total = shareTotal();
-    if (selectedCoPis.length && total !== 100) return 'The shares add up to ' + total + '%. They must add up to 100%.';
-    if (selectedCoPis.length && !(piShare() > 0)) return 'The PI has no share.';
+    if (selectedCoPis.length && total === 100 && !(piShare() > 0)) return 'The PI has no share.';
     if (selectedCoPis.some((f) => !(Number(f.share) > 0))) return 'A co-PI with 0% gets no share of the overheads.';
     return '';
   }
   /* Two layouts to compare (2026-11-19, user, for the deck): 'note' = the split explained in a line under the
      table; 'total' = a Total row at the end of the table carrying that line as its meta (and the warning).
      The on-page toggle was removed (user, 2026-11-19): the note is the default; ?shares=total shows the Total row. */
-  const SHARE_NOTE = 'Of the overheads, 15% goes to the PIs and 15% to their departments, by these shares. The PI’s share counts for the project’s department; each co-PI’s for their own.';
-  const SHARE_NOTE_CONSULT = 'The departments’ share (DDF) splits by these shares. The PI’s share counts for the project’s department; each co-PI’s for their own.';
   const shareLayoutParam = (new URLSearchParams(location.search).get('shares') || '').toLowerCase();
   const shareLayout = 'total'; // Total row always (PRJ-4, 2026-12-08); ?shares= is kept only so old links still load
+  /** The share column turns red only once Next or Submit has listed the shares, until they add up (PRJ-4, user 22 Dec). */
+  function syncShareRed() {
+    const card = document.querySelector('#coPiChips .table-card');
+    if (card) card.classList.toggle('is-share-off', !!openErrors && openErrors.keys.includes('RDF shares') && selectedCoPis.length > 0 && shareTotal() !== 100);
+  }
   function paintShareTotals(box) {
     renderDdfTable();
     const piCell = box.querySelector('[data-pi-share]');
@@ -1013,18 +1016,22 @@
       el.textContent = shareDelta(k === 'pi' ? piShare() : (selectedCoPis[Number(k)] || {}).share);
     });
     const off = selectedCoPis.length > 0 && shareTotal() !== 100;
-    const card = box.querySelector('.table-card');
-    if (card) card.classList.toggle('is-share-off', off);
+    syncShareRed();
     const text = shareWarning();
     const warn = box.querySelector('.copi-share-warn');
     if (warn) { warn.textContent = text; warn.hidden = !text; }
     const totalCell = box.querySelector('[data-total-share]');
     if (totalCell) totalCell.textContent = shareTotal() + '%';
+    // Not 100: what is left (or over) under the total, grey while filling (PRJ-4, user 22 Dec).
+    const gap = box.querySelector('[data-share-gap]');
+    if (gap) {
+      gap.hidden = !off;
+      gap.textContent = !off ? '' : shareTotal() < 100 ? (100 - shareTotal()) + '% to allocate' : (shareTotal() - 100) + '% over';
+    }
     const totalMeta = box.querySelector('.copi-total-meta');
     if (totalMeta) {
-      const own = sessionCtx.dept || '';
-      const parentLine = parentDdfShown() && ddfParentPct != null ? ' Your own department (' + own + ') gets ' + ddfParentPct + '% of the departments’ part first.' : '';
-      totalMeta.textContent = text || (currentType === 'consultancy' ? SHARE_NOTE_CONSULT : SHARE_NOTE) + parentLine;
+      totalMeta.textContent = text; // only a problem shows here, no note on how the shares are used (user 22 Dec)
+      totalMeta.hidden = !text;
       totalMeta.classList.toggle('cell-meta-warn', !!text);
     }
   }
@@ -1056,7 +1063,7 @@
     };
     const piRow = `<tr class="copi-pi-row"><td>${personCell(sessionCtx.name || 'You', 'PI', '')}</td>` +
       `<td>${esc(projectDept())}<div class="cell-meta">Project department</div></td>` +
-      `<td class="num">${withCoPis ? shareInput('pi', piShare(), 'your RDF share') : `<span class="copi-share-fixed" data-pi-share>${piShare()}%</span>`}</td>` +
+      `<td class="num copi-share-col">${withCoPis ? shareInput('pi', piShare(), 'your RDF share') : `<span class="copi-share-fixed" data-pi-share>${piShare()}%</span>`}</td>` +
       daysCell('pi', piDays, { name: sessionCtx.name || 'You', code: sessionCtx.code }) + `<td></td></tr>`;
     // Declaration sits just outside the table, under it (2026-11-23, user — was part of the PI row). Needed only while
     // there is no co-PI; adding one unticks and greys it.
@@ -1070,15 +1077,15 @@
     }
     const rows = selectedCoPis.map((f, i) => `<tr><td>${personCell(f.name, f.code || '—', '')}</td>` +
       `<td>${esc(f.dept || '—')}</td>` +
-      `<td class="num">${shareInput(i, f.share, 'RDF share of ' + f.name)}</td>` + daysCell(i, f.days, f) +
+      `<td class="num copi-share-col">${shareInput(i, f.share, 'RDF share of ' + f.name)}</td>` + daysCell(i, f.days, f) +
       `<td class="center"><button type="button" class="copi-remove" data-i="${i}" aria-label="Remove ${esc(f.name)}" title="Remove"><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg></button></td></tr>`).join('');
     const totalLayout = shareLayout === 'total';
     const totalRow = totalLayout && withCoPis ? `<tr class="copi-total-row"><td colspan="2"><div class="copi-name">Total</div><div class="cell-meta copi-total-meta"></div></td>` +
-      `<td class="num"><span class="copi-share-fixed" data-total-share>100%</span></td>${days ? '<td></td>' : ''}<td></td></tr>` : '';
+      `<td class="num copi-share-col"><span class="copi-share-fixed" data-total-share>100%</span><div class="cell-meta copi-share-gap" data-share-gap role="status" hidden></div></td>${days ? '<td></td>' : ''}<td></td></tr>` : '';
     // The title is a form question above the table, like the department question (2026-11-22, user).
     box.innerHTML = `<div class="form-field copi-question"><label for="coPiSearch">Co-PIs and RDF shares</label></div><div class="table-card">` +
-      `<table class="data-table copi-share-table"><colgroup><col class="copi-col-name"><col class="copi-col-dept"><col class="copi-col-share">${days ? '<col class="copi-col-days">' : ''}<col class="copi-col-remove"></colgroup><thead><tr><th>Name</th><th>Department</th><th class="num">RDF share</th>${days ? '<th class="num">Days</th>' : ''}<th aria-label="Remove"></th></tr></thead>` +
-      `<tbody>${piRow}${rows}<tr class="copi-add-row"><td colspan="${days ? 5 : 4}" data-copi-search></td></tr>${totalRow}</tbody></table></div>` + declareHtml +
+      `<table class="data-table copi-share-table"><colgroup><col class="copi-col-name"><col class="copi-col-dept"><col class="copi-col-share">${days ? '<col class="copi-col-days">' : ''}<col class="copi-col-remove"></colgroup><thead><tr><th>Name</th><th>Department</th><th class="num copi-share-col">RDF share</th>${days ? '<th class="num">Days</th>' : ''}<th aria-label="Remove"></th></tr></thead>` +
+      `<tbody>${piRow}${rows}<tr class="copi-add-row"><td colspan="2" data-copi-search></td><td class="copi-share-col"></td>${days ? '<td></td>' : ''}<td></td></tr>${totalRow}</tbody></table></div>` + declareHtml +
       (totalLayout ? '' : `<p class="notice-line warn copi-share-warn" hidden></p>`); // no overheads hint under the table (2026-11-22, user)
     box.querySelectorAll('input[data-share]').forEach((inp) => {
       inp.addEventListener('input', () => {
@@ -1766,6 +1773,9 @@
       band.className = 'budget-band';
       container.appendChild(band);
     }
+    // Heads that open have an arrow; the others keep its space, so every name starts on one line (PRJ-17, user 22 Dec).
+    const anyOpens = budgetRowData.some((row) => row.expandable);
+    band.classList.toggle('has-toggles', anyOpens);
     budgetRowData.forEach((row, i) => {
       const wrap = document.createElement('div');
       if (row.expandable) {
@@ -1773,7 +1783,7 @@
         wrap.innerHTML =
           '<div class="budget-row budget-band-head">' +
             '<span class="b-label">' +
-              '<button type="button" class="budget-band-toggle" data-toggle-index="' + i + '" aria-label="' + (row.expanded ? 'Collapse' : 'Expand') + ' ' + row.label + '">' + (row.expanded ? '−' : '+') + '</button>' +
+              '<button type="button" class="budget-band-toggle" data-toggle-index="' + i + '" aria-label="' + (row.expanded ? 'Collapse' : 'Expand') + ' ' + row.label + '" aria-expanded="' + !!row.expanded + '"><svg class="icon" aria-hidden="true"><use href="#icon-chevron-down"></use></svg></button>' +
               row.label +
             '</span>' +
             '<input class="field-input b-amount" type="text" inputmode="numeric" autocomplete="off" value="' + formatInr(row.amount) + '" data-head-amount data-row-index="' + i + '">' +
@@ -1783,7 +1793,7 @@
         band.appendChild(wrap);
       } else if (band) {
         wrap.className = 'budget-head-block';
-        wrap.innerHTML = '<div class="budget-row budget-band-head"><span class="b-label">' + row.label + '</span>' +
+        wrap.innerHTML = '<div class="budget-row budget-band-head"><span class="b-label">' + (anyOpens ? '<span class="budget-band-space" aria-hidden="true"></span>' : '') + row.label + '</span>' +
           '<input class="field-input b-amount" type="text" inputmode="numeric" autocomplete="off" value="' + formatInr(row.amount) + '" data-head-amount data-row-index="' + i + '"></div>' +
           (row.meta ? '<div class="budget-row-meta">' + row.meta + '</div>' : '');
         band.appendChild(wrap);
@@ -1886,29 +1896,50 @@
     document.querySelectorAll('.field-invalid').forEach((el) => el.classList.remove('field-invalid'));
   }
 
+  // What the open error box lists, so it can shrink as fields are filled (UI-69).
+  let openErrors = null; // { bannerId, heading, keys }
+  const errorKey = (m) => m.label.split(' (')[0];
+  function focusErrorField(el) {
+    if (!el) return;
+    const box = 'input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea, button';
+    const target = el.matches(box) ? el : el.querySelector(box);
+    if (target) target.focus({ preventScroll: true });
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  /** The error box: each line goes to its field, and every field it is about turns red (`el`, and `also` for the others). */
+  function paintFormErrors(banner, missing, heading) {
+    banner.hidden = !missing.length;
+    banner.innerHTML = '';
+    clearFieldInvalid();
+    if (!missing.length) return;
+    banner.innerHTML = '<strong>' + (heading || 'This project can\'t be submitted until these fields are filled:') + '</strong><ul>' +
+      missing.map((m, i) => '<li>' + (m.el ? '<button type="button" class="form-error-link" data-error="' + i + '">' + m.label + '</button>' : m.label) + '</li>').join('') + '</ul>';
+    banner.querySelectorAll('[data-error]').forEach((b) => b.addEventListener('click', () => focusErrorField(missing[Number(b.dataset.error)].el)));
+    missing.forEach((m) => [m.el].concat(m.also || []).forEach((el) => { if (el) el.classList.add('field-invalid'); }));
+  }
   function showFormErrors(bannerId, missing, heading) {
     const banner = document.getElementById(bannerId);
     if (!banner) return;
-    if (!missing.length) {
-      banner.hidden = true;
-      banner.innerHTML = '';
-      return;
-    }
-    banner.hidden = false;
-    banner.innerHTML = '<strong>' + (heading || 'This project can\'t be submitted until these fields are filled:') + '</strong><ul>' +
-      missing.map((m) => '<li>' + m.label + '</li>').join('') + '</ul>';
-    clearFieldInvalid();
-    missing.forEach((m) => {
-      if (m.el) m.el.classList.add('field-invalid');
-    });
+    paintFormErrors(banner, missing, heading);
+    openErrors = missing.length ? { bannerId, heading, keys: missing.map(errorKey) } : null;
+    syncShareRed();
+    if (!missing.length) return;
     banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     const first = missing.find((m) => m.el);
-    if (first && first.el.focus) {
-      try { first.el.focus(); } catch (e) { /* ignore */ }
-    } else if (first && first.el && first.el.querySelector) {
-      const focusable = first.el.querySelector('button, input, select, textarea');
-      if (focusable) focusable.focus();
+    if (first) {
+      const target = first.el.matches('input, select, textarea, button') ? first.el : first.el.querySelector('button, input, select, textarea');
+      if (target) target.focus();
     }
+  }
+  /** A filled field leaves the box and loses its red at once; nothing new is added until Next or Submit is pressed again. */
+  function refreshFormErrors() {
+    const banner = openErrors && document.getElementById(openErrors.bannerId);
+    if (!banner || banner.hidden) { openErrors = null; return; }
+    const left = collectStep1Missing().concat(collectStep2Missing()).filter((m) => openErrors.keys.includes(errorKey(m)));
+    openErrors.keys = left.map(errorKey);
+    paintFormErrors(banner, left, openErrors.heading);
+    if (!left.length) openErrors = null;
+    syncShareRed();
   }
 
   function toggleActiveVal(id) {
@@ -1929,7 +1960,7 @@
     if (!titleEl.value.trim()) missing.push({ label: 'Title', el: titleEl });
     // Every * field is checked, nothing else (2026-11-10). Type has no default, so the PI picks it.
     if (!document.querySelector('input[name="fType"]:checked')) {
-      missing.push({ label: 'Type', el: document.querySelector('input[name="fType"]') });
+      missing.push({ label: 'Type', el: document.querySelector('.type-field .radio-group') });
     }
     const scopeEl = document.getElementById('fBrief');
     if (scopeEl && !scopeEl.value.trim()) missing.push({ label: 'Project scope', el: scopeEl });
@@ -1951,9 +1982,9 @@
     }
 
     if (coPiTableOn() && !hasCoPi() && !noCoPiDeclared) {
-      missing.push({ label: 'Add a co-PI, or tick the declaration under your name', el: document.getElementById('fNoCoPiDeclare') || document.getElementById('coPiSearch') });
+      missing.push({ label: 'Add a co-PI, or tick the declaration under your name', el: document.getElementById('coPiSearch'), also: [document.getElementById('fNoCoPiDeclare')] });
     } else if (hasCoPi() && (shareTotal() !== 100 || !(piShare() > 0))) {
-      missing.push({ label: 'RDF shares (they must add up to 100%, with some for the PI)', el: document.querySelector('#coPiChips input[data-share]') });
+      missing.push({ label: 'RDF shares (they must add up to 100%, with some for the PI)', el: document.querySelector('#coPiChips input[data-share]'), also: [...document.querySelectorAll('#coPiChips input[data-share]')] });
     }
 
     if (parentDdfShown() && ddfParentPct == null) {
@@ -1972,7 +2003,7 @@
     const months = Number(document.getElementById('fDurationMonths').value) || 0;
     const days = Number(document.getElementById('fDurationDays').value) || 0;
     if (years + months + days <= 0) {
-      missing.push({ label: 'Project Duration (at least one of years / months / days)', el: document.getElementById('fDurationYears') });
+      missing.push({ label: 'Project Duration (at least one of years / months / days)', el: document.getElementById('fDurationYears'), also: [document.getElementById('fDurationMonths'), document.getElementById('fDurationDays')] });
     }
     if (false) { // no end date on the form (PRJ-8, 2026-12-10)
     }
@@ -1987,6 +2018,13 @@
       }
     });
 
+    // IITB facilities needed: required on every type but SCPP (Drona's check; user 18 Dec).
+    if (facilitiesRequired() && !facilitiesText()) {
+      missing.push({ label: 'IITB facilities needed (write "None" if none)', el: document.getElementById('fFacilities') });
+    }
+
+    if (!isSeedLike()) clientFormatMissing().forEach((m) => missing.push(m));
+
 
     return missing.concat(mouStartMissing());
   }
@@ -1999,11 +2037,75 @@
       if (grand <= 0) {
         missing.push({ label: 'Seed grant budget (at least one amount)', el: document.getElementById('seedBaseRows') });
       }
+      // Seed Grant norms (Drona, user 18 Dec): everything but Equipment at most ₹7 lakh.
+      const cat = internalCategory();
+      if (cat === 'seed_grant') {
+        const nonEqp = seedBase.concat(seedExt).filter((r) => !/equip/i.test(r.label)).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        if (nonEqp > SEED_NON_EQP_CAP) {
+          missing.push({ label: 'Seed Grant: everything except Equipment can be at most ₹7,00,000 (now ₹' + formatInr(nonEqp) + ')', el: document.getElementById('seedBaseRows') });
+        }
+      }
+      // SCPP: one project of up to ₹10 lakh (BRD, user 17 Dec; enforced 18 Dec).
+      if (cat === 'scpp' && grand > SCPP_CAP) {
+        missing.push({ label: 'SCPP: the budget can be at most ₹10,00,000 (now ₹' + formatInr(grand) + ')', el: document.getElementById('seedBaseRows') });
+      }
     } else {
       if (stackSum() <= 0) {
         missing.push({ label: 'Final total', el: document.getElementById('fFinalTotal') });
       }
+      // Overheads below 20% need the agency's rule as a document (Drona; user 18 Dec: the upload we have is enough).
+      if (!(TYPE_CONFIG[currentType] || {}).fixedOh && ohPctValue() < 20 && !supportDocs.length) {
+        missing.push({ label: 'Overheads below 20%: upload the agency\u2019s overhead rule in Additional documents', el: document.getElementById('projSupportDrop') });
+      }
     }
+    return missing;
+  }
+
+  const SEED_NON_EQP_CAP = 700000;
+  const SCPP_CAP = 1000000;
+  const TAN_RE = /^[A-Z]{4}\d{5}[A-Z]$/i;
+  const GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/i;
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function internalCategory() {
+    return currentType === 'internal' ? ((document.getElementById('fInternalType') || {}).value || '') : '';
+  }
+  function facilitiesRequired() {
+    return internalCategory() !== 'scpp';
+  }
+  function syncFacilitiesMark() {
+    const mark = document.getElementById('facilitiesReqMark');
+    if (mark) mark.hidden = !facilitiesRequired();
+  }
+
+  /** GSTIN / TAN stay optional (user 18 Dec) but must be in the right shape when typed; emails likewise.
+      Government clients have no GSTIN / TAN, so theirs are skipped. */
+  function clientFormatMissing() {
+    const missing = [];
+    const blocks = [null];
+    for (let n = 1; n <= institutionCount; n++) if (document.getElementById(clientIds(n).name)) blocks.push(n);
+    blocks.forEach((n) => {
+      const ids = clientIds(n);
+      const kind = (document.querySelector('input[name="' + ids.kind + '"]:checked') || {}).value;
+      const who = n == null ? 'Client' : 'Client ' + (n + 1);
+      if (kind === 'Government') return;
+      const tan = document.getElementById(ids.tan);
+      if (tan && tan.value.trim() && !TAN_RE.test(tan.value.trim())) {
+        missing.push({ label: who + ' TAN: 10 characters, like ABCD12345E', el: tan });
+      }
+      const gst = document.getElementById(ids.gstin);
+      if (gst && gst.value.trim() && !GSTIN_RE.test(gst.value.trim())) {
+        missing.push({ label: who + ' GSTIN: 15 characters, like 27ABCDE1234F1Z5', el: gst });
+      }
+    });
+    const root = document.getElementById('newProjectRoot') || document;
+    root.querySelectorAll('input[type="email"]').forEach((el) => {
+      const v = el.value.trim();
+      if (!v || EMAIL_RE.test(v)) return;
+      const lab = el.closest('.form-field') && el.closest('.form-field').querySelector('label');
+      const name = lab ? lab.textContent.replace(/\(optional\)/i, '').trim() : 'Email';
+      missing.push({ label: name + ': not a valid email address', el });
+    });
     return missing;
   }
 
@@ -2276,11 +2378,10 @@
     });
   }
 
-  /** Who approves — threads (PRJ-3, 2026-12-07, user — AJ's sketch): at the end of the form, above Submit.
-   *  Project: You (PI) → co-PIs (one step, stacked) → Heads (one step, stacked: the PI's Head and the chosen
-   *  department's Head when different) → Dean R&D (Associate Dean R&D for Consultancy). Only people in the approval chain
-   *  show, so no Accounts (user 14 Dec). Co-PIs first, then the Heads, then the Dean (10 Dec, user). Agreement thread (a
-   *  new agreement is needed): You → client → MOU team, joining at the Dean; Ethics thread: You → one node per committee. Office of Dean R&D adds no Head. */
+  /** Who approves (PRJ-3, UI-42; user 7–22 Dec): at the end of the form, above Submit. Project: You (PI) → co-PIs → Heads
+   *  (the PI's Head and the chosen department's when different; Office of Dean R&D adds none) → Dean R&D (Associate Dean
+   *  R&D for Consultancy). Agreement (a new one is needed), before the Dean: You → client → MOU team. Ethics: You → one
+   *  stage per committee. Only people in the approval chain show, so no Accounts (user 14 Dec). */
   function renderApprovalChain() {
     const el = document.getElementById('approvalChain');
     if (!el) return;
@@ -2291,30 +2392,29 @@
     const pick = (document.getElementById('fDepartment') || {}).value || '';
     const depts = [own, pick].filter((d, i, arr) => d && !/dean r&d/i.test(d) && arr.indexOf(d) === i);
     const hod = (State.findRole && State.findRole('hod')) || {};
-    const heads = depts.map((d) => ({ name: hod.name && hod.dept === d ? hod.name : 'Head of ' + short(d), role: 'Head · ' + short(d) }));
-    const coPis = hasCoPi() ? selectedCoPis.map((f) => ({ name: f.name, role: 'Co-PI' + (f.dept ? ' · ' + short(f.dept) : '') })) : [];
+    const heads = depts.map((d) => ({ name: hod.name && hod.dept === d ? hod.name : 'Head of ' + short(d), role: hod.name && hod.dept === d ? short(d) : '' }));
+    const coPis = hasCoPi() ? selectedCoPis.map((f) => ({ name: f.name, role: short(f.dept) })) : [];
     const typeNow = (document.querySelector('input[name="fType"]:checked') || {}).value || currentType || '';
     const deanId = /consult/i.test(typeNow) ? 'adean' : 'dean';
     const dean = (State.findRole && State.findRole(deanId)) || {};
-    const stages = [{ state: 'current', people: [{ name: 'You', role: 'PI' + (own ? ' · ' + short(own) : '') }] }];
-    if (coPis.length) stages.push({ people: coPis });
-    if (heads.length) stages.push({ people: heads });
-    const deanAt = stages.length;
-    stages.push({ people: [{ name: dean.name || (deanId === 'adean' ? 'Associate Dean R&D' : 'Dean R&D'), role: deanId === 'adean' ? 'Associate Dean R&D' : 'Dean R&D' }] });
+    const stages = [{ label: 'PI', state: 'current', people: [{ name: 'You', role: short(own) }], note: 'Submits it' }];
+    if (coPis.length) stages.push({ label: coPis.length > 1 ? 'Co-PIs' : 'Co-PI', people: coPis, needs: 'All of them accept' });
+    if (heads.length) stages.push({ label: heads.length > 1 ? 'Heads' : 'Head', people: heads, needs: 'All of them approve' });
+    const deanLabel = deanId === 'adean' ? 'Associate Dean R&D' : 'Dean R&D';
+    stages.push({ label: deanLabel, people: [{ name: dean.name || deanLabel }] });
     const seedLike = isSeedLike();
     const needsMou = !seedLike && getAgreementType() === 'separate' && mouHasActive === 'no';
     const needsEthics = Object.keys(ethicsBoards).length > 0; // a board option ticked; Chemicals or radiation needs no committee
-    const notes = [];
-    el.innerHTML = UI.approvalThreadsHtml({
-      label: 'Who approves this project', mainLabel: 'Project', stages, joinAt: deanAt,
-      mou: needsMou ? { label: 'Agreement', nodes: [
-        { name: 'You', role: 'Drafts and submits' },
-        { name: (document.getElementById('fClientName').value || '').trim() || 'Client', role: 'Agrees the terms' },
-        { name: 'MOU team', role: 'Reviews it' }] } : null,
-      ethics: needsEthics ? { nodes: [{ name: 'You', role: 'Applies for clearance' }]
-        .concat(ethicsOpts().filter((o) => ethicsBoards[o.key]).map((o) => ({ name: o.board, role: 'Clears it' }))) } : null,
-      note: notes.join(' ')
-    });
+    const you = { name: 'You' };
+    el.innerHTML = UI.approvalChainHtml({ label: 'Who approves this project', chains: [
+      { title: 'Project', stages },
+      needsMou ? { title: 'Agreement, before the Dean', stages: [
+        { label: 'PI', state: 'current', people: [you], note: 'Drafts and submits' },
+        { label: 'Client', people: [{ name: (document.getElementById('fClientName').value || '').trim() }], note: 'Agrees the terms' },
+        { label: 'MOU team', note: 'Reviews it' }] } : null,
+      needsEthics ? { title: 'Ethics', stages: [{ label: 'PI', state: 'current', people: [you], note: 'Applies for clearance' }]
+        .concat(ethicsOpts().filter((o) => ethicsBoards[o.key]).map((o) => ({ label: o.board, note: 'Clears it' }))) } : null
+    ] });
   }
   function openFinancialSection() {
     currentType = (document.querySelector('input[name="fType"]:checked') || {}).value || currentType;
@@ -2863,6 +2963,9 @@
       wireTypeahead('coPiSearch', 'coPiResults', (q) => {
         return FACULTY_LIST
           .filter((f) => !selectedCoPis.some((s) => s.code === f.code))
+          // The PI can't be their own co-PI (Drona; user 18 Dec).
+          // The directory entry maps to the login by first + last name (PRJ-35), so match it the same way.
+          .filter((f) => f.code !== sessionCtx.code && MyIITB.State.loginCodeFor(f.code, f.name) !== sessionCtx.code)
           .filter((f) => {
             const haystack = [f.name, f.code, f.dept, f.designation, ...(f.topics || [])].join(' ').toLowerCase();
             return haystack.indexOf(q) !== -1;
@@ -2927,6 +3030,10 @@
       wireContactBoxes();
       wireIndustry();
       wireSteps();
+      // The error box and the red marks follow what is filled; after the field's own handlers have run.
+      ['input', 'change', 'click'].forEach((ev) => document.getElementById('newProjectRoot').addEventListener(ev, (e) => {
+        if (openErrors && !e.target.closest('.form-errors, .wizard-footer, .button-row')) setTimeout(refreshFormErrors, 0);
+      }));
       wireMouStart();
       document.getElementById('addInstitutionBtn').addEventListener('click', () => {
         institutionCount += 1;

@@ -390,7 +390,7 @@
         '<div><p class="ar-name">' + MyIITB.UI.escapeHtml(m.name) + '</p>' +
         '<p class="ar-role">' + MyIITB.UI.escapeHtml(m.role) + '</p></div>' +
         (m.approved
-          ? '<span class="status-badge granted"><span class="dot"></span>Approved</span>'
+          ? MyIITB.UI.chipHtml('granted', 'Approved')
           : '<button class="btn-accept" type="button" data-idx="' + i + '">Accept</button>');
       wrap.appendChild(row);
     });
