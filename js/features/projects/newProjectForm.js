@@ -128,18 +128,18 @@
     return `<div class="client-details-form additional-institution" data-inst="${n}">
       <div class="institution-header">
         <span>Additional client</span>
-        <button class="inventor-remove" type="button" aria-label="Remove client" onclick="this.closest('.additional-institution').remove()">×</button>
+        <button class="inventor-remove" type="button" aria-label="Remove client" data-remove-party="client">×</button>
       </div>
       <div class="form-field typeahead-wrap">
-        <label for="fInstName${n}">Client name</label>
+        <label for="fInstName${n}">Client name*</label>
         <div class="typeahead-anchor">
           <input class="field-input" type="text" id="fInstName${n}" placeholder="Search clients on file, or type a new name" autocomplete="off">
           <div class="typeahead-results" id="fInstResults${n}" style="display:none;"></div>
         </div>
       </div>
       <div class="form-field">
-        <label>Client type</label>
-        <div class="radio-group">
+        <label>Client type*</label>
+        <div class="radio-group" id="fInstKindGroup${n}">
           <label class="radio-option"><input type="radio" name="fInstKind${n}" value="Indian Company"> <span>Indian Company</span></label>
           <label class="radio-option"><input type="radio" name="fInstKind${n}" value="Multi National Company"> <span>Multi National Company</span></label>
           <label class="radio-option"><input type="radio" name="fInstKind${n}" value="Indian Individual"> <span>Indian Individual</span></label>
@@ -266,15 +266,18 @@
       scheduleAutosave();
     });
   }
+  /** Sponsored and Consultancy, once picked; Internal has no client. */
+  function asksIndustry() { return !isSeedLike() && !!document.querySelector('input[name="fType"]:checked'); }
   function industryMissing() {
-    if (isSeedLike() || projectMandatesOff()) return [];
+    if (!asksIndustry() || projectMandatesOff()) return [];
     if (!document.getElementById('fIndustryReq').value) return [{ label: 'Linked to an industry request?', el: document.getElementById('fIndustryReq') }];
     return [];
   }
 
-  function clientMatches(q) {
+  function clientMatches(q, partnersToo) {
     const UI = MyIITB.UI;
     return (MyIITB.CLIENT_DIRECTORY || [])
+      .filter((c) => partnersToo || c.kind !== 'Academic') // institutes are for the research partner search (PRJ-50)
       .filter((c) => (c.name + ' ' + c.kind).toLowerCase().indexOf(q) !== -1)
       .sort((a, b) => (a.name.toLowerCase().indexOf(q) === 0 ? 0 : 1) - (b.name.toLowerCase().indexOf(q) === 0 ? 0 : 1))
       .slice(0, 12)
@@ -283,8 +286,9 @@
 
   function wireClientLookup(n) {
     const ids = clientIds(n);
-    wireTypeahead(ids.name, n == null ? 'clientResults' : 'fInstResults' + n, clientMatches, (item) => {
+    wireTypeahead(ids.name, n == null ? 'clientResults' : 'fInstResults' + n, (q) => clientMatches(q), (item) => {
       if (item.client) fillClient(ids, item.client);
+      setTimeout(renderParties, 0); // the picked name lands in the box after this
     }, 'Not on file — the name you type is used as a new client', { keepValue: true });
   }
 
@@ -320,6 +324,286 @@
         contacts: readContacts(b.dataset.inst)
       };
     }).filter((c) => c.name);
+  }
+
+  /* ---------- Who pays, who receives (PRJ-49, PRJ-50; user 22 Dec) ----------
+     The % per client and per research partner are typed on the Client step; the Budget works out the amounts. A key is
+     'main' or the added client's number; 'iitb' or the partner's number. The Final total stays what the clients pay
+     IIT Bombay; with partner money, the heads, overheads and GST are IIT Bombay's part of it. */
+  let clientShares = { main: 100 };
+  let partnerShares = { iitb: 100 };
+  let partnerCount = 0;
+  let typedTotal = null; // the Final total as typed, until a head or the overheads change it
+  let partyKey = null; // the shares and GST rate the budget was last worked out with
+
+  const answer = (name) => checkedValue(name);
+  const blockKeys = (sel) => [...document.querySelectorAll(sel)].map((b) => b.dataset.inst || b.dataset.partner);
+  const sumOf = (list) => list.reduce((s, x) => s + x, 0);
+  function clientRows() {
+    return ['main'].concat(blockKeys('#additionalInstitutions .additional-institution')).map((key, i) => {
+      const ids = clientIds(key === 'main' ? null : key);
+      return { key, name: (document.getElementById(ids.name).value || '').trim() || 'Client ' + (i + 1), type: checkedValue(ids.kind), share: Number(clientShares[key]) || 0 };
+    });
+  }
+  function payingClients() {
+    const all = clientRows();
+    if (all.length < 2 || answer('fClientsAll') !== 'no') return all;
+    return all.filter((c) => { const t = document.querySelector('#clientPaysGroup input[value="' + c.key + '"]'); return t && t.checked; });
+  }
+  function hasPartners() { return currentType === 'sponsored' && answer('fSolePartner') === 'no'; }
+  function partnerMoneyOn() { return hasPartners() && answer('fPartnerFunds') === 'yes'; }
+  function partnerRows() {
+    return blockKeys('#researchPartners .research-partner').map((key, i) => {
+      const val = (f) => ((document.getElementById('fPartner' + f + key) || {}).value || '').trim();
+      return { key, given: val('Name'), name: val('Name') || 'Research partner ' + (i + 1), type: val('Type'), country: val('Country'), address: val('Address'), email: val('Email'), share: Number(partnerShares[key]) || 0 };
+    });
+  }
+  function receivingRows() {
+    return [{ key: 'iitb', name: 'IIT Bombay', type: 'Academic', share: Number(partnerShares.iitb) || 0 }].concat(partnerRows());
+  }
+  const sharesOk = (rows) => sumOf(rows.map((r) => r.share)) === 100 && rows.every((r) => r.share > 0);
+
+  /** GST follows each paying client's type: none on a Government client's share. */
+  function gstRate() {
+    const pay = payingClients();
+    if (pay.length < 2) return (pay[0] ? pay[0].type === 'Government' : isGovtClient()) ? 0 : 0.18;
+    const all = sumOf(pay.map((c) => c.share));
+    const taxed = sumOf(pay.filter((c) => c.type !== 'Government').map((c) => c.share));
+    return all && taxed !== all ? 0.18 * (taxed / all) : pay.every((c) => c.type === 'Government') ? 0 : 0.18;
+  }
+  function iitbPct() {
+    if (!partnerMoneyOn()) return 100;
+    const rows = receivingRows();
+    return sharesOk(rows) ? rows[0].share : 100;
+  }
+  /** IIT Bombay's part of a Final total: what the heads, overheads and GST add up to. */
+  function iitbPart(total) { return Math.round(total * iitbPct() / 100); }
+  function finalTotal() {
+    const pct = iitbPct();
+    if (pct === 100) return stackSum();
+    return typedTotal != null ? typedTotal : Math.round(stackSum() * 100 / pct);
+  }
+  /** Whole-rupee parts of a total, by weight; the last rupees go to the first rows. */
+  function splitWhole(total, weights) {
+    const all = sumOf(weights);
+    const out = weights.map((w) => (all ? Math.floor(total * w / all) : 0));
+    for (let left = total - sumOf(out), i = 0; all && left > 0; i = (i + 1) % out.length) if (weights[i]) { out[i] += 1; left -= 1; }
+    return out;
+  }
+  /** Rows with their amount; null while the shares don't add up. */
+  function receivesNow() {
+    if (!partnerMoneyOn()) return null;
+    const rows = receivingRows();
+    if (!sharesOk(rows)) return rows.map((r) => Object.assign(r, { amount: null }));
+    const parts = splitWhole(finalTotal() - stackSum(), rows.slice(1).map((r) => r.share));
+    return rows.map((r, i) => Object.assign(r, { amount: i ? parts[i - 1] : stackSum() }));
+  }
+  function paysNow() {
+    const rows = payingClients();
+    if (clientRows().length < 2 || !rows.length) return null;
+    if (rows.length === 1) return [Object.assign(rows[0], { share: 100, amount: finalTotal() })];
+    if (!sharesOk(rows)) return rows.map((r) => Object.assign(r, { amount: null }));
+    const mixed = mixedGst();
+    const parts = splitWhole(finalTotal(), rows.map((r) => r.share * (mixed && r.type !== 'Government' ? 1.18 : 1)));
+    return rows.map((r, i) => Object.assign(r, { amount: parts[i] }));
+  }
+  function mixedGst() { const g = gstRate(); return g > 0 && g < 0.18; }
+
+  function renderPartyMoney() {
+    const esc = MyIITB.UI.escapeHtml;
+    const paint = (id, title, rows, note) => {
+      const box = document.getElementById(id);
+      if (!box) return;
+      box.hidden = !rows;
+      box.innerHTML = !rows ? '' : '<p class="oh-shares-title">' + title + '</p>' + (note ? '<p class="hint party-money-note">' + note + '</p>' : '') + rows.map((r) =>
+        '<div class="budget-row party-money-row"><span class="b-label">' + esc(r.name) + ' · ' + r.share + '%</span><span class="b-value b-plain">' + (r.amount == null ? '—' : formatInr(r.amount)) + '</span></div>').join('');
+    };
+    paint('whoReceives', 'Who receives', receivesNow());
+    const pays = paysNow();
+    paint('whoPays', 'Who pays', pays && pays.length > 1 ? pays : null, mixedGst() ? 'Shares are before GST' : '');
+  }
+
+  function shareTableHtml(title, head, rows) {
+    const esc = MyIITB.UI.escapeHtml;
+    return '<div class="form-field copi-question"><label>' + title + '</label></div><div class="table-card"><table class="data-table copi-share-table">' +
+      '<colgroup><col><col><col class="copi-col-share"></colgroup><thead><tr><th>' + head + '</th><th>Type</th><th class="num copi-share-col">Share</th></tr></thead><tbody>' +
+      rows.map((r) => '<tr><td><div class="copi-name">' + esc(r.name) + '</div></td><td>' + esc(r.type || '—') + '</td><td class="num copi-share-col"><span class="copi-share-input">' +
+        '<input class="field-input" type="number" min="0" max="100" step="1" inputmode="numeric" data-party-share="' + r.key + '" value="' + r.share + '" aria-label="Share of ' + esc(r.name) + '">%</span></td></tr>').join('') +
+      '<tr class="copi-total-row"><td colspan="2"><div class="copi-name">Total</div></td><td class="num copi-share-col"><span class="copi-share-fixed" data-total-share></span>' +
+      '<div class="cell-meta copi-share-gap" data-share-gap role="status" hidden></div></td></tr></tbody></table></div>';
+  }
+  function paintPartyTotals() {
+    [['clientShareTable', payingClients, 'Client shares'], ['partnerShareTable', receivingRows, 'Research partner shares']].forEach(([id, get, key]) => {
+      const box = document.getElementById(id);
+      const cell = box.querySelector('[data-total-share]');
+      if (box.hidden || !cell) return;
+      const rows = get(), total = sumOf(rows.map((r) => r.share)), gap = box.querySelector('[data-share-gap]');
+      cell.textContent = total + '%';
+      gap.hidden = sharesOk(rows);
+      gap.textContent = total < 100 ? (100 - total) + '% to allocate' : total > 100 ? (total - 100) + '% over' : sharesOk(rows) ? '' : 'Each needs a share';
+      box.querySelector('.table-card').classList.toggle('is-share-off', !!openErrors && openErrors.keys.includes(key) && !sharesOk(rows));
+    });
+  }
+  /** Redraws what follows from the clients, the partners and the two answers. */
+  function renderParties() {
+    const esc = MyIITB.UI.escapeHtml;
+    const all = clientRows();
+    const several = all.length > 1 && !isSeedLike();
+    document.getElementById('clientSharesBox').hidden = !several;
+    if (all.length < 2) { // back to one client: the next one starts afresh
+      clientShares = { main: 100 };
+      document.querySelector('input[name="fClientsAll"][value="yes"]').checked = true;
+      document.getElementById('clientPaysGroup').innerHTML = '';
+    }
+    document.getElementById('clientPaysField').hidden = !several || answer('fClientsAll') !== 'no';
+    const ticks = document.getElementById('clientPaysGroup');
+    const tickKey = JSON.stringify(all.map((c) => [c.key, c.name]));
+    if (several && (ticks.dataset.key !== tickKey || !ticks.innerHTML)) {
+      const on = [...ticks.querySelectorAll('input:checked')].map((t) => t.value);
+      ticks.dataset.key = tickKey;
+      ticks.innerHTML = all.map((c) => '<label class="radio-option"><input type="checkbox" value="' + c.key + '"' + (on.includes(c.key) ? ' checked' : '') + '> <span>' + esc(c.name) + '</span></label>').join('');
+    }
+    const table = (id, on, title, head, get, store) => {
+      const box = document.getElementById(id);
+      box.hidden = !on;
+      if (!on) { box.innerHTML = ''; return; }
+      if (!sumOf(get().map((r) => r.share))) store[get()[0].key] = 100; // the first row starts at 100% (AJ 17 Dec)
+      box.innerHTML = shareTableHtml(title, head, get());
+    };
+    table('clientShareTable', several && payingClients().length > 1, 'Share each client pays', 'Client', payingClients, clientShares);
+
+    document.getElementById('partnersCard').hidden = currentType !== 'sponsored';
+    document.getElementById('partnersBody').hidden = !hasPartners();
+    if (hasPartners() && !partnerRows().length) addPartnerBlock();
+    const money = partnerMoneyOn();
+    document.getElementById('partnerFundsHint').textContent = money ? 'IIT Bombay passes on each partner’s share.'
+      : 'Each partner is paid directly. The budget covers only IIT Bombay’s part.';
+    const blocks = [...document.querySelectorAll('#researchPartners .research-partner')];
+    blocks.forEach((b, i) => {
+      b.querySelector('.institution-header span').textContent = 'Research partner' + (blocks.length > 1 ? ' ' + (i + 1) : '');
+      b.querySelector('[data-remove-party]').hidden = blocks.length < 2; // the last one goes by answering Yes
+      b.querySelector('.partner-more').hidden = !money;
+    });
+    table('partnerShareTable', money, 'Share each research partner receives', 'Research partner', receivingRows, partnerShares);
+    paintPartyTotals();
+  }
+
+  const PARTNER_TYPES = ['Academic', 'Government', 'Indian Company', 'Multi National Company', 'Any Other']; // New MOU's party types
+  function partnerBlockHtml(n) {
+    const opts = (first, list) => '<option value="">' + first + '</option>' + list.map((x) => '<option>' + x + '</option>').join('');
+    return `<div class="client-details-form additional-institution research-partner" data-partner="${n}">
+      <div class="institution-header"><span></span>
+        <button class="inventor-remove" type="button" aria-label="Remove research partner" data-remove-party="partner">×</button></div>
+      <div class="form-field typeahead-wrap">
+        <label for="fPartnerName${n}">Research partner name*</label>
+        <div class="typeahead-anchor">
+          <input class="field-input" type="text" id="fPartnerName${n}" placeholder="Search, or type a new name" autocomplete="off">
+          <div class="typeahead-results" id="fPartnerResults${n}" style="display:none;"></div>
+        </div>
+      </div>
+      <div class="partner-more" hidden>
+        <div class="form-row">
+          <div class="form-field"><label for="fPartnerType${n}">Type*</label><select class="field-select" id="fPartnerType${n}">${opts('Select type', PARTNER_TYPES)}</select></div>
+          <div class="form-field"><label for="fPartnerCountry${n}">Country*</label><select class="field-select" id="fPartnerCountry${n}">${opts('Select country', MyIITB.COUNTRIES)}</select></div>
+        </div>
+        <div class="form-field"><label for="fPartnerAddress${n}">Address*</label><input class="field-input" type="text" id="fPartnerAddress${n}" placeholder="Enter address" autocomplete="off"></div>
+        <div class="form-field"><label for="fPartnerEmail${n}">Email*</label><input class="field-input" type="email" id="fPartnerEmail${n}" placeholder="Enter email"></div>
+      </div>
+    </div>`;
+  }
+  function addPartnerBlock(n) {
+    if (n == null) n = partnerCount += 1;
+    document.getElementById('researchPartners').insertAdjacentHTML('beforeend', partnerBlockHtml(n));
+    wireTypeahead('fPartnerName' + n, 'fPartnerResults' + n, (q) => clientMatches(q, true), (item) => {
+      const c = item.client;
+      if (c) {
+        const set = (f, v) => { document.getElementById('fPartner' + f + n).value = v || ''; };
+        set('Type', PARTNER_TYPES.includes(c.kind) ? c.kind : '');
+        set('Country', c.country || (/^(Indian|Government)/.test(c.kind) ? 'India' : ''));
+        set('Address', c.address);
+        set('Email', c.contactEmail);
+      }
+      setTimeout(renderParties, 0);
+    }, 'Not on file — the name you type is used as a new partner', { keepValue: true });
+  }
+  function wireParties() {
+    const root = document.getElementById('newProjectRoot');
+    const areas = '#clientSection, #additionalInstitutions, #clientSharesBox, #partnersCard';
+    ['input', 'change'].forEach((ev) => root.addEventListener(ev, (e) => {
+      const inp = e.target.closest('[data-party-share]');
+      if (inp) {
+        const v = Math.max(0, Math.min(100, Math.round(Number(inp.value) || 0)));
+        if (inp.value !== '' && Number(inp.value) !== v) inp.value = v;
+        (inp.closest('#clientShareTable') ? clientShares : partnerShares)[inp.dataset.partyShare] = v;
+        paintPartyTotals();
+      } else if (e.target.closest(areas)) renderParties();
+    }));
+    root.addEventListener('click', (e) => {
+      const rm = e.target.closest('[data-remove-party]');
+      if (!rm) return;
+      const block = rm.closest('.additional-institution');
+      delete (rm.dataset.removeParty === 'client' ? clientShares : partnerShares)[block.dataset.inst || block.dataset.partner];
+      block.remove();
+      syncAmat();
+      renderParties();
+    });
+    document.getElementById('addPartnerBtn').addEventListener('click', () => { addPartnerBlock(); renderParties(); });
+  }
+  function partiesMissing() {
+    const missing = [];
+    const byId = (id) => document.getElementById(id);
+    const shareError = (label, box) => missing.push({ label: label + ' (they must add up to 100%, and each needs a share)', el: document.querySelector('#' + box + ' input'), also: [...document.querySelectorAll('#' + box + ' input')] });
+    const all = clientRows();
+    all.slice(1).forEach((c, i) => {
+      if (!byId('fInstName' + c.key).value.trim()) missing.push({ label: 'Client ' + (i + 2) + ' name', el: byId('fInstName' + c.key) });
+      if (!c.type) missing.push({ label: 'Client ' + (i + 2) + ' type', el: byId('fInstKindGroup' + c.key) });
+    });
+    const pay = payingClients();
+    if (!pay.length) missing.push({ label: 'Which clients are paying?', el: byId('clientPaysGroup') });
+    else if (pay.length > 1 && !sharesOk(pay)) shareError('Client shares', 'clientShareTable');
+    if (!hasPartners()) return missing;
+    const partners = partnerRows();
+    partners.forEach((p, i) => {
+      const who = 'Research partner' + (partners.length > 1 ? ' ' + (i + 1) : '');
+      if (!p.given) missing.push({ label: who + ' name', el: byId('fPartnerName' + p.key) });
+      if (partnerMoneyOn()) ['Type', 'Country', 'Address', 'Email'].forEach((f) => {
+        if (!p[f.toLowerCase()]) missing.push({ label: who + ' ' + f.toLowerCase(), el: byId('fPartner' + f + p.key) });
+      });
+    });
+    if (partnerMoneyOn() && !sharesOk(receivingRows())) shareError('Research partner shares', 'partnerShareTable');
+    return missing;
+  }
+  /** On opening the Budget: new shares or client types change the GST and the total. A typed Final total is kept when
+      only IIT Bombay's share of it moved; otherwise the heads stay and the total follows. */
+  function partiesToBudget() {
+    const pct = iitbPct(), rate = gstRate();
+    const before = (partyKey || '100|' + (isGovtClient() ? 0 : 0.18)).split('|').map(Number);
+    partyKey = pct + '|' + rate;
+    if (before[0] === pct && before[1] === rate) return;
+    if (typedTotal && before[0] !== pct) { setFinalTotal(typedTotal); return; }
+    typedTotal = null;
+    if (financeTrickled) freezeOhGstFromFormula();
+    syncFinanceFields();
+  }
+  /** What is saved on the project: the shares with their amounts, for View and the approvers. */
+  function partiesForSave() {
+    if (isSeedLike()) return {};
+    const amt = (r) => (r && r.amount != null ? money(r.amount) : '');
+    const pays = paysNow();
+    const gets = receivesNow();
+    const rowOf = (rows, key) => (rows || []).find((r) => r.key === key);
+    return {
+      clientShares: !pays ? null : clientRows().map((c) => {
+        const r = rowOf(pays, c.key);
+        return { name: c.name, type: c.type, share: r ? r.share : 0, amount: amt(r) };
+      }),
+      sharesBeforeGst: mixedGst(),
+      solePartner: currentType !== 'sponsored' ? '' : hasPartners() ? 'No' : 'Yes',
+      partnerFunds: partnerMoneyOn(),
+      partners: !hasPartners() ? [] : partnerRows().map((p) => Object.assign({ name: p.name },
+        partnerMoneyOn() ? { type: p.type, country: p.country, address: p.address, email: p.email, share: p.share, amount: amt(rowOf(gets, p.key)) } : {})),
+      iitbShare: gets ? { share: gets[0].share, amount: amt(gets[0]) } : null
+    };
   }
 
   /* ---------- Co-PIs (2026-11-22, user): no Yes/No question; the share table is always shown (not for seed grants).
@@ -892,12 +1176,14 @@
   function applyTypeUi() {
     // Changing type keeps an entered Final total (2026-11-11, user): it trickles into the new
     // type's heads instead of being wiped, so no "figures were reset" notice is needed.
-    const keptTotal = isSeedLike() ? 0 : stackSum();
+    const keptTotal = isSeedLike() ? 0 : finalTotal();
     currentType = (document.querySelector('input[name="fType"]:checked') || {}).value || 'sponsored';
     const seedLike = isSeedLike();
     document.getElementById('fInternalType').hidden = currentType !== 'internal'; // inline reveal under the types (UI-60)
+    document.getElementById('industryRow').hidden = !asksIndustry(); // only the types it applies to (PRJ-48, user 22 Dec)
     syncInternalTypeHint();
     applyClientLockState(seedLike);
+    renderParties(); // research partners on Sponsored only (PRJ-50)
     applyAgreementLockState(seedLike);
     applyDepartmentDefault();
     renderApprovalChain();
@@ -918,7 +1204,8 @@
     if (isFinancialOpen()) renderFinancialStep();
     if (keptTotal > 0 && !seedLike) {
       if (!isFinancialOpen()) renderBudgetRows();
-      trickleFromFinal(keptTotal);
+      setFinalTotal(keptTotal);
+      partyKey = iitbPct() + '|' + gstRate();
       if (isFinancialOpen()) renderFinancialStep();
     }
   }
@@ -1219,10 +1506,6 @@
     return MyIITB.UI.currencySymbol(currencyCode()) + formatInr(n);
   }
 
-  function gstRate() {
-    return isGovtClient() ? 0 : 0.18;
-  }
-
   function ohPctValue() {
     if ((TYPE_CONFIG[currentType] || {}).fixedOh) return 20;
     const el = document.getElementById('ohPctInput');
@@ -1285,8 +1568,10 @@
     installmentCount = 1;
     installmentAmounts = [];
     installmentsCustom = false;
+    typedTotal = null;
     const countEl = document.getElementById('fInstallmentCount');
     if (countEl) countEl.value = '1';
+    syncInstallmentWord();
   }
 
   function computeStandardTotals(rows, ohPct) {
@@ -1296,8 +1581,9 @@
     const ohBase = list.filter((r) => r.ohEligible).reduce((s, r) => s + (Number(r.amount) || 0), 0);
     const overhead = Math.round(ohBase * (pct / 100));
     const npc = headTotal + overhead;
-    const isGovt = isGovtClient();
-    const gst = isGovt ? 0 : Math.round(npc * 0.18);
+    const rate = gstRate();
+    const isGovt = rate === 0;
+    const gst = Math.round(npc * rate);
     const grand = npc + gst;
     return { headTotal, ohBase, overhead, npc, gst, grand, ohPct: pct, isGovt };
   }
@@ -1350,7 +1636,7 @@
   function redistributeInstallmentEdit(index, rawNewAmount) {
     const n = installmentAmounts.length;
     if (!n) return;
-    const total = stackSum();
+    const total = finalTotal();
     const newAmount = Math.max(0, Math.min(Math.round(rawNewAmount), total));
     const old = Number(installmentAmounts[index]) || 0;
     const delta = newAmount - old;
@@ -1380,7 +1666,7 @@
       wrap.innerHTML = '';
       return;
     }
-    if (installmentAmounts.length !== n) equalizeInstallments(stackSum());
+    if (installmentAmounts.length !== n) equalizeInstallments(finalTotal());
     wrap.innerHTML = installmentAmounts.map((amt, i) =>
       '<div class="budget-row">' +
         '<span class="b-label">Installment ' + (i + 1) + '</span>' +
@@ -1403,7 +1689,7 @@
 
   function maybeResplitInstallments() {
     if (installmentCount > 1 && !installmentsCustom) {
-      equalizeInstallments(stackSum());
+      equalizeInstallments(finalTotal());
       renderInstallmentRows();
     }
   }
@@ -1415,6 +1701,7 @@
     else el.textContent = value;
   }
 
+  function gstLabelNow() { return mixedGst() ? 'GST 18%, except on Government shares' : 'GST 18%'; }
   function syncSummaryChrome() {
     const cfg = TYPE_CONFIG[currentType] || TYPE_CONFIG.sponsored;
     const ohLabel = document.getElementById('ohLabelText');
@@ -1433,9 +1720,9 @@
     const more = document.getElementById('projSupportMore');
     if (more) more.textContent = isSeedLike() ? '(optional)'
       : '— ' + (currentType === 'consultancy' && !govt ? 'party letter' : 'sanction letter') + ', scope of work, or an email screenshot';
-    if (gstLabel) gstLabel.textContent = 'GST 18%';
+    if (gstLabel) gstLabel.textContent = gstLabelNow();
     const gstRow = document.getElementById('gstRow');
-    if (gstRow) gstRow.style.display = govt ? 'none' : '';
+    if (gstRow) gstRow.style.display = gstRate() === 0 ? 'none' : '';
     const govtNote = document.getElementById('govtGstNote');
     if (govtNote) govtNote.hidden = !govt;
     const note = document.getElementById('consultancyNote');
@@ -1461,11 +1748,12 @@
     renderOhShares();
     setInputIfAway('fGstAmount', formatInr(frozenGst), focused);
     if (except !== 'final') {
-      const sum = stackSum();
+      const sum = finalTotal();
       setInputIfAway('fFinalTotal', sum ? formatInr(sum) : '', focused);
     }
     syncSummaryChrome();
     maybeResplitInstallments();
+    renderPartyMoney();
     financeSyncing = false;
   }
 
@@ -1516,7 +1804,7 @@
     financeTrickled = true;
     lastEditedKey = null;
     installmentsCustom = false;
-    equalizeInstallments(target);
+    equalizeInstallments(finalTotal());
     renderInstallmentRows();
     syncFinanceFields();
   }
@@ -1543,7 +1831,7 @@
     if (row && residual) setHeadAmountReflectingSubs(row, Math.max(0, (Number(row.amount) || 0) + residual));
     financeTrickled = true;
     if (!installmentsCustom) {
-      equalizeInstallments(stackSum());
+      equalizeInstallments(finalTotal());
       renderInstallmentRows();
     }
     syncFinanceFields('final');
@@ -1556,6 +1844,7 @@
   // the delta instead of overwriting — same rule, one level down (flexLastEditedSub()).
   function redistributeHeadEdit(index, newAmount) {
     const row = budgetRowData[index];
+    if (newAmount !== Number(row.amount)) typedTotal = null;
     if (hasSubHeads(row)) flexLastEditedSub(row, newAmount);
     else row.amount = newAmount;
     financeTrickled = true;
@@ -1606,6 +1895,7 @@
     const row = budgetRowData[rowIndex];
     if (!row || row.subHeads.length <= 1) return;
     row.subHeads.splice(subIndex, 1);
+    typedTotal = null;
     if (row.lastEditedSub === subIndex) row.lastEditedSub = null;
     row.amount = subHeadsSum(row);
     financeTrickled = true;
@@ -1617,6 +1907,7 @@
     if (financeSyncing) return;
     const row = budgetRowData[rowIndex];
     if (!row || !row.subHeads[subIndex]) return;
+    typedTotal = null;
     row.subHeads[subIndex].amount = Math.max(0, parseInr(rawValue));
     row.lastEditedSub = subIndex;
     row.amount = subHeadsSum(row);
@@ -1639,20 +1930,23 @@
     syncFinanceFields();
   }
 
+  /** The Final total as the PI wants it: IIT Bombay's part goes into the heads, the partners' part is the rest (PRJ-50). */
+  function setFinalTotal(total) {
+    typedTotal = total || null;
+    if (!lastEditedKey) trickleFromFinal(iitbPart(total));
+    else flexLastEdited(iitbPart(total));
+    if (typedTotal && stackSum() !== iitbPart(total)) { typedTotal = null; syncFinanceFields('final'); } // the head couldn't give enough
+  }
   function onFinalTotalInput() {
     if (financeSyncing) return;
-    const target = parseInr((document.getElementById('fFinalTotal') || {}).value);
-    if (!lastEditedKey) trickleFromFinal(target);
-    else flexLastEdited(target);
+    setFinalTotal(parseInr((document.getElementById('fFinalTotal') || {}).value));
   }
 
   function finalizeFinalTotal() {
     const el = document.getElementById('fFinalTotal');
     if (!el) return;
-    const target = parseInr(el.value);
-    if (!lastEditedKey) trickleFromFinal(target);
-    else flexLastEdited(target);
-    el.value = stackSum() ? formatInr(stackSum()) : '';
+    setFinalTotal(parseInr(el.value));
+    el.value = finalTotal() ? formatInr(finalTotal()) : '';
   }
 
   /** Reason box under the overheads row — only when the rate is not the default 20% (2026-11-18, user). */
@@ -1667,17 +1961,18 @@
   function onOhPctInput() {
     syncOhReason();
     if (financeSyncing) return;
+    typedTotal = null;
     freezeOhGstFromFormula();
     financeTrickled = true;
     if (!installmentsCustom) {
-      equalizeInstallments(stackSum());
+      equalizeInstallments(finalTotal());
       renderInstallmentRows();
     }
     syncFinanceFields();
   }
 
   function applyGovtGstRule() {
-    if (isGovtClient()) frozenGst = 0;
+    if (gstRate() === 0) frozenGst = 0;
     else if (financeTrickled) {
       const t = computeStandardTotals(budgetRowData, ohPctValue());
       frozenGst = t.gst;
@@ -1720,7 +2015,7 @@
         installmentCount = Math.max(1, Math.floor(Number(instCount.value) || 1));
         syncInstallmentWord();
         installmentsCustom = false;
-        equalizeInstallments(stackSum());
+        equalizeInstallments(finalTotal());
         renderInstallmentRows();
       });
     }
@@ -1923,6 +2218,7 @@
     paintFormErrors(banner, missing, heading);
     openErrors = missing.length ? { bannerId, heading, keys: missing.map(errorKey) } : null;
     syncShareRed();
+    paintPartyTotals();
     if (!missing.length) return;
     banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     const first = missing.find((m) => m.el);
@@ -1940,6 +2236,7 @@
     paintFormErrors(banner, left, openErrors.heading);
     if (!left.length) openErrors = null;
     syncShareRed();
+    paintPartyTotals();
   }
 
   function toggleActiveVal(id) {
@@ -1974,6 +2271,8 @@
       if (!getClientKind()) {
         missing.push({ label: 'Client type', el: document.getElementById('clientTypeGroup') });
       }
+
+      partiesMissing().forEach((m) => missing.push(m));
 
       if (!getAgreementType()) {
         missing.push({ label: "Does this project follow IITB's standard terms and conditions?", el: document.getElementById('agreementRadioGroup') });
@@ -2235,7 +2534,13 @@
     const review = !!msFileName; // a draft uploaded; else the PI makes it from a template
     const comment = val('msComment');
     const cat = docType === 'mou' ? 'General MOU' : currentType === 'consultancy' ? 'Consultancy agreement' : 'Project specific agreement';
+    // The research partners are parties too (PRJ-50); one that is also a client counts once.
     const others = readAdditionalClients();
+    const known = [val('fClientName')].concat(others.map((o) => o.name));
+    if (hasPartners()) partnerRows().filter((p) => !known.includes(p.name)).forEach((p) => {
+      const inst = (MyIITB.CLIENT_DIRECTORY || []).find((c) => c.name === p.name) || {};
+      others.push({ name: p.name, kind: p.type || inst.kind || '', contactName: '', contactEmail: p.email, contactPhone: '', address: p.address || inst.address || '', country: p.country || inst.country || '' });
+    });
     // Either way the MOU is the PI's Draft (PRJ-10, MOU-12, 10 Dec): Version 1 is the client's draft, or "Draft
     // initiated" while the PI makes it with the client from a template. The PI submits it from the MOU page.
     const holder = State.MOU_STATUS && State.MOU_STATUS.draft ? State.MOU_STATUS.draft : 'Draft';
@@ -2245,7 +2550,7 @@
           withKey: 'pi', withName: project.pi, withRole: 'pi' }
       : { n: 1, kind: 'initiated', file: '', template: '', by: project.pi, byRole: 'pi', uploadedBy: project.pi, uploadedRole: 'pi', at,
           withKey: 'pi', withName: project.pi, withRole: 'pi', comment };
-    const finalTotal = money(stackSum());
+    const outlay = money(finalTotal());
     const mou = {
       id: 'mou-' + Date.now(),
       code: 'MOU/' + yr + '/' + String(lastNo + 1).padStart(3, '0'),
@@ -2272,9 +2577,9 @@
       project: '(' + project.code + ') ' + project.title,
       linkedProjects: [project.code],
       otherParties: others.map((o) => o.name),
-      otherPartyDetails: others.map((o) => ({ name: o.name, type: o.kind, contactName: o.contactName, contactEmail: o.contactEmail, contactPhone: o.contactPhone })),
+      otherPartyDetails: others.map((o) => ({ name: o.name, type: o.kind, contactName: o.contactName, contactEmail: o.contactEmail, contactPhone: o.contactPhone, ...(o.address || o.country ? { address: o.address, country: o.country } : {}) })),
       coPis: hasCoPi() ? selectedCoPis.map((f) => f.name) : [],
-      outlay: finalTotal, financialOutlay: finalTotal,
+      outlay, financialOutlay: outlay,
       piCode: project.piCode, pi: project.pi,
       duration: project.duration || '', validity: project.duration || '—', endDate: '',
       iitbTemplate: '', // the MOU team marks it (MOU-20)
@@ -2337,9 +2642,10 @@
     const root = document.getElementById('newProjectRoot');
     root.classList.add('is-stepped');
     root.querySelectorAll('[data-step]').forEach((el) => el.classList.toggle('is-step-on', Number(el.dataset.step) === n));
-    if (n === 5) revealFinancialSection();
+    if (n === 5) { revealFinancialSection(); if (!isSeedLike()) partiesToBudget(); }
     const nav = document.getElementById('stepNav');
     if (nav) nav.hidden = n === 5;
+    document.getElementById('stepBackBtn').hidden = n === list[0]; // Back from the second step on (UI-65, user 22 Dec)
     const errs = document.getElementById('stepErrors');
     if (errs && !(opts && opts.keepErrors)) { errs.hidden = true; errs.innerHTML = ''; }
     renderStepper();
@@ -2365,7 +2671,6 @@
     const list = stepList();
     const i = list.indexOf(currentStep);
     if (i > 0) showStep(list[i - 1]);
-    else location.href = MyIITB.ROOT + 'drona/?view=projects'; // step 1: Back leaves; the draft is already saved
   }
   function wireSteps() {
     document.getElementById('stepNextBtn').addEventListener('click', nextStep);
@@ -2471,7 +2776,7 @@
 
     const total = isSeedLike()
       ? document.getElementById('seedGrandTotal').textContent
-      : (money(stackSum()));
+      : (money(finalTotal()));
 
     const agreementMap = { standard: 'Standard Terms & Conditions', separate: 'Separate agreement' };
     const agreementKey = getAgreementType();
@@ -2506,13 +2811,13 @@
         amount: money(frozenOh),
         note: [
           // The share rows are shown under Overheads in View now (sponsored and consultancy), so no share text here.
-          isGovtClient() ? 'GST not applicable — Government client.' : ''
+          gstRate() === 0 ? 'GST not applicable — Government client.' : ''
         ].filter(Boolean).join(' · ')
       });
-      if (!isGovtClient()) {
-        budgetLines.push({ label: 'GST 18%', amount: money(frozenGst) });
+      if (gstRate() > 0) {
+        budgetLines.push({ label: gstLabelNow(), amount: money(frozenGst) });
       }
-      budgetLines.push({ label: 'Final total', amount: money(stackSum()) });
+      budgetLines.push({ label: 'Final total', amount: money(finalTotal()) });
       if (installmentCount > 1) {
         installmentAmounts.forEach((amt, i) => {
           budgetLines.push({ label: 'Installment ' + (i + 1), amount: money(amt) });
@@ -2596,6 +2901,7 @@
       facilitiesText: facilitiesText(),
       supportingDocs: supportDocs.slice(),
       clients: readAdditionalClients(),
+      ...partiesForSave(), // PRJ-49, PRJ-50
       hasCoPi: coPiPicks.length ? 'Yes' : 'No',
       // IRCC 'If no co-PI specified' declaration (2026-11-22): saved only when there is no co-PI.
       noCoPiDeclaration: coPiPicks.length || isSeedGrantSubType() ? null : noCoPiDeclared,
@@ -2685,7 +2991,9 @@
       }
       if (el.id) out.values[el.id] = el.value;
     });
-    out.institutions = Array.from(root.querySelectorAll('.additional-institution')).map((b) => Number(b.dataset.inst));
+    out.institutions = blockKeys('#additionalInstitutions .additional-institution').map(Number);
+    out.partners = blockKeys('#researchPartners .research-partner').map(Number);
+    out.clientPays = [...document.querySelectorAll('#clientPaysGroup input:checked')].map((t) => t.value);
     out.contactBoxes = Array.from(root.querySelectorAll('.contact-boxes .contact-box')).map((b) => ({ owner: b.closest('.contact-boxes').dataset.owner, k: Number(b.dataset.k) || 0 }))
       .filter((x) => x.k > 0);
     return out;
@@ -2697,7 +3005,7 @@
       vars: {
         currentType, budgetRowData, mouHasActive, ethicsNeededChoice, ethicsHasExisting, ethicsProposalType, ethicsStatus, ethicsDoc, ethicsBoards, ethicsSafety, ethicsSafetyAck,
         selectedCoPis, sharesByHand, piShareHand, msFileName, msDraftedBy, noCoPiDeclared, piDays, supportDocs, seedBase, seedExt, lastEditedKey, frozenOh, frozenGst,
-        financeTrickled, installmentCount, installmentAmounts, installmentsCustom, institutionCount, currentStep, maxStepSeen, stepsV: STEPS_V, ddfParentPct,
+        financeTrickled, installmentCount, installmentAmounts, installmentsCustom, institutionCount, clientShares, partnerShares, partnerCount, typedTotal, partyKey, currentStep, maxStepSeen, stepsV: STEPS_V, ddfParentPct,
         financialOpen: isFinancialOpen()
       }
     };
@@ -2734,18 +3042,11 @@
       savedLabel: savedTimeLabel(),
       form: draftSnapshot()
     });
-    showDraftBand();
     if (!quiet && MyIITB.Toast) MyIITB.Toast.show(firstSave ? 'Draft saved. You’ll find it in Projects.' : 'Draft saved successfully.');
-  }
-
-  /** Footer Delete (UI-36, user 18 Dec): shows once a field is filled. */
-  function showDraftBand() {
-    document.querySelectorAll('.js-delete-draft').forEach((b) => { b.hidden = false; });
   }
 
   function scheduleAutosave() {
     if (submitted || restoring) return;
-    showDraftBand();
     clearTimeout(autosaveTimer);
     autosaveTimer = setTimeout(() => { autosaveTimer = null; saveDraft(); }, 800);
   }
@@ -2802,12 +3103,19 @@
     (f.institutions || []).forEach((n) => addClientBlock(n));
     (f.contactBoxes || []).forEach((x) => addContactBox(x.owner, x.k));
     institutionCount = v.institutionCount || institutionCount;
+    (f.partners || []).forEach((n) => addPartnerBlock(n));
+    partnerCount = v.partnerCount || partnerCount;
     // 3. Plain fields and radio groups (financial inputs are re-derived below).
-    ['fAgreementType', 'fClientKind', 'fCoi'].forEach(setRadio);
+    ['fAgreementType', 'fClientKind', 'fCoi', 'fClientsAll', 'fSolePartner', 'fPartnerFunds'].forEach(setRadio);
     // Master / Specific drafts (before 11 Dec) reopen as No — a separate agreement.
     if (/^(master|specific)$/.test(f.radios.fAgreementType || '')) document.querySelector('input[name="fAgreementType"][value="separate"]').checked = true;
     (f.institutions || []).forEach((n) => setRadio('fInstKind' + n));
     Object.keys(f.values).forEach(setVal);
+    clientShares = Object.assign({}, v.clientShares || { main: 100 });
+    partnerShares = Object.assign({}, v.partnerShares || { iitb: 100 });
+    renderParties();
+    document.querySelectorAll('#clientPaysGroup input').forEach((t) => { t.checked = (f.clientPays || []).includes(t.value); });
+    renderParties();
     syncLegalSame();
     // Drafts from before 15 Dec answered Yes / No first: No reopens as "Not linked".
     if (!document.getElementById('fIndustryReq').value && (f.radios || {}).fIndustry === 'no') document.getElementById('fIndustryReq').value = 'none';
@@ -2855,6 +3163,8 @@
     frozenOh = Number(v.frozenOh) || 0;
     frozenGst = Number(v.frozenGst) || 0;
     financeTrickled = !!v.financeTrickled;
+    typedTotal = v.typedTotal || null;
+    partyKey = v.partyKey || null;
     installmentCount = Number(v.installmentCount) || 1;
     installmentAmounts = Array.isArray(v.installmentAmounts) ? v.installmentAmounts : [];
     installmentsCustom = !!v.installmentsCustom;
@@ -2879,7 +3189,6 @@
     }
     draftId = draft.id;
     draftCreatedAt = draft.createdAt || '';
-    showDraftBand();
     restoring = false;
   }
 
@@ -3028,6 +3337,7 @@
       });
 
       wireContactBoxes();
+      wireParties();
       wireIndustry();
       wireSteps();
       // The error box and the red marks follow what is filled; after the field's own handlers have run.
@@ -3038,6 +3348,7 @@
       document.getElementById('addInstitutionBtn').addEventListener('click', () => {
         institutionCount += 1;
         addClientBlock(institutionCount);
+        renderParties();
       });
 
       // ?type=seed (Projects and MOUs applet → seed grant Start): open as Internal · Seed Grant.

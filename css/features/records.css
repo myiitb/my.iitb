@@ -2,7 +2,7 @@
    Split from main / components / dashboard.css on 2026-11-27 — rules moved, not changed. */
 
 .mou-inline-link {
-  color: var(--teal-600);
+  color: var(--primary-text);
   text-decoration: none;
   font-weight: 600;
   cursor: pointer;
@@ -63,7 +63,7 @@
   font-family: var(--font-sans); /* DM Sans only in V3 (2026-11-24, user) — was a Georgia serif "legal page" */
   font-size: var(--text-h3); /* deliberate exception: a document page, looser than UI text */
   color: var(--gray-700);
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--gray-200);
   border-radius: var(--radius-md);
   padding: var(--space-5) var(--space-6);
@@ -83,15 +83,15 @@
 }
 
 .word-draft .tc-ins {
-  background: #e6ffed;
-  color: #1a7f37;
+  background: var(--success-bg);
+  color: var(--success);
   text-decoration: none;
-  border-bottom: 2px solid #1a7f37;
+  border-bottom: 2px solid var(--success);
 }
 
 .word-draft .tc-del {
-  background: #ffebe9;
-  color: #cf222e;
+  background: var(--error-bg);
+  color: var(--error);
   text-decoration: line-through;
 }
 
@@ -183,7 +183,7 @@
   font-size: var(--text-body1);
   font-weight: 600;
   line-height: var(--lh-compact-heading);
-  color: #9b1c1c;
+  color: var(--error);
 }
 
 /* * marks always show (2026-11-10) — walkthrough mode only skips the checks, not the marks. */
@@ -223,8 +223,9 @@
   max-width: 100%;
 }
 
-/* A list in the second column (PRJ-48 industry request): long options cut to the column. */
-.form-field.coi-question-row > .field-select { min-width: 0; width: 100%; text-overflow: ellipsis; }
+/* Industry request (PRJ-48): long options cut to the column. */
+#fIndustryReq { text-overflow: ellipsis; }
+#industryRow[hidden] { display: none; }
 
 .form-field.coi-question-row .toggle-group {
   margin-top: 0;
@@ -232,7 +233,7 @@
   justify-self: start;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 1023.98px) {
   .form-field.coi-question-row {
     grid-template-columns: 1fr;
     row-gap: var(--space-2);
@@ -287,7 +288,7 @@
    "required to end by this date" line they made room for is gone). */
 #durationPickerRow .duration-picker-field .hint:empty { display: none; }
 
-@media (max-width: 800px) {
+@media (max-width: 639.98px) {
   .duration-picker-row { flex-wrap: wrap; }
   #durationPickerRow { grid-template-columns: repeat(2, 1fr); }
   #durationPickerRow .duration-hours-field { grid-column: span 2; margin-left: 0; }
@@ -317,7 +318,7 @@
   line-height: var(--lh-reading-text);
 }
 
-.inventor-remove:hover { border-color: var(--error, #d65a4a); color: var(--error, #d65a4a); }
+.inventor-remove:hover { border-color: var(--error); color: var(--error); }
 
 .budget-rows { margin-top: var(--space-4); }
 
@@ -330,10 +331,10 @@
 
 .budget-row .b-amount-readonly,
 .budget-row .b-amount[readonly] {
-  background: var(--gray-50, #f9fafb);
+  background: var(--gray-50);
   color: var(--gray-700);
   cursor: default;
-  border-color: var(--gray-200, #e5e7eb);
+  border-color: var(--gray-200, var(--disabled-bg));
 }
 
 #installmentRows { margin-top: var(--space-1); }
@@ -394,7 +395,7 @@
   justify-content: center;
   border: 0;
   background: none;
-  color: var(--teal-600);
+  color: var(--primary-text);
   width: 1.5rem;
   height: 1.5rem;
   border-radius: var(--radius-sm);
@@ -465,7 +466,7 @@
   background: var(--gray-50);
 }
 
-@media (max-width: 800px) {
+@media (max-width: 1023.98px) {
   .budget-band .seed-row { grid-template-columns: 1fr; }
 }
 
@@ -515,15 +516,15 @@
 
 .seed-total-row .balance { color: var(--gray-400); font-weight: 600; }
 
-@media (max-width: 800px) {
+@media (max-width: 1023.98px) {
   .budget-head-row { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 1023.98px) {
   .seed-row { grid-template-columns: 1fr; }
 }
 
-.projects-table td.col-primary .mou-inline-link { color: var(--teal-500); font-weight: 400; }
+.projects-table td.col-primary .mou-inline-link { color: var(--primary-text); font-weight: 400; }
 
 /* Dean's MOU column, same anatomy: code · category above, the MOU name (2 lines, then clip), state, waiting days. */
 .projects-table td.mou-cell { max-width: 14rem; }
@@ -534,7 +535,7 @@
 .projects-table td.mou-cell .cell-ref { margin: 0 0 2px; }
 
 .projects-table td.mou-cell .mou-name-link {
-  color: var(--teal-500); font-weight: 400;
+  color: var(--primary-text); font-weight: 400;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 
@@ -630,7 +631,7 @@
 /* Two lines (2026-11-18, user sketch): checkbox + MOU standard, invoice standard under it with its text aligned. */
 .standards-line { display: flex; flex-direction: column; align-items: flex-end; /* right-aligned, 2026-11-19 user */ gap: var(--space-2); margin: 0 0 var(--space-3); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); }
 
-.standards-line input[type="checkbox"] { width: 1rem; height: 1rem; margin: 0; accent-color: var(--teal-500); cursor: pointer; }
+.standards-line input[type="checkbox"] { width: 1rem; height: 1rem; margin: 0; accent-color: var(--primary); cursor: pointer; }
 
 .standards-line input[type="checkbox"]:disabled { cursor: default; }
 
@@ -711,7 +712,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .oh-toggle { display: inline-block; border: 0; background: none; padding: 0 var(--space-1); margin-left: var(--space-1); cursor: pointer;
   font: inherit;
-  line-height: var(--lh-compact-heading); font-size: var(--text-body1); font-weight: 600; color: var(--teal-500); }
+  line-height: var(--lh-compact-heading); font-size: var(--text-body1); font-weight: 600; color: var(--primary-text); }
 
 .oh-toggle::before { content: "+"; }
 
@@ -753,11 +754,11 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .doc-viewer-name { margin: 0; font-size: var(--text-h3); line-height: var(--lh-reading-text); word-break: break-all; }
 
-.doc-viewer-page { background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: var(--space-8) var(--space-9); min-height: 40rem; }
+.doc-viewer-page { background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: var(--space-8) var(--space-9); min-height: 40rem; }
 
 .doc-viewer-page h2 { font-size: var(--text-h3); line-height: var(--lh-reading-text); margin: var(--space-4) 0 var(--space-2); }
 
-.doc-viewer-line { display: block; height: var(--space-2); margin-top: var(--space-3); border-radius: var(--radius-pill); background: var(--gray-100, #eef0f3); }
+.doc-viewer-line { display: block; height: var(--space-2); margin-top: var(--space-3); border-radius: var(--radius-pill); background: var(--gray-100); }
 
 /* ---------- MOU team's MOU list (2026-11-18, user) — research-hub.html, renderMouDeskTable ----------
    MOU (type chip / code / name) · Client · PI · Assigned to · Last updated · Status. No colour per team member
@@ -782,7 +783,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .mou-desk-table .mou-desk-cell .cell-ref { margin: 0 0 2px; }
 
-.mou-desk-table .mou-code-link { font-family: var(--font-mono); color: var(--black, #000); text-decoration: none; }
+.mou-desk-table .mou-code-link { font-family: var(--font-mono); color: var(--black); text-decoration: none; }
 
 /* black, 2026-11-23 user */
 .mou-desk-table .mou-code-link:hover { text-decoration: underline; }
@@ -831,9 +832,9 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .version-drop .file-name { color: var(--gray-400); }
 
-.version-drop.is-over { border-color: var(--teal-500); }
+.version-drop.is-over { border-color: var(--ring); }
 
-.version-drop.is-over .file-name { background: var(--teal-100); color: var(--teal-700); }
+.version-drop.is-over .file-name { background: var(--teal-100); color: var(--primary-text-strong); }
 
 .version-add-filename { font-family: var(--font-mono); font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-value); color: var(--gray-700); }
 
@@ -898,11 +899,11 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
    share column is red, the table's border stays grey (user 22 Dec). */
 .copi-share-delta { display: inline-block; min-width: 2.25rem; margin-right: var(--space-2); text-align: right; font-family: 'DM Mono', monospace; font-size: 0.8125rem; color: var(--gray-500); }
 .data-table.copi-share-table .copi-total-row .copi-total-meta { white-space: normal; }
-.is-share-off .data-table.copi-share-table :is(th, td).copi-share-col { border-color: #f5c6cb; }
-.is-share-off .copi-share-col { background: #fff1ef; box-shadow: inset 2px 0 var(--error), inset -2px 0 var(--error); }
+.is-share-off .data-table.copi-share-table :is(th, td).copi-share-col { border-color: var(--status-error-border); }
+.is-share-off .copi-share-col { background: var(--error-bg); box-shadow: inset 2px 0 var(--error), inset -2px 0 var(--error); }
 .is-share-off th.copi-share-col { box-shadow: inset 2px 0 var(--error), inset -2px 0 var(--error), inset 0 2px var(--error); }
 .is-share-off .copi-total-row .copi-share-col { box-shadow: inset 2px 0 var(--error), inset -2px 0 var(--error), inset 0 -2px var(--error); }
-.is-share-off :is([data-total-share], .copi-share-gap) { color: #9b1c1c; }
+.is-share-off :is([data-total-share], .copi-share-gap) { color: var(--error); }
 .copi-share-gap { padding-right: var(--space-4); }
 
 /* Fixed column widths (2026-11-22, user): adding a co-PI must not move the headings — the remove column is
@@ -953,7 +954,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .copi-remove:hover { border-color: var(--error); color: var(--error); }
 
-.copi-remove:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+.copi-remove:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 .copi-share-hint { margin-top: var(--space-2); }
 
@@ -1134,7 +1135,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .mou-more[hidden] { display: none; }
 
-.mou-more-btn { margin-top: var(--space-3); padding: 0; border: 0; background: none; color: var(--teal-600); font: inherit; line-height: var(--lh-supporting-text); font-size: var(--text-body2); cursor: pointer; }
+.mou-more-btn { margin-top: var(--space-3); padding: 0; border: 0; background: none; color: var(--primary-text); font: inherit; line-height: var(--lh-supporting-text); font-size: var(--text-body2); cursor: pointer; }
 
 .mou-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--space-3); }
 
@@ -1161,7 +1162,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .chain-done-icon { display: inline-block; width: 0.625rem; height: 0.625rem; margin-right: 0.125rem; vertical-align: -0.0625rem; color: var(--success); }
 
-@media (max-width: 800px) {
+@media (max-width: 1023.98px) {
   .mou-dl { grid-template-columns: 1fr 1fr; }
 }
 
@@ -1182,7 +1183,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 .mou-form .row-meta > .std-terms-under:first-child { margin-top: var(--space-2); }
 .mou-form .ro-value { font: var(--role-compact-text); color: var(--gray-700); padding: var(--space-2) 0; margin: 0; }
 .mou-form .ro-value .from { color: var(--gray-400); font-size: var(--text-body2); }
-.mou-form .link-btn { appearance: none; border: 0; background: none; padding: 0; margin-left: var(--space-2); color: var(--teal-600); text-decoration: underline; cursor: pointer; font: inherit; }
+.mou-form .link-btn { appearance: none; border: 0; background: none; padding: 0; margin-left: var(--space-2); color: var(--primary-text); text-decoration: underline; cursor: pointer; font: inherit; }
 .mou-form .tpl-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .mou-form .tpl-row .field-select { flex: 1 1 12rem; min-width: 0; }
 .mou-form .mou-v1 { margin-bottom: var(--space-5); }
@@ -1195,8 +1196,8 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   background: var(--surface); border: 1px solid var(--gray-300); border-radius: 6px; color: var(--gray-700); line-height: 1;
   text-decoration: none; box-sizing: border-box; }
 .mou-v1 .vd-action-btn svg { width: 1rem; height: 1rem; flex-shrink: 0; }
-.mou-v1 .vd-action-btn:hover { border-color: var(--teal-500); color: var(--teal-600); }
-.mou-v1 .vd-action-btn:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+.mou-v1 .vd-action-btn:hover { border-color: var(--ring); color: var(--primary-text); }
+.mou-v1 .vd-action-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .mou-v1 .vd-action-btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
 .mou-form .iitb-pi { margin: 0; }
 .mou-form .mou-party.no-card { grid-template-columns: minmax(0, 1fr); }
@@ -1209,10 +1210,10 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 .mou-form .party-box-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
   min-height: 2rem; margin-bottom: var(--space-2); font-size: var(--text-body1); font-weight: 600; color: var(--gray-700); }
 .mou-form .party-del { appearance: none; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0;
-  border: none; background: none; border-radius: 6px; cursor: pointer; color: var(--error, #EB5757); }
+  border: none; background: none; border-radius: 6px; cursor: pointer; color: var(--error); }
 .mou-form .party-del:hover { background: var(--gray-50); }
 .mou-form .party-del svg { width: 1.25rem; height: 1.25rem; }
-.mou-form .party-del:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+.mou-form .party-del:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* Add party: the shared .vd-add (components.css, UI-6 exception as ESTEM), with room under it. */
 .mou-form .vd-add { margin-bottom: var(--space-4); }
 
@@ -1222,11 +1223,11 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .mou-form .mou-party { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: var(--space-5); align-items: start; }
 
-.mou-form .mou-contact-card { border: 1px solid var(--grey-300, #d0d5dd); border-radius: var(--radius-sm, 8px); padding: var(--space-4); }
+.mou-form .mou-contact-card { border: 1px solid var(--gray-200); border-radius: var(--radius-sm, 8px); padding: var(--space-4); }
 
 .mou-form .mou-contact-card p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.mou-form .mou-contact-ref, .mou-form .mou-contact-meta { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--grey-600, #475467); }
+.mou-form .mou-contact-ref, .mou-form .mou-contact-meta { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); }
 
 .mou-form .mou-contact-name { font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-text); }
 
@@ -1238,9 +1239,9 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .mou-form .mou-upload { cursor: pointer; }
 
-.mou-form .mou-upload.is-over { outline: 2px dashed var(--primary, #4a2b8c); }
+.mou-form .mou-upload.is-over { outline: 2px dashed var(--ring); }
 
-.mou-form .file-name.has-file { color: var(--black, #000); }
+.mou-form .file-name.has-file { color: var(--black); }
 
 /* New MOU or agreement (2026-12-02, user "port": standalone v3 — mou-flow.md MOU-3 … MOU-9). */
 .mou-form .amend-ask { margin: 0 0 var(--space-4); }
@@ -1324,7 +1325,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 .disc-when { color: var(--gray-400); font-family: var(--font-mono); font-weight: 400; margin-right: var(--space-1); }
 
 .disc-more { position: absolute; right: 0; bottom: 0; appearance: none; border: 0; padding: 0 0 0 var(--space-2);
-  background: var(--surface, #fff); font: inherit; line-height: var(--lh-supporting-text); font-size: var(--text-body2); color: var(--gray-400); cursor: pointer; }
+  background: var(--surface, var(--surface)); font: inherit; line-height: var(--lh-supporting-text); font-size: var(--text-body2); color: var(--gray-400); cursor: pointer; }
 
 .disc-more:hover { color: var(--gray-700); }
 
@@ -1375,7 +1376,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .record-head-text { min-width: 0; }
 
-.record-head-ref { margin: 0 0 var(--space-1); font-size: var(--text-body2); color: var(--teal-600, var(--primary)); font-weight: 500; }
+.record-head-ref { margin: 0 0 var(--space-1); font-size: var(--text-body2); color: var(--primary-text)); font-weight: 500; }
 
 .record-head-title { margin: 0; font-size: var(--text-h3); line-height: var(--lh-card-heading); font-weight: 600; color: var(--gray-900); }
 
@@ -1432,7 +1433,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   font-size: var(--text-body1);
   font-weight: 400;
   line-height: var(--lh-compact-value);
-  color: var(--teal-600);
+  color: var(--primary-text);
   background: var(--teal-50);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -1468,7 +1469,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   font-weight: 600;
   line-height: var(--lh-compact-heading);
   margin: 0 0 var(--space-2);
-  color: var(--teal-700);
+  color: var(--primary-text-strong);
 }
 
 .fund-row {
@@ -1493,7 +1494,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   border-bottom: 1px solid var(--teal-200);
 }
 
-.fund-row.fund-total .fr-value { color: var(--teal-700); }
+.fund-row.fund-total .fr-value { color: var(--primary-text-strong); }
 
 .fr-meta {
   margin: 0 0 var(--space-2);
@@ -1575,7 +1576,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   line-height: var(--lh-supporting-text);
   text-transform: uppercase;
   letter-spacing: 0.3px;
-  color: var(--teal-600);
+  color: var(--primary-text);
   margin: 0 0 var(--space-1);
 }
 
@@ -1632,7 +1633,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   line-height: var(--lh-compact-text);
   text-transform: uppercase;
   letter-spacing: 0.3px;
-  color: var(--teal-600);
+  color: var(--primary-text);
   white-space: nowrap;
 }
 
@@ -1647,7 +1648,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   font-size: var(--text-body1);
   font-weight: 400;
   line-height: var(--lh-compact-value);
-  color: var(--teal-600);
+  color: var(--primary-text);
   background: var(--teal-50);
   padding: 2px var(--space-2);
   border-radius: var(--radius-sm);
@@ -1714,7 +1715,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
 
 .view-qa .detail-field .d-value.is-empty,
 .project-qa .detail-field .d-value.is-empty {
-  color: var(--gray-300);
+  color: var(--gray-400);
   font-weight: 400;
 }
 
@@ -1794,6 +1795,19 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   color: var(--gray-700);
 }
 
+/* Clients and research partners (PRJ-49, PRJ-50, user 22 Dec): the questions under the client boxes, the partner's own
+   fields, and the who receives / who pays rows around the Final total. */
+.party-questions { margin-top: var(--space-5); }
+.party-questions > :last-child, #partnersCard .card-group > .form-field:has(+ [hidden]) { margin-bottom: 0; }
+#researchPartners .partner-more { margin-top: var(--space-4); }
+#partnerShareTable { margin-top: var(--space-5); }
+.party-money-note { margin: 0 var(--space-1); }
+#whoReceives { padding-top: var(--space-2); padding-bottom: var(--space-3); border-bottom: 1px solid var(--gray-100); }
+.party-money-view { margin: var(--space-3) 0; padding-top: var(--space-3); border-top: 1px solid var(--gray-200); }
+.party-money-view :is(.oh-shares-title, .party-money-note) { margin-left: 0; }
+.party-share-view .table-card { margin-top: var(--space-1); }
+
+#addPartnerBtn,
 #addInstitutionBtn {
   margin-top: var(--space-4); /* box → its Add button: 16 px (UI-60) */
 }
@@ -1831,7 +1845,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   white-space: normal;
 }
 
-@media (min-width: 981px) {
+@media (min-width: 1024px) {
   .client-details-view .view-qa-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -1939,7 +1953,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   border-radius: 50%;
   margin-top: var(--space-1);
   flex-shrink: 0;
-  background: var(--teal-500);
+  background: var(--primary);
 }
 
 .tl-body { flex: 1; }
@@ -1969,7 +1983,7 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   font-family: inherit;
   font-size: var(--text-body2);
   line-height: var(--lh-supporting-text);
-  color: var(--gray-300);
+  color: var(--gray-400);
   white-space: nowrap;
 }
 
@@ -1984,8 +1998,8 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   width: 4rem;
   height: 4rem;
   border-radius: var(--radius-lg);
-  background: var(--teal-500);
-  color: #fff;
+  background: var(--primary);
+  color: var(--on-primary);
   margin: 0 auto var(--space-3);
   display: flex;
   align-items: center;
@@ -2007,13 +2021,13 @@ td .wait-meta { margin-top: var(--space-1); } /* chip + meta: components.css lad
   flex: 1;
 }
 
-@media (max-width: 1250px) {
+@media (max-width: 1279.98px) {
   .app-shell.detail-shell .detail-grid {
     grid-template-columns: 1fr 1fr;
   }
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1023.98px) {
   .detail-grid,
   .app-shell.detail-shell .detail-grid { grid-template-columns: 1fr; }
   .view-qa-row { grid-template-columns: 1fr; }
@@ -2085,7 +2099,7 @@ textarea.field-textarea.disc-input { font: var(--role-interface-body); }
 .mou-doc-head .mou-head-code .mono { font-family: var(--font-mono); }
 .mou-doc-head .mou-head-code .type-chip { font-weight: 400; }
 /* Kind tag in green, purpose beside it (MOU-15, 2026-12-02). */
-.mou-doc-head .mou-head-code .type-chip.mou-tag { color: var(--teal-600); border-color: var(--teal-200); background: var(--teal-50); }
+.mou-doc-head .mou-head-code .type-chip.mou-tag { color: var(--primary-text); border-color: var(--teal-200); background: var(--teal-50); }
 .mou-doc-head .mou-head-purpose { font-family: 'DM Sans', sans-serif; font-size: var(--text-body2); font-weight: 400; color: var(--gray-500); }
 .mou-dl .span3 { grid-column: span 3; }
 .mou-terms .dates-note { margin: var(--space-3) 0 0; }
@@ -2098,10 +2112,10 @@ textarea.field-textarea.disc-input { font: var(--role-interface-body); }
 .mou-parties-acc > summary .mou-block-title { margin: 0; flex: none; }
 .mou-parties-acc .mou-parties-sum { flex: 1; min-width: 0; font-size: var(--text-body2); color: var(--gray-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mou-parties-acc[open] .mou-parties-sum { visibility: hidden; }
-.mou-parties-acc .mou-acc-chev { width: 16px; height: 16px; flex: none; align-self: center; color: var(--gray-500); transition: transform .15s; }
+.mou-parties-acc .mou-acc-chev { width: 16px; height: 16px; flex: none; align-self: center; color: var(--gray-500); transition: transform var(--motion-moderate) var(--ease-standard); }
 .mou-parties-acc[open] .mou-acc-chev { transform: rotate(180deg); }
 .mou-parties-acc[open] > summary { margin-bottom: var(--space-4); }
-.mou-parties-acc > summary:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+.mou-parties-acc > summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* UI-51 (4 Dec): inside a section card, the Parties and Terms titles read as section headings. */
 .form-cards .section-card .mou-people-sec .mou-block-title, .form-cards .section-card .mou-terms > .mou-block-title {
   font-size: var(--text-h3); font-weight: 600; line-height: var(--lh-card-heading); }
@@ -2132,7 +2146,7 @@ textarea.field-textarea.disc-input { font: var(--role-interface-body); }
 .mou-terms-edit .form-row { margin-top: var(--space-5); }
 .mou-terms .mou-dl + .mou-dl { margin-top: var(--space-5); }
 .mou-term-hint { display: block; margin: var(--space-1) 0 0; font-size: var(--text-body3); line-height: var(--lh-supporting-text); color: var(--gray-500); white-space: normal; }
-@media (max-width: 720px) { .form-row.form-row-3, .mou-dl.mou-dl-3 { grid-template-columns: 1fr; } }
+@media (max-width: 1023.98px) { .form-row.form-row-3, .mou-dl.mou-dl-3 { grid-template-columns: 1fr; } }
 
 /* DDF parent department % box (PRJ-20, 2026-12-09): a small number box on its own share row, form only. */
 .oh-parent-row .oh-parent-pct { display: inline-flex; align-items: center; gap: var(--space-1); margin-left: var(--space-2); white-space: nowrap; }
@@ -2154,10 +2168,10 @@ textarea.field-textarea.disc-input { font: var(--role-interface-body); }
    line 4 px under it on the left; the status select in a fixed right column, shown once ticked, so the text never moves. */
 .ethics-row { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; column-gap: var(--space-5); align-items: start; } /* top-aligned: a revealed line never moves the status select */
 .ethics-left { min-width: 0; }
-@media (max-width: 800px) { .ethics-row { grid-template-columns: 1fr; row-gap: var(--space-2); } }
+@media (max-width: 1023.98px) { .ethics-row { grid-template-columns: 1fr; row-gap: var(--space-2); } }
 .ethics-main { display: flex; align-items: flex-start; gap: var(--space-4); }
 .ethics-main > .radio-option { flex: 1 1 auto; margin: 0; align-items: flex-start; }
-.ethics-main .link-btn { flex: none; appearance: none; border: 0; background: none; padding: 0; color: var(--teal-600); text-decoration: underline; cursor: pointer; font: inherit; }
+.ethics-main .link-btn { flex: none; appearance: none; border: 0; background: none; padding: 0; color: var(--primary-text); text-decoration: underline; cursor: pointer; font: inherit; }
 .ethics-examples { color: var(--gray-500); } /* inline after the statement, grey (PRJ-12, user 15 Dec) */
 .ethics-promise { margin: var(--space-1) 0 0 1.25rem; } /* meta line; 1rem = the checkbox + gap, so it lines up under the statement */
 /* Conditional reveal (UI-60, user 16 Dec): the small line appears under a ticked row and pushes only the rows below. */
@@ -2165,21 +2179,21 @@ textarea.field-textarea.disc-input { font: var(--role-interface-body); }
 /* Ethics View (sprint F1, user 15 Dec): the form's rows, a static tick in place of the checkbox (UI-32). */
 .ethics-view { margin-top: var(--space-2); }
 .ethics-view-line { display: flex; align-items: flex-start; gap: var(--space-1); margin: 0; font-size: var(--text-body1); line-height: var(--lh-reading-text); color: var(--gray-700); }
-.ethics-tick { display: grid; place-items: center; flex: none; width: 0.8125rem; height: 0.8125rem; margin-top: 0.25rem; border-radius: 2px; background: var(--teal-500); color: #fff; }
+.ethics-tick { display: grid; place-items: center; flex: none; width: 0.8125rem; height: 0.8125rem; margin-top: 0.25rem; border-radius: 2px; background: var(--primary); color: var(--on-primary); }
 .ethics-tick svg { width: 0.625rem; height: 0.625rem; }
 .ethics-view-status { margin: 0; font-size: var(--text-body1); line-height: var(--lh-reading-text); color: var(--gray-700); }
 .ethics-view-none { color: var(--gray-500); }
 .ethics-side { grid-column: 2; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
-@media (max-width: 800px) { .ethics-side { grid-column: 1; margin-left: 1rem; } }
+@media (max-width: 1023.98px) { .ethics-side { grid-column: 1; margin-left: 1rem; } }
 /* None ticked (or a row ticked, for None): the whole row in the greyed-out shade, meta line and link too (user 15 Dec). */
-.ethics-row.is-off .ethics-examples, .ethics-row.is-off .ethics-promise, .ethics-row.is-off .ethics-promise a { color: var(--gray-300); }
+.ethics-row.is-off .ethics-examples, .ethics-row.is-off .ethics-promise, .ethics-row.is-off .ethics-promise a { color: var(--disabled-text); }
 .ethics-notice { margin: 0; font-size: 0.875rem; line-height: 1.125rem; }
 .ethics-status-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
 .ethics-side .field-select { width: 100%; min-width: 0; }
 .ethics-apply .ethics-where p { margin: 0; }
 .ethics-apply .ethics-where p + p { margin-top: var(--space-1); }
 .ethics-apply { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); margin-top: var(--space-3); }
-.ethics-side .link-btn { appearance: none; border: 0; background: none; padding: 0; color: var(--teal-600); text-decoration: underline; cursor: pointer; font: inherit; }
+.ethics-side .link-btn { appearance: none; border: 0; background: none; padding: 0; color: var(--primary-text); text-decoration: underline; cursor: pointer; font: inherit; }
 .ethics-side[hidden], .ethics-apply[hidden], .ethics-apply [hidden] { display: none; }
 /* Linked MOU's contact on View (PRJ-10, 2026-12-10): a full row under the MOU answers, boxes side by side. */
 .view-qa .mou-link-contact-wrap, .detail-grid .mou-link-contact-wrap { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: var(--space-3); }
@@ -2212,7 +2226,7 @@ textarea.field-textarea.disc-input { font: var(--role-interface-body); }
 .pct-sign { position: absolute; right: var(--space-2); top: 50%; transform: translateY(-50%); color: var(--gray-500); pointer-events: none; }
 /* Heading → hint 4 px, hint → heads box 16 px. Currency is out of the row's flow, centred on heading + hint together
    (24 + 4 + 16 = 44); the hint keeps clear of it. Narrow screens: back in the row. */
-@media (min-width: 641px) {
+@media (min-width: 640px) {
   #financialSection > .budget-heading-row:has(+ #financialStandard:not([style*="none"])) { position: relative; margin-bottom: var(--space-1); }
   #financialSection > .budget-heading-row:has(+ #financialStandard:not([style*="none"])) > .budget-currency { position: absolute; right: 0; top: calc((1.5rem + var(--space-1) + 1rem - var(--control-sm)) / 2); }
   #financialSection #financialHeadsHint { padding-right: 13rem; }

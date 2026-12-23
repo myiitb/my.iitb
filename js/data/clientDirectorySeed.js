@@ -13,6 +13,15 @@
   const IC = 'Indian Company', MNC = 'Multi National Company', GOV = 'Government',
     II = 'Indian Individual', FI = 'Foreign Individual';
 
+  /* Countries for a party or a research partner: New MOU and the project form share the list. */
+  MyIITB.COUNTRIES = ['India', 'Australia', 'Bangladesh', 'Belgium', 'Brazil', 'Canada', 'China', 'Denmark', 'Finland', 'France',
+    'Germany', 'Israel', 'Italy', 'Japan', 'Malaysia', 'Nepal', 'Netherlands', 'New Zealand', 'Norway', 'Singapore',
+    'South Africa', 'South Korea', 'Spain', 'Sri Lanka', 'Sweden', 'Switzerland', 'Taiwan', 'United Arab Emirates',
+    'United Kingdom', 'United States', 'Other'];
+  /* Institutes for the research partner search (PRJ-50, user 22 Dec): real names and public addresses, so no contact
+     is filled in. The client search leaves them out (no client type fits). */
+  const INST = (name, country, address) => ({ name, kind: 'Academic', country, gstin: '', tan: '', contactName: '', contactDesignation: '',
+    contactPhone: '', contactEmail: '', address });
   MyIITB.CLIENT_DIRECTORY = [
     C('Aarohan Polymers Pvt Ltd', IC, '27AAKCA4821M1Z3', 'PNEA04821C', 'Ritu Menon', 'Head, R&D', '+91 98201 XXXXX', 'ritu.menon@aarohanpolymers.example', 'Plot 18, MIDC Industrial Area, Taloja, Navi Mumbai 410208'),
     C('Akira Sato', FI, '', '', 'Akira Sato', 'Independent consultant', '+81 90 4412 7781', 'akira.sato@mail.example', '3-12-7 Shibuya, Shibuya-ku, Tokyo 150-0002, Japan'),
@@ -43,6 +52,11 @@
     C('Western Ports Development Authority', GOV, '', '', 'Capt. K. Bhosale', 'Chief Planning Officer', '+91 22 2261 4407', 'cpo@westernports.example', 'Port House, Shoorji Vallabhdas Marg, Ballard Estate, Mumbai 400001'),
     C('Xenith Biologics Pvt Ltd', IC, '29AAKCX1184X1Z6', 'BLRX01184R', 'Ananya Rao', 'Head, Discovery Biology', '+91 98450 XXXXX', 'ananya.rao@xenithbio.example', 'Plot 22, Bommasandra Industrial Area, Bengaluru 560099'),
     C('Yamuna Infrastructure Corporation', GOV, '', '', 'S. K. Tyagi', 'General Manager (Projects)', '+91 11 2436 8820', 'gm.projects@yamunainfra.example', 'Vikas Bhawan, I. P. Estate, New Delhi 110002'),
-    C('Zephyr Climate Tech Pvt Ltd', IC, '27AALCZ7745Y1Z3', 'MUMZ07745S', 'Ishaan Kapoor', 'Co-founder & CEO', '+91 99870 XXXXX', 'ishaan@zephyrclimate.example', 'Unit 305, Kamala Mills Compound, Lower Parel, Mumbai 400013')
+    C('Zephyr Climate Tech Pvt Ltd', IC, '27AALCZ7745Y1Z3', 'MUMZ07745S', 'Ishaan Kapoor', 'Co-founder & CEO', '+91 99870 XXXXX', 'ishaan@zephyrclimate.example', 'Unit 305, Kamala Mills Compound, Lower Parel, Mumbai 400013'),
+    INST('Indian Institute of Technology Delhi', 'India', 'Hauz Khas, New Delhi 110016'),
+    INST('Indian Institute of Technology Kanpur', 'India', 'Kalyanpur, Kanpur 208016'),
+    INST('Indian Institute of Technology Madras', 'India', 'Chennai 600036'),
+    INST('Indian Institute of Science', 'India', 'CV Raman Road, Bengaluru 560012'),
+    INST('National University of Singapore', 'Singapore', '21 Lower Kent Ridge Road, Singapore 119077')
   ];
 })(window);

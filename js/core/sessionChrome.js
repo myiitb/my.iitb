@@ -119,6 +119,7 @@
         <div class="account-list">
           <a class="account-item" href="#" role="menuitem" data-account-noop>My profile</a>
           <a class="account-item" href="#" role="menuitem" data-account-noop>Settings</a>
+          <a class="account-item" href="#" role="menuitem" data-account-mode>${MyIITB.Theme && MyIITB.Theme.isDark() ? 'Light mode' : 'Dark mode'}</a>
           <a class="account-item" href="#" role="menuitem" data-account-noop>Help</a>
         </div>
         <a class="account-item account-signout" href="${UI.escapeHtml(launcher)}" role="menuitem">Sign out</a>
@@ -131,6 +132,14 @@
 
     // Prototype: My profile / Settings / Help go nowhere yet (like the header settings icon).
     menu.querySelectorAll('[data-account-noop]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); closeRoleMenu(); }));
+    // Light / dark (UI-11b): every open tab follows. The label names what a click gives.
+    const mode = menu.querySelector('[data-account-mode]');
+    if (mode) mode.addEventListener('click', (e) => {
+      e.preventDefault();
+      const dark = !MyIITB.Theme.isDark();
+      MyIITB.Theme.set(dark ? 'dark' : 'light');
+      mode.textContent = dark ? 'Light mode' : 'Dark mode';
+    });
     // Sign out = leave this tab's role and go back to the role launcher.
     const out = menu.querySelector('.account-signout');
     if (out) out.addEventListener('click', () => { try { MyIITB.State.clearSession(); } catch (e) { /* no store */ } });

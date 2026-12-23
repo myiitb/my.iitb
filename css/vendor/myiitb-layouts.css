@@ -1,0 +1,56 @@
+/* MyIITB layout tokens: spacing, control heights, corners, borders, shadows, breakpoints and stacking order.
+   Spacing and control heights are in rem, at a 16px root. Use a property, such as
+   padding: var(--myiitb-space-5) or min-height: var(--myiitb-size-md).
+   Media queries cannot read custom properties, so write a breakpoint as its value, such as
+   @media (min-width: 1024px). Colours are in the colour download, myiitb-colour.css. */
+:root {
+  /* Spacing */
+  --myiitb-space-1: 0.25rem; /* space-1, 4px. Inside a control */
+  --myiitb-space-2: 0.5rem; /* space-2, 8px. Inside a control */
+  --myiitb-space-3: 0.75rem; /* space-3, 12px. Inside a control; Padding inside a component */
+  --myiitb-space-4: 1rem; /* space-4, 16px. Padding inside a component */
+  --myiitb-space-5: 1.5rem; /* space-5, 24px. Padding inside a component; Between related components */
+  --myiitb-space-6: 2rem; /* space-6, 32px. Between related components */
+  --myiitb-space-7: 2.5rem; /* space-7, 40px. Between sections */
+  --myiitb-space-8: 3rem; /* space-8, 48px. Between sections */
+  --myiitb-space-9: 4rem; /* space-9, 64px. Page-level space */
+  --myiitb-space-10: 5rem; /* space-10, 80px. Page-level space */
+  --myiitb-space-11: 6rem; /* space-11, 96px. Page-level space */
+  --myiitb-space-12: 8rem; /* space-12, 128px. Page-level space */
+
+  /* Control heights */
+  --myiitb-size-md: 2.5rem; /* size.md, 40px. The height of buttons, fields and navigation items */
+  --myiitb-size-sm: 2rem; /* size.sm, 32px. The height of actions in table rows and toolbars, and of a notification's actions and Dismiss */
+
+  /* Corners */
+  --myiitb-radius-control: 8px; /* Buttons, inputs and other controls */
+  --myiitb-radius-card: 12px; /* Cards and panels */
+  --myiitb-radius-menu: 14px; /* Menus that open over the page */
+  --myiitb-radius-pill: 9999px; /* Pills, status tags and avatars */
+
+  /* Borders */
+  --myiitb-border-width: 1px; /* Separates surfaces: the header, the sidebar, cards and table rows */
+
+  /* Shadows */
+  --myiitb-shadow-menu: 0px 20px 40px -10px #00000024, 0px 4px 12px 0px #0000000f; /* Menus that open over the page */
+  --myiitb-shadow-drawer: 4px 0px 24px 0px #00000026; /* The navigation drawer on phones */
+
+  /* Breakpoints */
+  --myiitb-breakpoint-sm: 640px; /* Phones up to here */
+  --myiitb-breakpoint-md: 768px; /* Kinetic's portal shows its sidebar above 768px; at 768px and below it uses a menu button and a drawer */
+  --myiitb-breakpoint-lg: 1024px; /* Laptops */
+  --myiitb-breakpoint-xl: 1280px; /* Desktops */
+  --myiitb-breakpoint-content-max: 1440px; /* The widest a screen's content grows */
+  --myiitb-breakpoint-form-max: 896px; /* The widest a form's fields run: two columns of 436px, 24px apart */
+
+  /* Stacking order */
+  --myiitb-layer-base: 0; /* Page content */
+  --myiitb-layer-sticky: 10; /* Bars that stay in place as the page scrolls */
+  --myiitb-layer-dropdown: 20; /* Dropdowns and menus */
+  --myiitb-layer-navigation: 30; /* The sidebar and its drawer */
+  --myiitb-layer-header: 40; /* The header */
+  --myiitb-layer-overlay: 50; /* The backdrop behind a dialog or drawer */
+  --myiitb-layer-modal: 60; /* Dialogs */
+  --myiitb-layer-toast: 70; /* Messages that appear over the page */
+  --myiitb-layer-tooltip: 80; /* Tooltips */
+}

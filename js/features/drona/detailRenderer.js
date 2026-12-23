@@ -169,6 +169,37 @@
         <div class="view-qa-row">${field('Phone', c.phone || '—')}${field('Email', c.email || '—')}</div>
       </div>`).join('');
   }
+  /** Industry request (PRJ-48): the code and title from the seeded industryRequests[]; '' when not linked. */
+  function industryRequestText(project) {
+    if (!project.industryRequest) return '';
+    const ir = (MyIITB.State.list('industryRequests') || []).find((r) => r.code === project.industryRequest) || {};
+    return project.industryRequest + (ir.title ? ' · ' + ir.title : '');
+  }
+  /** Share table on View (PRJ-49, PRJ-50): the form's table with the final answers. */
+  function partyShareTableHtml(title, head, rows) {
+    const esc = MyIITB.UI.escapeHtml;
+    return `<div class="copi-shares party-share-view"><p class="d-label">${title}</p><div class="table-card"><table class="data-table copi-share-table">
+      <colgroup><col><col><col class="copi-col-share"></colgroup><thead><tr><th>${head}</th><th>Type</th><th class="num copi-share-col">Share</th></tr></thead><tbody>
+      ${rows.map((r) => `<tr><td><div class="copi-name">${esc(r.name)}</div></td><td>${esc(r.type || '—')}</td><td class="num copi-share-col"><span class="copi-share-fixed">${r.share ? r.share + '%' : 'Not paying'}</span></td></tr>`).join('')}
+      </tbody></table></div></div>`;
+  }
+  /** Research partners card (PRJ-50): Sponsored projects that answered it; older ones have no card. */
+  function researchPartnersViewHtml(project) {
+    if (!project.solePartner) return '';
+    const list = project.partners || [];
+    const qa = (inner) => `<div class="view-qa-stack client-details-view project-qa">${inner}</div>`;
+    if (!list.length) return qa(fieldFull('Is IIT Bombay the only research partner?', 'Yes'));
+    return qa(fieldFull('Is IIT Bombay the only research partner?', 'No') +
+      fieldFull('Will IIT Bombay receive the money for all research partners?', project.partnerFunds ? 'Yes' : 'No, each partner is paid directly') +
+      (!project.partnerFunds ? fieldFull(list.length > 1 ? 'Research partners' : 'Research partner', list.map((p) => p.name).join('; '))
+        : list.map((p, i) => `
+      <p class="d-label view-subhead">Research partner${list.length > 1 ? ' ' + (i + 1) : ''}</p>
+      ${fieldFull('Name', p.name)}
+      <div class="view-qa-row">${field('Type', p.type || '—')}${field('Country', p.country || '—')}</div>
+      <div class="view-qa-row">${field('Address', p.address || '—')}${field('Email', p.email || '—')}</div>`).join('') +
+        partyShareTableHtml('Share each research partner receives', 'Research partner',
+          [{ name: 'IIT Bombay', type: 'Academic', share: (project.iitbShare || {}).share }].concat(list))));
+  }
   function clientDetailsViewHtml(project, opts) {
     const isSeedLike = opts.isSeedLike;
     const isGovt = opts.isGovt;
@@ -197,10 +228,7 @@
       ${/government/i.test(c.kind || '') ? '' : `<div class="view-qa-row">${field('Client GSTIN', c.gstin || '—')}${field('Client TAN No', c.tan || '—')}</div>`}
       ${c.email ? fieldFull('Client email', c.email) : ''}
       ${contactsOf(c.contacts, { name: c.contactName, designation: c.contactDesignation, phone: c.contactPhone, email: c.contactEmail })}`).join('');
-    // Industry request (PRJ-48): the code and title from the seeded industryRequests[].
-    const ir = project.industryRequest ? ((MyIITB.State.list('industryRequests') || []).find((r) => r.code === project.industryRequest) || { code: project.industryRequest }) : null;
     return `<div class="view-qa-stack client-details-view project-qa">
-      ${ir ? fieldFull('Industry request', ir.code + (ir.title ? ' · ' + ir.title : '')) : ''}
       ${fieldFull('Client name', project.clientName)}
       ${fieldFull('Client type', project.clientType || project.clientOrg || '—')}
       ${isGovt ? '' : fieldFull('Client GSTIN', project.clientGstin || '—')}
@@ -209,6 +237,7 @@
       ${legalViewHtml(project.legalContacts)}
       ${contactsOf(project.contacts, { name: contactName === '—' ? '' : contactName, designation: contactDesig === '—' ? '' : contactDesig, phone: project.contactPhone, email: project.contactEmail }, 'Project contact')}
       ${othersHtml}
+      ${(project.clientShares || []).length ? partyShareTableHtml('Share each client pays', 'Client', project.clientShares) : ''}
     </div>`;
   }
 
@@ -223,7 +252,13 @@
   function projectFinancialViewHtml(project, session) {
     const UI = MyIITB.UI;
     viewCurrency = project.currency || 'INR';
-    const isGovt = /government/i.test(project.clientType || '');
+    // With several clients the saved GST line already follows who pays (PRJ-49).
+    const isGovt = /government/i.test(project.clientType || '') && !(project.clientShares || []).length;
+    const partyRows = (title, list, note) => `<div class="party-money-view"><p class="oh-shares-title">${title}</p>${note ? `<p class="hint party-money-note">${note}</p>` : ''}` + list.map((r) =>
+      `<div class="budget-row view-budget-row party-money-row"><span class="b-label">${UI.escapeHtml(r.name)} · ${r.share}%</span><span class="d-value">${UI.escapeHtml(r.amount || '—')}</span></div>`).join('') + '</div>';
+    const paying = (project.clientShares || []).filter((c) => c.share);
+    const receivesHtml = project.partnerFunds && project.iitbShare ? partyRows('Who receives', [Object.assign({ name: 'IIT Bombay' }, project.iitbShare)].concat(project.partners || [])) : '';
+    const paysHtml = paying.length > 1 ? partyRows('Who pays', paying, project.sharesBeforeGst ? 'Shares are before GST' : '') : '';
     const lines = (project.budgetLines || []).filter((l) => {
       if (isGovt && /gst/i.test(l.label || '')) return false;
       return true;
@@ -309,10 +344,10 @@
         return `${divider}<div class="budget-row view-budget-row"><span class="b-label">Overheads 20%${basisNote}${note ? ' ' + note : ''}</span><span class="d-value">${UI.escapeHtml(l.amount || '—')}</span></div>${box}`;
       }
       const shares = sponsored && /^overhead/i.test(l.label || '') ? ohShareRows(parseInrAmount(l.amount)) : '';
-      return `${lead}${divider}<div class="budget-row view-budget-row${isGrand ? ' grand-total' : ''}">
+      return `${lead}${isGrand ? receivesHtml : ''}${divider}<div class="budget-row view-budget-row${isGrand ? ' grand-total' : ''}">
         <span class="b-label">${UI.escapeHtml(l.label || '—')}${/^overhead/i.test(l.label || '') ? basisNote : ''}${note ? ' ' + note : ''}</span>
         <span class="d-value">${UI.escapeHtml(l.amount || '—')}</span>
-      </div>${shares}`;
+      </div>${shares}${isGrand ? paysHtml : ''}`;
     }).join('') + breakdownHtml;
     const approver = session.role === 'hod' || session.role === 'dean';
     // Consultancy's breakdown now sits under Overheads (CPRN §15), so the old estimate callout is only for seed / internal.
@@ -1344,9 +1379,11 @@
       overview.innerHTML =
         sectionCardHtml('', headHtml + '<div class="card-section">' + partnerInfoHtml + '</div>') +
         sectionCardHtml('Project details', qa(fieldSpan('Project scope', project.brief) + field('Submitted', project.submittedAt || '—')) +
-          qa(field('Project duration', project.duration) + (/^(active|closed|complete)/.test(String(project.status || '')) ? field('End date', project.endDate) : ''))) +
+          qa(field('Project duration', project.duration) + (/^(active|closed|complete)/.test(String(project.status || '')) ? field('End date', project.endDate) : '')) +
+          (industryRequestText(project) ? qa(fieldSpan('Industry request', industryRequestText(project))) : '')) +
         sectionCardHtml('Department and co-PIs', qa(fieldSpan('In which department will this project run?', project.dept) + declarationHtml + coPiTeamBlock)) +
-        (String(clientDetailsBlock || '').trim() ? sectionCardHtml('Client', '<div class="card-section">' + clientDetailsBlock + '</div>') : '') +
+        (String(clientDetailsBlock || '').trim() ? sectionCardHtml(isSeedLike ? 'Client' : 'Clients', '<div class="card-section">' + clientDetailsBlock + '</div>') : '') +
+        (researchPartnersViewHtml(project) ? sectionCardHtml('Research partners', '<div class="card-section">' + researchPartnersViewHtml(project) + '</div>') : '') +
         sectionCardHtml('Agreement', qa(termsQaHtml + agreementBlock)) +
         sectionCardHtml('Ethics and Safety', qa(field('Will there be a conflict of interest?', coiAns) + coiRemark) + ethicsCardHtml + facilitiesCardHtml);
 

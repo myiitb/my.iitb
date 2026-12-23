@@ -12,7 +12,7 @@
   line-height: var(--lh-supporting-text);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--gray-300);
+  color: var(--disabled-text);
 }
 
 .fsa-outline { display: flex; flex-direction: column; gap: 2px; }
@@ -25,7 +25,7 @@
   display: block;
   text-decoration: none;
   border-radius: var(--radius-md);
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background var(--motion-moderate) var(--ease-standard), color var(--motion-moderate) var(--ease-standard);
 }
 
 .fsa-outline-link {
@@ -80,13 +80,13 @@
 
 .fsa-outline-sub:hover { background: transparent; color: var(--gray-700); }
 
-.fsa-outline-sub.active { color: var(--teal-600); font-weight: 600; }
+.fsa-outline-sub.active { color: var(--primary-text); font-weight: 600; }
 
 /* Sticky toolbar: search + global Overall / This year toggle */
 .fsa-sheet-toolbar {
   position: sticky;
   top: -1.75rem; /* .app-main top padding — keeps it pinned to the top edge */
-  z-index: 5;
+  z-index: var(--layer-sticky);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -124,12 +124,12 @@
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background var(--motion-moderate) var(--ease-standard), color var(--motion-moderate) var(--ease-standard);
 }
 
 .seg-toggle button:hover { color: var(--gray-700); }
 
-.seg-toggle button.active { background: var(--teal-50); color: var(--teal-600); font-weight: 600; }
+.seg-toggle button.active { background: var(--teal-50); color: var(--primary-text); font-weight: 600; }
 
 /* Sheet: sections > (groups >) blocks */
 .fsa-section { padding-top: var(--space-5); scroll-margin-top: 4.5rem; }
@@ -185,7 +185,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 
 .fsa-desc { font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-400); margin: var(--space-1) 0 0; }
 
-.fsa-source { color: var(--gray-300); }
+.fsa-source { color: var(--disabled-text); }
 
 .fsa-edit-btn { padding: var(--space-2) var(--space-3); font-size: var(--text-body1); line-height: var(--lh-compact-text); }
 
@@ -245,7 +245,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
   background: var(--gray-50);
   border: 1px dashed var(--gray-300);
   border-radius: var(--radius-md);
-  color: var(--gray-300);
+  color: var(--disabled-text);
   font-size: var(--text-h2);
   font-weight: 700;
   letter-spacing: 0.5px;
@@ -267,9 +267,9 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 /* Profile links: teal icons, only for links the faculty member has given */
 .fsa-profile-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1); width: 100%; }
 
-.fsa-profile-link { display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: var(--radius-sm); color: var(--teal-600); transition: background 0.15s ease, color 0.15s ease; }
+.fsa-profile-link { display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: var(--radius-sm); color: var(--primary-text); transition: background var(--motion-moderate) var(--ease-standard), color var(--motion-moderate) var(--ease-standard); }
 
-.fsa-profile-link:hover { background: var(--teal-50); color: var(--teal-700); }
+.fsa-profile-link:hover { background: var(--teal-50); color: var(--primary-text-strong); }
 
 .fsa-profile-link .icon { width: 1.125rem; height: 1.125rem; max-width: none; }
 
@@ -280,7 +280,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
   border-radius: var(--radius-pill);
   background: var(--teal-50);
   border: 1px solid var(--teal-100);
-  color: var(--teal-600);
+  color: var(--primary-text);
   font-size: var(--text-body2);
   font-weight: 400;
   line-height: var(--lh-supporting-text);
@@ -296,7 +296,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 
 /* IDs never break */
 /* Mid-width screens: IDs stay beside the name; contact drops to a row under it, laid out across */
-@media (max-width: 1250px) {
+@media (max-width: 1279.98px) {
   .fsa-profile-header { grid-template-columns: auto minmax(0, 1fr) minmax(13.125rem, 16.25rem); }
   .fsa-profile-reach { grid-column: 2 / -1; grid-row: 2; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); padding: var(--space-3) 0 0; border-left: none; border-top: 1px solid var(--gray-100); }
 }
@@ -307,7 +307,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 
 .fsa-profile-edit { margin-top: calc(var(--space-1) * -1); }
 
-.fsa-profile-edit.is-open { background: var(--teal-50); color: var(--teal-600); }
+.fsa-profile-edit.is-open { background: var(--teal-50); color: var(--primary-text); }
 
 /* Profile card bottom tier — v7-style number cards, grouped (Research · Teaching · Guidance · Projects · IPR).
    Each group has its own tone: a bar on top of its cards and a tinted group title. Number big, label under it. */
@@ -320,7 +320,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
   border-top: 1px solid var(--gray-100);
 }
 
-.fsa-stat-group { --tone: var(--teal-500); --tone-bg: var(--teal-50); min-width: 0; }
+.fsa-stat-group { --tone: var(--ring); --tone-bg: var(--teal-50); min-width: 0; }
 
 .fsa-stat-group.is-blue { --tone: var(--info); --tone-bg: var(--info-bg); }
 
@@ -328,7 +328,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 
 .fsa-stat-group.is-amber { --tone: var(--warning); --tone-bg: var(--warning-bg); }
 
-.fsa-stat-group.is-indigo { --tone: var(--cand-blue); --tone-bg: var(--cand-blue-50); }
+.fsa-stat-group.is-indigo { --tone: var(--accent-blue); --tone-bg: var(--info-bg); }
 
 .fsa-stat-group-title { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-500); margin: 0 0 var(--space-2); }
 
@@ -352,9 +352,9 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 
 .fsa-stat-card .fsa-stat-meta { margin-top: var(--space-1); font-size: var(--text-body2); line-height: var(--lh-body); color: var(--gray-400); white-space: nowrap; }
 
-.fsa-stat-card.is-link:hover { border-color: var(--teal-500); border-top-color: var(--tone); }
+.fsa-stat-card.is-link:hover { border-color: var(--ring); border-top-color: var(--tone); }
 
-.fsa-stat-card.is-link:hover .fsa-stat-label { color: var(--teal-600); text-decoration: underline; }
+.fsa-stat-card.is-link:hover .fsa-stat-label { color: var(--primary-text); text-decoration: underline; }
 
 /* Profile cards (2026-11-20, user — the only set now; .is-new kept as the hook): our card, not v7's — no group headings, one row of same-size
    cards (6 across), white, 1px grey-300 border, 8 px radius; teal is the only colour (figure + hover). Two sizes:
@@ -363,9 +363,9 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 
 .fsa-profile-stats.is-new .fsa-stat-card { width: auto; min-width: 0; min-height: 0; padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-lg); }
 
-.fsa-profile-stats.is-new .fsa-stat-card.is-link:hover { border-color: var(--teal-500); }
+.fsa-profile-stats.is-new .fsa-stat-card.is-link:hover { border-color: var(--ring); }
 
-.fsa-profile-stats.is-new .fsa-stat-value { font-weight: 400; color: var(--teal-600); text-align: right; }
+.fsa-profile-stats.is-new .fsa-stat-value { font-weight: 400; color: var(--primary-text); text-align: right; }
 
 .fsa-profile-stats.is-new .fsa-stat-label { font-weight: 500; color: var(--gray-700); }
 
@@ -375,7 +375,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 
 .fsa-profile-stats.is-new .fsa-stat-card.is-dummy { border-style: dashed; }
 
-.fsa-stat-card.is-link:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+.fsa-stat-card.is-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 /* Full field list (opened by the card's pencil) */
 .fsa-fields-panel { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--gray-100); }
@@ -394,7 +394,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 
 .fsa-field.is-wide { grid-column: span 2; }
 
-@media (max-width: 800px) {
+@media (max-width: 1023.98px) {
   .fsa-field.is-wide { grid-column: auto; }
 }
 
@@ -415,11 +415,11 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 .fsa-link-add { display: inline-flex; align-items: center; gap: var(--space-1); }
 .fsa-link-add .icon { width: 0.875rem; height: 0.875rem; }
 /* Correct in place (v7 idea, 11 Dec): "Correct" beside the label, the value becomes a box with Send to <office>. */
-.fsa-crq-open { margin-left: var(--space-2); padding: 0; border: 0; background: none; font: inherit; color: var(--teal-600); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.fsa-crq-open { margin-left: var(--space-2); padding: 0; border: 0; background: none; font: inherit; color: var(--primary-text); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .fsa-crq-edit { display: flex; flex-direction: column; gap: var(--space-2); }
 .fsa-crq-actions { display: flex; gap: var(--space-2); }
 .fsa-crq-sent { font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-500); }
-.fsa-crq-sim { display: block; padding: 0; border: 0; background: none; font: inherit; color: var(--teal-600); text-decoration: underline; cursor: pointer; }
+.fsa-crq-sim { display: block; padding: 0; border: 0; background: none; font: inherit; color: var(--primary-text); text-decoration: underline; cursor: pointer; }
 
 /* Overview: Yearly Reports card, slim CV line, new records to verify */
 .fsa-card {
@@ -533,15 +533,18 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 .fsa-verify-table td.fsa-approve-col { width: 1%; white-space: nowrap; text-align: right; }
 
 /* "Poof" — approved rows fade and slide out before they're removed */
-.data-table tbody tr.fsa-vanish { opacity: 0; transform: translateX(0.75rem); transition: opacity 0.25s ease, transform 0.25s ease; }
+.data-table tbody tr.fsa-vanish { opacity: 0; transform: translateX(0.75rem); transition: opacity var(--motion-reveal) var(--ease-standard), transform var(--motion-reveal) var(--ease-standard); }
 
-@media (max-width: 980px) {
+@media (max-width: 768px) {
   .fsa-sidebar { flex-wrap: nowrap; gap: var(--space-1); }
   .fsa-outline-label,
   .fsa-outline-subs { display: none; }
   .fsa-outline { flex-direction: row; }
   .fsa-outline-link { white-space: nowrap; }
   .fsa-sheet-toolbar { top: 0; margin: calc(var(--space-4) * -1) calc(var(--space-4) * -1) var(--space-2); padding: var(--space-3) var(--space-5); }
+}
+
+@media (max-width: 1023.98px) {
   .fsa-profile-header { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3) var(--space-4); }
   .fsa-photo { width: 4rem; height: 4.875rem; font-size: var(--text-h3); }
   .fsa-profile-side { width: 4rem; }
@@ -587,11 +590,11 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
   line-height: var(--lh-compact-text); cursor: pointer; user-select: none;
 }
 
-.fsa-chip input { width: 0.75rem; height: 0.75rem; margin: 0; accent-color: var(--teal-600); cursor: pointer; }
+.fsa-chip input { width: 0.75rem; height: 0.75rem; margin: 0; accent-color: var(--primary); cursor: pointer; }
 
-.fsa-chip:has(input:checked) { border-color: var(--teal-500); background: var(--teal-50); color: var(--teal-700); }
+.fsa-chip:has(input:checked) { border-color: var(--ring); background: var(--teal-50); color: var(--primary-text-strong); }
 
-.fsa-chip:has(input:focus-visible) { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+.fsa-chip:has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 .fsa-chip-count { font-size: var(--text-body1); font-weight: 400; line-height: var(--lh-compact-value); color: var(--gray-400); }
 
@@ -602,8 +605,8 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
    Unmarked courses show a quiet add button only on row hover / keyboard focus, so the table stays calm. */
 .fsa-own-chip {
   display: inline-flex; align-items: center; gap: var(--space-1); margin-top: var(--space-1);
-  padding: 0 var(--space-1) 0 var(--space-2); border: 1px solid var(--teal-500); border-radius: var(--radius-pill);
-  background: var(--teal-50); color: var(--teal-700); font-size: var(--text-body2); line-height: var(--lh-supporting-text); white-space: nowrap;
+  padding: 0 var(--space-1) 0 var(--space-2); border: 1px solid var(--ring); border-radius: var(--radius-pill);
+  background: var(--teal-50); color: var(--primary-text-strong); font-size: var(--text-body2); line-height: var(--lh-supporting-text); white-space: nowrap;
 }
 
 /* Work history: Sabbatical / On lien — fixed tags from IITB's service record, not editable (2026-11-19, user). */
@@ -614,7 +617,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 }
 
 .fsa-own-chip button {
-  appearance: none; border: none; background: transparent; color: var(--teal-600);
+  appearance: none; border: none; background: transparent; color: var(--primary-text);
   cursor: pointer; padding: 0 var(--space-1); font-size: var(--text-body1); line-height: var(--lh-compact-text);
 }
 
@@ -623,7 +626,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 .fsa-own-add {
   appearance: none; border: none; background: var(--surface); padding: 0 var(--space-1);
   position: absolute; top: var(--space-2); right: var(--space-2);   /* floats, so rows keep their height */
-  color: var(--teal-600); font-size: var(--text-body2); line-height: var(--lh-supporting-text); cursor: pointer; opacity: 0;
+  color: var(--primary-text); font-size: var(--text-body2); line-height: var(--lh-supporting-text); cursor: pointer; opacity: 0;
 }
 
 .fsa-table tr:nth-child(even) .fsa-own-add { background: var(--table-row-even); }
@@ -650,7 +653,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 
 .fsa-fb-link {
   appearance: none; border: none; background: transparent; padding: 0;
-  color: var(--teal-600); font-size: var(--text-body2); line-height: var(--lh-supporting-text); cursor: pointer;
+  color: var(--primary-text); font-size: var(--text-body2); line-height: var(--lh-supporting-text); cursor: pointer;
 }
 
 .fsa-fb-link:hover { text-decoration: underline; }
@@ -693,7 +696,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 .fsa-menu-anchor { position: relative; }
 
 .fsa-menu {
-  position: absolute; top: 100%; left: 0; margin-top: var(--space-1); width: 22rem; z-index: 15;
+  position: absolute; top: 100%; left: 0; margin-top: var(--space-1); width: 22rem; z-index: var(--layer-dropdown);
   background: var(--surface); border: 1px solid var(--gray-200); border-radius: var(--radius-menu); box-shadow: var(--shadow-menu);
   padding: var(--space-1) 0; display: flex; flex-direction: column;
 }
@@ -714,7 +717,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 .fsa-menu-sep { border-top: 1px solid var(--gray-100); margin: var(--space-1) 0; }
 
 /* FSA pages scroll as one page (the hub rule above pins only list tables). */
-@media (min-width: 981px) {
+@media (min-width: 768.02px) {
   .app-main:has(> .fsa-page) { overflow-y: auto; display: block; }
   .app-main > .fsa-page:not([hidden]) { display: block; }
 }
@@ -744,7 +747,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 .fsa-report-icon .icon { width: 0.9375rem; height: 0.9375rem; flex-shrink: 0; }
 .fsa-status-date { margin-top: var(--space-1); }
 /* Disabled (Submit until the plan is written): DS disabled look — #E5E7EB bg, #9CA3AF text, not-allowed (as .btn-primary:disabled) */
-.btn-accept:disabled, .btn-accept[disabled] { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; }
+.btn-accept:disabled, .btn-accept[disabled] { background: var(--disabled-bg); color: var(--disabled-text); cursor: not-allowed; }
 
 /* ── Profile home, draft 2026-12-08 (AJ 7 Dec + Jake 8 Dec; ?profile=old shows the 2 Dec cards).
    Header: IITB info | research IDs + figures | leadership and translation, split by hairlines.
@@ -791,7 +794,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 
 /* Research IDs and links — text only */
 .fsa-id-links { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); font-size: var(--text-body2); line-height: var(--lh-supporting-text); }
-.fsa-id-links a { color: var(--teal-600); text-decoration: none; }
+.fsa-id-links a { color: var(--primary-text); text-decoration: none; }
 .fsa-id-links a:hover { text-decoration: underline; }
 .fsa-id-links .is-missing { color: var(--gray-400); }
 
@@ -809,7 +812,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 .fsa-home-name { min-width: 0; font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--gray-700); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fsa-home-meta { display: block; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-400); overflow: hidden; text-overflow: ellipsis; }
 .fsa-home-num { font-family: var(--font-mono); font-size: var(--text-body1); color: var(--gray-700); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.fsa-home-more { align-self: flex-end; margin-top: var(--space-2); font-size: var(--text-body2); color: var(--teal-600); text-decoration: none; }
+.fsa-home-more { align-self: flex-end; margin-top: var(--space-2); font-size: var(--text-body2); color: var(--primary-text); text-decoration: none; }
 .fsa-home-more:hover { text-decoration: underline; }
 
 /* Apply for promotion — one line with the pending actions, only while the window is open */
@@ -822,7 +825,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 .fsa-promo-line { margin: 0; font-size: var(--text-body1); color: var(--gray-700); }
 
 /* Below 1270 px the three parts do not fit on one line: photo part on top, research and counts under it. */
-@media (max-width: 1270px) {
+@media (max-width: 1279.98px) {
   .fsa-home-header { grid-template-columns: minmax(max-content, 1fr) 3rem minmax(max-content, 1fr); }
   .fsa-home-header .fsa-home-iitb { grid-column: 1 / -1; justify-self: start; }
   .fsa-home-header > .fsa-home-part:nth-of-type(2) { grid-column: 1; grid-row: 2; }
@@ -830,7 +833,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
   .fsa-home-header::before { display: none; }
   .fsa-home-header::after { grid-column: 2; grid-row: 2; }
 }
-@media (max-width: 1100px) {
+@media (max-width: 1023.98px) {
   .fsa-home-cards { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -843,7 +846,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 .fsa-home-sundry { list-style: none; padding: 0; display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; font-size: var(--text-body2); line-height: var(--lh-supporting-text); color: var(--gray-600); }
 .fsa-sundry-n { color: var(--gray-700); }   /* not teal: not a link (10 Dec) */
 .fsa-home-research .is-gap { margin-top: var(--space-3); }   /* IDs start a little below the figures (user, 10 Dec) */
-.fsa-home-research a, .fsa-home-site { color: var(--teal-600); text-decoration: none; }
+.fsa-home-research a, .fsa-home-site { color: var(--primary-text); text-decoration: none; }
 .fsa-home-research a:hover { text-decoration: underline; }
 .fsa-home-research .is-missing { color: var(--gray-400); }
 /* Profile links (Scholar, DBLP, Website) cut with "…" at the column edge (10 Dec). contain: inline-size keeps a long
@@ -870,7 +873,7 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 .fsa-home-header .fsa-home-sundry, .fsa-home-header .fsa-home-past { font-size: var(--text-body1); line-height: var(--lh-interface-body); }
 .fsa-home-header .fsa-home-role { font-size: var(--text-h3); line-height: var(--lh-card-heading); }   /* 14 px everywhere else in the header, post · unit included (10 Dec, Jake) */
 .fsa-home-header .fsa-profile-name { font-size: var(--text-subsection); line-height: var(--lh-subsection-title); }
-.fsa-dot { color: var(--gray-300); }
+.fsa-dot { color: var(--disabled-text); }
 /* Grey box of rows inside the card (tried without it after AJ review 10 Dec, put back the same day — user) */
 .fsa-home-box { display: flex; flex-direction: column; background: var(--gray-50); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-4); }
 .fsa-home-box .fsa-home-row { border-bottom-color: var(--gray-200); }
@@ -886,13 +889,13 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
 .fsa-fig.is-link { color: inherit; text-decoration: none; border-radius: var(--radius-sm); }
 .fsa-fig.is-link:hover .fsa-fig-label,
 .fsa-fig.is-link:focus-visible .fsa-fig-label { text-decoration: underline; }
-.fsa-fig.is-link:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+.fsa-fig.is-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* Links look like links (AJ review 10 Dec): a figure's label is in the link colour, underlined; so are View all and
    the header's profile links. */
-.fsa-fig.is-link .fsa-fig-label { color: var(--teal-600); text-decoration: underline; text-underline-offset: 2px; }
-.fsa-fig.is-link:hover .fsa-fig-label { color: var(--teal-700); }
+.fsa-fig.is-link .fsa-fig-label { color: var(--primary-text); text-decoration: underline; text-underline-offset: 2px; }
+.fsa-fig.is-link:hover .fsa-fig-label { color: var(--primary-text-strong); }
 .fsa-home-more, .fsa-home-research a, .fsa-home-site { text-decoration: underline; text-underline-offset: 2px; }
-.fsa-home-more:hover, .fsa-home-research a:hover, .fsa-home-site:hover { color: var(--teal-700); }
+.fsa-home-more:hover, .fsa-home-research a:hover, .fsa-home-site:hover { color: var(--primary-text-strong); }
 /* The card's one link, right under its list */
 .fsa-home-foot { margin: auto 0 0; padding-top: var(--space-2); text-align: right; }
 .fsa-home-foot .fsa-home-more { margin: 0; }
@@ -930,12 +933,12 @@ h4.fsa-block-heading { font-size: var(--text-h3); line-height: var(--lh-reading-
   align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; padding: 0; border: 0; border-radius: var(--radius-sm);
   background: transparent; color: var(--gray-400); cursor: pointer; }
 .nav-sub-toggle:hover { background: var(--gray-100); color: var(--gray-700); }
-.nav-sub-toggle .icon { width: 1rem; height: 1rem; transition: transform 0.15s ease; }
+.nav-sub-toggle .icon { width: 1rem; height: 1rem; transition: transform var(--motion-moderate) var(--ease-standard); }
 .nav-sub-toggle[aria-expanded="false"] .icon { transform: rotate(-90deg); }
 
 /* Header counts open their tables (user, 10 Dec): the label is the link (link colour, underlined), the number stays dark. */
-.fsa-home-header .fsa-count-link { color: var(--teal-600); text-decoration: underline; text-underline-offset: 2px; }
-.fsa-home-header .fsa-count-link:hover { color: var(--teal-700); }
+.fsa-home-header .fsa-count-link { color: var(--primary-text); text-decoration: underline; text-underline-offset: 2px; }
+.fsa-home-header .fsa-count-link:hover { color: var(--primary-text-strong); }
 
 /* Profile top gap (user, 10 Dec): the "Profile" heading is visually hidden, so its 16 margin plus the main's 32 left
    48 above the header card. Here the card starts 24 below the top bar — the same step as the card gaps. Other views

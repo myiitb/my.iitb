@@ -129,7 +129,7 @@
     pinned.forEach((tr) => frag.appendChild(tr));
     groups.forEach((g, i) => {
       // Projects table stripes by class (a project + its activity row share one stripe).
-      const stripe = i % 2 === 0 ? 'row-even' : 'row-odd';
+      const stripe = (pinned.length + i) % 2 === 0 ? 'row-odd' : 'row-even'; // white first (UI-16)
       g.rows.forEach((tr) => {
         if (tr.classList.contains('row-even') || tr.classList.contains('row-odd')) {
           tr.classList.remove('row-even', 'row-odd');

@@ -364,7 +364,7 @@
     // while more than 6 months are left, then "5 months left" (red in the last 2); the full date on hover.
     const endDate = end ? end.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '';
     const line = months != null && months <= END_COUNTDOWN_MONTHS ? left : (endDate ? 'Deadline ' + endDate : '');
-    return `<tr class="data-row seed-grant-row no-activity">
+    return `<tr class="data-row row-odd seed-grant-row no-activity">
         <td class="col-primary">
           <p class="cell-meta cell-ref"><span class="cell-tag">Seed Grant</span></p>
           <p class="cell-primary"><a class="project-name-link" href="${MyIITB.ROOT}drona/projects/?type=seed#edit">Initiate seed grant</a></p>
@@ -875,13 +875,18 @@
       at.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
   }
 
+  /** Rows alternate from white (UI-16): 1st, 3rd … row-odd; seed grant and draft rows count too. */
+  function nextStripe(tbody) {
+    return tbody.querySelectorAll('tr.data-row').length % 2 === 0 ? 'row-odd' : 'row-even';
+  }
+
   /** Draft rows sit above the projects: title links back into the form; Delete draft confirms inline. */
   function renderDraftRows(tbody, drafts, colCount) {
     const UI = MyIITB.UI;
     drafts.forEach((d) => {
       const href = MyIITB.ROOT + 'drona/projects/?draft=' + encodeURIComponent(d.id) + '#edit';
       const tr = document.createElement('tr');
-      tr.className = 'data-row draft-row';
+      tr.className = 'data-row draft-row ' + nextStripe(tbody);
       tr.innerHTML = `<td>
           <p class="cell-meta">${UI.escapeHtml(d.typeLabel || 'Project')} · draft</p>
           <p class="cell-primary"><a class="project-name-link" href="${UI.escapeHtml(href)}">${UI.escapeHtml(d.title || 'Untitled project')}</a></p>
@@ -945,7 +950,7 @@
     renderDraftRows(tbody, drafts, colCount);
     projects.forEach((p, i) => {
       const tr = document.createElement('tr');
-      const stripe = i % 2 === 0 ? 'row-even' : 'row-odd';
+      const stripe = nextStripe(tbody);
       tr.className = 'data-row ' + stripe;
       const coPiInvite = needsCoPiReview(p, session);
       const review = needsApproverReview(p, audience) || coPiInvite;

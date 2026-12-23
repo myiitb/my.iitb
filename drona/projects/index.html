@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="staff">
 <head>
 <meta charset="utf-8">
 <script>window.MyIITB = window.MyIITB || {}; MyIITB.ROOT = '../../';</script>
@@ -8,8 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../css/app.css?v=20261222abk17">
+<link rel="stylesheet" href="../../css/app.css?v=20261223abk5">
 <script src="../../js/core/fitZoom.js?v=20261211rem"></script>
+<script src="../../js/core/theme.js?v=20261223abk1"></script>
 </head>
 <body>
 <script src="../../js/core/iconSprite.js?v=20261127dir"></script>
@@ -61,11 +62,11 @@
 <script src="../../js/core/stateManager.js?v=20261216e1"></script>
 <script src="../../js/data/seedData.js?v=20261216r4"></script>
 <script src="../../js/data/facultyDirectorySeed.js?v=20261127dir"></script>
-<script src="../../js/data/clientDirectorySeed.js?v=20261209party"></script>
+<script src="../../js/data/clientDirectorySeed.js?v=20261222par1"></script>
 <script src="../../js/core/mockData.js?v=20261127dir"></script>
-<script src="../../js/core/sessionChrome.js?v=20261211stud"></script>
+<script src="../../js/core/sessionChrome.js?v=20261223abk2"></script>
 <script src="../../js/core/storeObserver.js?v=20261127dir"></script>
-<script src="../../js/features/drona/detailRenderer.js?v=20261222abk3"></script>
+<script src="../../js/features/drona/detailRenderer.js?v=20261222par3"></script>
 
 <template id="projectEditTpl">
 <div class="app-shell detail-shell" id="newProjectRoot">
@@ -166,6 +167,12 @@
             <!-- No Hours field (PRJ-47, 10 Dec, user): consultancy involvement is in days, per person, in the co-PI table. -->
           </div>
         </div>
+        <!-- Industry request (PRJ-48, user 22 Dec): the last question of Project details, no default: "Not linked…" first, then
+             this PI's open requests. Picking one fills the client. Shown once Sponsored or Consultancy is picked. -->
+        <div class="form-field" id="industryRow" hidden>
+          <label for="fIndustryReq">Is this linked to an industry request?*</label>
+          <select class="field-select" id="fIndustryReq"><option value="">Select</option><option value="none">Not linked to an industry request</option></select>
+        </div>
         </div>
         </div>
 
@@ -196,18 +203,8 @@
         </div>
         </div>
 
-        <!-- Industry request (PRJ-48; user 11, 14 and 15 Dec): its own card above the Client card, no heading; one question,
-             the list in the second column, no default: "Not linked…" first, then this PI's open requests. Picking a
-             request fills the client. Step 2 only shows when the type has a client. -->
-        <div class="card-section section-card industry-card" data-step="2">
-          <div class="form-field coi-question-row" id="industryRow">
-            <label for="fIndustryReq">Is this linked to an industry request?*</label>
-            <select class="field-select industry-select" id="fIndustryReq"><option value="">Select</option><option value="none">Not linked to an industry request</option></select>
-          </div>
-        </div>
-
         <div class="card-section section-card" data-step="2">
-          <h2 class="section-heading">Client</h2>
+          <h2 class="section-heading">Clients</h2>
         <div class="card-group">
         <div id="clientSection" class="client-details-form">
           <div class="form-field typeahead-wrap">
@@ -293,6 +290,49 @@
         <div id="additionalInstitutions"></div>
 
         <button class="vd-add" type="button" id="addInstitutionBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="12" fill="currentColor"/><path d="M11 13H5V11H11V5H13V11H19V13H13V19H11V13Z" fill="#fff"/></svg>Add client</button>
+
+        <!-- Who pays (PRJ-49, user 22 Dec): only with two or more clients. -->
+        <div class="party-questions" id="clientSharesBox" hidden>
+          <div class="form-field">
+            <label>Is IIT Bombay receiving money from all of these clients?</label>
+            <div class="radio-group" id="clientsAllGroup">
+              <label class="radio-option"><input type="radio" name="fClientsAll" value="yes" checked> <span>Yes</span></label>
+              <label class="radio-option"><input type="radio" name="fClientsAll" value="no"> <span>No</span></label>
+            </div>
+          </div>
+          <div class="form-field" id="clientPaysField" hidden>
+            <label>Which clients are paying?*</label>
+            <div class="radio-group radio-stack" id="clientPaysGroup"></div>
+          </div>
+          <div class="copi-shares" id="clientShareTable" hidden></div>
+        </div>
+        </div>
+        </div>
+
+        <!-- Research partners (PRJ-50, user 22 Dec): Sponsored only; the default answer asks nothing more. -->
+        <div class="card-section section-card" data-step="2" id="partnersCard" hidden>
+          <h2 class="section-heading">Research partners</h2>
+        <div class="card-group">
+          <div class="form-field">
+            <label>Is IIT Bombay the only research partner?</label>
+            <div class="radio-group">
+              <label class="radio-option"><input type="radio" name="fSolePartner" value="yes" checked> <span>Yes</span></label>
+              <label class="radio-option"><input type="radio" name="fSolePartner" value="no"> <span>No</span></label>
+            </div>
+          </div>
+          <div id="partnersBody" hidden>
+            <div class="form-field">
+              <label>Will IIT Bombay receive the money for all research partners?</label>
+              <div class="radio-group">
+                <label class="radio-option"><input type="radio" name="fPartnerFunds" value="yes"> <span>Yes</span></label>
+                <label class="radio-option"><input type="radio" name="fPartnerFunds" value="no" checked> <span>No</span></label>
+              </div>
+              <span class="hint" id="partnerFundsHint"></span>
+            </div>
+            <div id="researchPartners"></div>
+            <button class="vd-add" type="button" id="addPartnerBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="12" fill="currentColor"/><path d="M11 13H5V11H11V5H13V11H19V13H13V19H11V13Z" fill="#fff"/></svg>Add research partner</button>
+            <div class="copi-shares" id="partnerShareTable" hidden></div>
+          </div>
         </div>
         </div>
 
@@ -395,8 +435,8 @@
       <div class="step-nav" id="stepNav">
         <div class="form-errors" id="stepErrors" hidden></div>
         <div class="wizard-footer">
-          <button class="btn-outline" type="button" id="stepBackBtn">Back</button>
-          <button class="btn-outline js-delete-draft" type="button" hidden>Delete</button>
+          <button class="btn-outline" type="button" id="stepBackBtn" hidden>Back</button>
+          <button class="btn-outline js-delete-draft" type="button">Delete</button>
           <button class="btn-primary" type="button" id="stepNextBtn">Next</button>
         </div>
       </div>
@@ -446,10 +486,12 @@
           </div>
         </div>
         <div class="budget-box budget-rows">
+          <div id="whoReceives" hidden></div>
           <div class="budget-row grand-total">
             <span class="b-label">Final total<span class="req-mark" aria-hidden="true">*</span></span>
             <input class="field-input b-amount" id="fFinalTotal" type="text" inputmode="numeric" autocomplete="off" placeholder="Client quote" value="">
           </div>
+          <div id="whoPays" hidden></div>
           <div class="budget-row installment-line">
             <span class="b-label">To be paid in <input id="fInstallmentCount" class="field-input pct-input" type="number" min="1" step="1" value="1" aria-label="Number of installments"> <span id="installmentWord">installment</span></span>
           </div>
@@ -506,7 +548,7 @@
       <div class="form-errors" id="step2Errors" hidden></div>
       <div class="wizard-footer">
         <button class="btn-outline" type="button" id="submitBackBtn">Back</button>
-        <button class="btn-outline js-delete-draft" type="button" hidden>Delete</button>
+        <button class="btn-outline js-delete-draft" type="button">Delete</button>
         <button class="btn-primary" type="button" id="submitProjectBtn">Submit</button>
       </div>
         </div>
@@ -516,7 +558,7 @@
   </main>
 </div>
 </template>
-<script src="../../js/features/projects/newProjectForm.js?v=20261222abk5"></script>
+<script src="../../js/features/projects/newProjectForm.js?v=20261222par4"></script>
 
 <script>
 let currentId = null;

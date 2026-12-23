@@ -1,0 +1,447 @@
+/* MyIITB colour tokens: one block for each theme in each mode. Set data-theme on the html element to
+   external, staff or student, and data-mode="dark" for dark mode, then use the
+   properties, such as var(--myiitb-foreground-secondary). */
+
+[data-theme="external"] {
+  /* Background */
+  --myiitb-background-page: #f6f9ff;
+  --myiitb-background-elevated: #f6f9ff;
+  --myiitb-background-banner: #f6f9ff;
+  --myiitb-accent-background: #ddeaff;
+  /* Surface */
+  --myiitb-background-surface: #ffffff;
+  --myiitb-card-background: #ffffff;
+  --myiitb-popover-background: #ffffff;
+  --myiitb-background-muted: #f9f9fb;
+  --myiitb-muted-background: #f9f9fb;
+  --myiitb-secondary-background: #f9f9fb;
+  /* Text */
+  --myiitb-foreground-primary: #1e1f24;
+  --myiitb-foreground-secondary: #686a75;
+  --myiitb-foreground-muted: #b9bbc6;
+  --myiitb-foreground-inverse: #ffffff;
+  --myiitb-card-foreground: #1e1f24;
+  --myiitb-popover-foreground: #1e1f24;
+  --myiitb-muted-foreground: #686a75;
+  --myiitb-secondary-foreground: #686a75;
+  --myiitb-accent-foreground: #182d61;
+  /* Border */
+  --myiitb-border-default: #e0e1e6;
+  --myiitb-border-strong: #80828d;
+  --myiitb-border-subtle: #b9bbc6;
+  --myiitb-border-accent: #b8d2ff;
+  /* Action */
+  --myiitb-primary-background: #103cc6;
+  --myiitb-primary-foreground: #ffffff;
+  --myiitb-primary-hover: #0d309f;
+  --myiitb-primary-active: #0a267e;
+  --myiitb-secondary-hover: #eff0f3;
+  --myiitb-background-active: #e0e1e6;
+  /* Danger */
+  --myiitb-danger-background: #b91c1c;
+  --myiitb-danger-foreground: #ffffff;
+  --myiitb-danger-hover: #991b1b;
+  --myiitb-danger-active: #7f1d1d;
+  --myiitb-danger-text: #b91c1c;
+  /* Fields */
+  --myiitb-field-background: #ffffff;
+  --myiitb-field-hover: #f9f9fb;
+  /* Link */
+  --myiitb-primary-text: #103cc6;
+  /* Focus */
+  --myiitb-sidebar-ring: #103cc6;
+  /* Navigation */
+  --myiitb-sidebar-background: #ffffff;
+  --myiitb-sidebar-foreground: #1e1f24;
+  --myiitb-sidebar-primary: #103cc6;
+  --myiitb-sidebar-primary-foreground: #ffffff;
+  --myiitb-sidebar-accent: #f9f9fb;
+  --myiitb-sidebar-accent-foreground: #1e1f24;
+  --myiitb-sidebar-border: #e0e1e6;
+  /* Status */
+  --myiitb-status-success: #15803d;
+  --myiitb-status-success-tint: #eef7f0;
+  --myiitb-status-success-border: #97c7a8;
+  --myiitb-status-warning: #b45309;
+  --myiitb-status-warning-tint: #fff7e6;
+  --myiitb-status-warning-border: #e1b58e;
+  --myiitb-status-error: #b91c1c;
+  --myiitb-status-error-tint: #fff1ef;
+  --myiitb-status-error-border: #e39c9b;
+  --myiitb-status-info: #2563eb;
+  --myiitb-status-info-tint: #eef6ff;
+  --myiitb-status-info-border: #9ebbf7;
+  /* Disabled */
+  --myiitb-disabled-background: #eff0f3;
+  --myiitb-disabled-foreground: #b9bbc6;
+}
+
+[data-theme="staff"] {
+  /* Background */
+  --myiitb-background-page: #f5f9f8;
+  --myiitb-background-elevated: #f3fbf9;
+  --myiitb-background-banner: #f3fbf9;
+  --myiitb-accent-background: #f3fbf9;
+  /* Surface */
+  --myiitb-background-surface: #ffffff;
+  --myiitb-card-background: #ffffff;
+  --myiitb-popover-background: #ffffff;
+  --myiitb-background-muted: #f9f9fb;
+  --myiitb-muted-background: #f9f9fb;
+  --myiitb-secondary-background: #f9f9fb;
+  /* Text */
+  --myiitb-foreground-primary: #1e1f24;
+  --myiitb-foreground-secondary: #686a75;
+  --myiitb-foreground-muted: #b9bbc6;
+  --myiitb-foreground-inverse: #ffffff;
+  --myiitb-card-foreground: #1e1f24;
+  --myiitb-popover-foreground: #1e1f24;
+  --myiitb-muted-foreground: #686a75;
+  --myiitb-secondary-foreground: #686a75;
+  --myiitb-accent-foreground: #1e1f24;
+  /* Border */
+  --myiitb-border-default: #e0e1e6;
+  --myiitb-border-strong: #80828d;
+  --myiitb-border-subtle: #b9bbc6;
+  --myiitb-border-accent: #b8eae2;
+  /* Action */
+  --myiitb-primary-background: #00786d;
+  --myiitb-primary-foreground: #f9f9fb;
+  --myiitb-primary-hover: #006b61;
+  --myiitb-primary-active: #103d37;
+  --myiitb-secondary-hover: #eff0f3;
+  --myiitb-background-active: #e0e1e6;
+  /* Danger */
+  --myiitb-danger-background: #b91c1c;
+  --myiitb-danger-foreground: #ffffff;
+  --myiitb-danger-hover: #991b1b;
+  --myiitb-danger-active: #7f1d1d;
+  --myiitb-danger-text: #b91c1c;
+  /* Fields */
+  --myiitb-field-background: #ffffff;
+  --myiitb-field-hover: #f9f9fb;
+  /* Link */
+  --myiitb-primary-text: #006b61;
+  /* Focus */
+  --myiitb-sidebar-ring: #019487;
+  /* Navigation */
+  --myiitb-sidebar-background: #ffffff;
+  --myiitb-sidebar-foreground: #1e1f24;
+  --myiitb-sidebar-primary: #00786d;
+  --myiitb-sidebar-primary-foreground: #f9f9fb;
+  --myiitb-sidebar-accent: #f9f9fb;
+  --myiitb-sidebar-accent-foreground: #1e1f24;
+  --myiitb-sidebar-border: #e0e1e6;
+  /* Status */
+  --myiitb-status-success: #15803d;
+  --myiitb-status-success-tint: #eef7f0;
+  --myiitb-status-success-border: #97c7a8;
+  --myiitb-status-warning: #b45309;
+  --myiitb-status-warning-tint: #fff7e6;
+  --myiitb-status-warning-border: #e1b58e;
+  --myiitb-status-error: #b91c1c;
+  --myiitb-status-error-tint: #fff1ef;
+  --myiitb-status-error-border: #e39c9b;
+  --myiitb-status-info: #2563eb;
+  --myiitb-status-info-tint: #eef6ff;
+  --myiitb-status-info-border: #9ebbf7;
+  /* Disabled */
+  --myiitb-disabled-background: #eff0f3;
+  --myiitb-disabled-foreground: #b9bbc6;
+}
+
+[data-theme="student"] {
+  /* Background */
+  --myiitb-background-page: #f8f6f5;
+  --myiitb-background-elevated: #fff5f0;
+  --myiitb-background-banner: #fff5f0;
+  --myiitb-accent-background: #fff5f0;
+  /* Surface */
+  --myiitb-background-surface: #ffffff;
+  --myiitb-card-background: #ffffff;
+  --myiitb-popover-background: #ffffff;
+  --myiitb-background-muted: #f9f9fb;
+  --myiitb-muted-background: #f9f9fb;
+  --myiitb-secondary-background: #f9f9fb;
+  /* Text */
+  --myiitb-foreground-primary: #1e1f24;
+  --myiitb-foreground-secondary: #686a75;
+  --myiitb-foreground-muted: #b9bbc6;
+  --myiitb-foreground-inverse: #ffffff;
+  --myiitb-card-foreground: #1e1f24;
+  --myiitb-popover-foreground: #1e1f24;
+  --myiitb-muted-foreground: #686a75;
+  --myiitb-secondary-foreground: #686a75;
+  --myiitb-accent-foreground: #1e1f24;
+  /* Border */
+  --myiitb-border-default: #e0e1e6;
+  --myiitb-border-strong: #80828d;
+  --myiitb-border-subtle: #b9bbc6;
+  --myiitb-border-accent: #ffd7c3;
+  /* Action */
+  --myiitb-primary-background: #c53f00;
+  --myiitb-primary-foreground: #ffffff;
+  --myiitb-primary-hover: #aa3302;
+  --myiitb-primary-active: #8a2a02;
+  --myiitb-secondary-hover: #eff0f3;
+  --myiitb-background-active: #e0e1e6;
+  /* Danger */
+  --myiitb-danger-background: #b91c1c;
+  --myiitb-danger-foreground: #ffffff;
+  --myiitb-danger-hover: #991b1b;
+  --myiitb-danger-active: #7f1d1d;
+  --myiitb-danger-text: #b91c1c;
+  /* Fields */
+  --myiitb-field-background: #ffffff;
+  --myiitb-field-hover: #f9f9fb;
+  /* Link */
+  --myiitb-primary-text: #aa3302;
+  /* Focus */
+  --myiitb-sidebar-ring: #c53f00;
+  /* Navigation */
+  --myiitb-sidebar-background: #ffffff;
+  --myiitb-sidebar-foreground: #1e1f24;
+  --myiitb-sidebar-primary: #c53f00;
+  --myiitb-sidebar-primary-foreground: #ffffff;
+  --myiitb-sidebar-accent: #f9f9fb;
+  --myiitb-sidebar-accent-foreground: #1e1f24;
+  --myiitb-sidebar-border: #e0e1e6;
+  /* Status */
+  --myiitb-status-success: #15803d;
+  --myiitb-status-success-tint: #eef7f0;
+  --myiitb-status-success-border: #97c7a8;
+  --myiitb-status-warning: #b45309;
+  --myiitb-status-warning-tint: #fff7e6;
+  --myiitb-status-warning-border: #e1b58e;
+  --myiitb-status-error: #b91c1c;
+  --myiitb-status-error-tint: #fff1ef;
+  --myiitb-status-error-border: #e39c9b;
+  --myiitb-status-info: #2563eb;
+  --myiitb-status-info-tint: #eef6ff;
+  --myiitb-status-info-border: #9ebbf7;
+  /* Disabled */
+  --myiitb-disabled-background: #eff0f3;
+  --myiitb-disabled-foreground: #b9bbc6;
+}
+
+[data-theme="external"][data-mode="dark"] {
+  /* Background */
+  --myiitb-background-page: #2b2d35;
+  --myiitb-background-elevated: #36363c;
+  --myiitb-background-banner: #182d61;
+  --myiitb-accent-background: #36363c;
+  /* Surface */
+  --myiitb-background-surface: #1e1f24;
+  --myiitb-card-background: #1e1f24;
+  --myiitb-popover-background: #1e1f24;
+  --myiitb-background-muted: #36363c;
+  --myiitb-muted-background: #1e1f24;
+  --myiitb-secondary-background: #1e1f24;
+  /* Text */
+  --myiitb-foreground-primary: #f9f9fb;
+  --myiitb-foreground-secondary: #a3a3ab;
+  --myiitb-foreground-muted: #e0e1e6;
+  --myiitb-foreground-inverse: #1e1f24;
+  --myiitb-card-foreground: #f9f9fb;
+  --myiitb-popover-foreground: #f9f9fb;
+  --myiitb-muted-foreground: #b9bbc6;
+  --myiitb-secondary-foreground: #b9bbc6;
+  --myiitb-accent-foreground: #f9f9fb;
+  /* Border */
+  --myiitb-border-default: #e0e1e6;
+  --myiitb-border-strong: #b9bbc6;
+  --myiitb-border-subtle: #80828d;
+  --myiitb-border-accent: #2b5ad2;
+  /* Action */
+  --myiitb-primary-background: #103cc6;
+  --myiitb-primary-foreground: #ffffff;
+  --myiitb-primary-hover: #0d309f;
+  --myiitb-primary-active: #0a267e;
+  --myiitb-secondary-hover: #36363c;
+  --myiitb-background-active: #4a4b54;
+  /* Danger */
+  --myiitb-danger-background: #b91c1c;
+  --myiitb-danger-foreground: #ffffff;
+  --myiitb-danger-hover: #991b1b;
+  --myiitb-danger-active: #7f1d1d;
+  --myiitb-danger-text: #ff8389;
+  /* Fields */
+  --myiitb-field-background: #36363c;
+  --myiitb-field-hover: #4a4b54;
+  /* Link */
+  --myiitb-primary-text: #80a6f7;
+  /* Focus */
+  --myiitb-sidebar-ring: #80a6f7;
+  /* Navigation */
+  --myiitb-sidebar-background: #1e1f24;
+  --myiitb-sidebar-foreground: #f9f9fb;
+  --myiitb-sidebar-primary: #103cc6;
+  --myiitb-sidebar-primary-foreground: #ffffff;
+  --myiitb-sidebar-accent: #36363c;
+  --myiitb-sidebar-accent-foreground: #f9f9fb;
+  --myiitb-sidebar-border: #e0e1e6;
+  /* Status */
+  --myiitb-status-success: #42be65;
+  --myiitb-status-success-tint: #36363c;
+  --myiitb-status-success-border: #3b6c4c;
+  --myiitb-status-warning: #f1c21b;
+  --myiitb-status-warning-tint: #36363c;
+  --myiitb-status-warning-border: #816e2f;
+  --myiitb-status-error: #ff8389;
+  --myiitb-status-error-tint: #36363c;
+  --myiitb-status-error-border: #86555b;
+  --myiitb-status-info: #78a9ff;
+  --myiitb-status-info-tint: #36363c;
+  --myiitb-status-info-border: #50648a;
+  /* Disabled */
+  --myiitb-disabled-background: #36363c;
+  --myiitb-disabled-foreground: #80828d;
+}
+
+[data-theme="staff"][data-mode="dark"] {
+  /* Background */
+  --myiitb-background-page: #2b2d35;
+  --myiitb-background-elevated: #36363c;
+  --myiitb-background-banner: #132a27;
+  --myiitb-accent-background: #36363c;
+  /* Surface */
+  --myiitb-background-surface: #1e1f24;
+  --myiitb-card-background: #1e1f24;
+  --myiitb-popover-background: #1e1f24;
+  --myiitb-background-muted: #36363c;
+  --myiitb-muted-background: #1e1f24;
+  --myiitb-secondary-background: #1e1f24;
+  /* Text */
+  --myiitb-foreground-primary: #f9f9fb;
+  --myiitb-foreground-secondary: #a3a3ab;
+  --myiitb-foreground-muted: #e0e1e6;
+  --myiitb-foreground-inverse: #1e1f24;
+  --myiitb-card-foreground: #f9f9fb;
+  --myiitb-popover-foreground: #f9f9fb;
+  --myiitb-muted-foreground: #b9bbc6;
+  --myiitb-secondary-foreground: #b9bbc6;
+  --myiitb-accent-foreground: #f9f9fb;
+  /* Border */
+  --myiitb-border-default: #e0e1e6;
+  --myiitb-border-strong: #b9bbc6;
+  --myiitb-border-subtle: #80828d;
+  --myiitb-border-accent: #b8eae2;
+  /* Action */
+  --myiitb-primary-background: #57b8ab;
+  --myiitb-primary-foreground: #1e1f24;
+  --myiitb-primary-hover: #85cdc2;
+  --myiitb-primary-active: #b8eae2;
+  --myiitb-secondary-hover: #36363c;
+  --myiitb-background-active: #4a4b54;
+  /* Danger */
+  --myiitb-danger-background: #b91c1c;
+  --myiitb-danger-foreground: #ffffff;
+  --myiitb-danger-hover: #991b1b;
+  --myiitb-danger-active: #7f1d1d;
+  --myiitb-danger-text: #ff8389;
+  /* Fields */
+  --myiitb-field-background: #36363c;
+  --myiitb-field-hover: #4a4b54;
+  /* Link */
+  --myiitb-primary-text: #57b8ab;
+  /* Focus */
+  --myiitb-sidebar-ring: #019487;
+  /* Navigation */
+  --myiitb-sidebar-background: #1e1f24;
+  --myiitb-sidebar-foreground: #f9f9fb;
+  --myiitb-sidebar-primary: #57b8ab;
+  --myiitb-sidebar-primary-foreground: #1e1f24;
+  --myiitb-sidebar-accent: #36363c;
+  --myiitb-sidebar-accent-foreground: #f9f9fb;
+  --myiitb-sidebar-border: #e0e1e6;
+  /* Status */
+  --myiitb-status-success: #42be65;
+  --myiitb-status-success-tint: #36363c;
+  --myiitb-status-success-border: #3b6c4c;
+  --myiitb-status-warning: #f1c21b;
+  --myiitb-status-warning-tint: #36363c;
+  --myiitb-status-warning-border: #816e2f;
+  --myiitb-status-error: #ff8389;
+  --myiitb-status-error-tint: #36363c;
+  --myiitb-status-error-border: #86555b;
+  --myiitb-status-info: #78a9ff;
+  --myiitb-status-info-tint: #36363c;
+  --myiitb-status-info-border: #50648a;
+  /* Disabled */
+  --myiitb-disabled-background: #36363c;
+  --myiitb-disabled-foreground: #80828d;
+}
+
+[data-theme="student"][data-mode="dark"] {
+  /* Background */
+  --myiitb-background-page: #292827;
+  --myiitb-background-elevated: #36363c;
+  --myiitb-background-banner: #3f312b;
+  --myiitb-accent-background: #36363c;
+  /* Surface */
+  --myiitb-background-surface: #1e1f24;
+  --myiitb-card-background: #1e1f24;
+  --myiitb-popover-background: #1e1f24;
+  --myiitb-background-muted: #36363c;
+  --myiitb-muted-background: #1e1f24;
+  --myiitb-secondary-background: #1e1f24;
+  /* Text */
+  --myiitb-foreground-primary: #f9f9fb;
+  --myiitb-foreground-secondary: #a3a3ab;
+  --myiitb-foreground-muted: #e0e1e6;
+  --myiitb-foreground-inverse: #1e1f24;
+  --myiitb-card-foreground: #f9f9fb;
+  --myiitb-popover-foreground: #f9f9fb;
+  --myiitb-muted-foreground: #b9bbc6;
+  --myiitb-secondary-foreground: #b9bbc6;
+  --myiitb-accent-foreground: #f9f9fb;
+  /* Border */
+  --myiitb-border-default: #e0e1e6;
+  --myiitb-border-strong: #b9bbc6;
+  --myiitb-border-subtle: #80828d;
+  --myiitb-border-accent: #481a03;
+  /* Action */
+  --myiitb-primary-background: #fb6720;
+  --myiitb-primary-foreground: #1e1f24;
+  --myiitb-primary-hover: #fea684;
+  --myiitb-primary-active: #ffb99a;
+  --myiitb-secondary-hover: #36363c;
+  --myiitb-background-active: #4a4b54;
+  /* Danger */
+  --myiitb-danger-background: #b91c1c;
+  --myiitb-danger-foreground: #ffffff;
+  --myiitb-danger-hover: #991b1b;
+  --myiitb-danger-active: #7f1d1d;
+  --myiitb-danger-text: #ff8389;
+  /* Fields */
+  --myiitb-field-background: #36363c;
+  --myiitb-field-hover: #4a4b54;
+  /* Link */
+  --myiitb-primary-text: #fea684;
+  /* Focus */
+  --myiitb-sidebar-ring: #fb6720;
+  /* Navigation */
+  --myiitb-sidebar-background: #1e1f24;
+  --myiitb-sidebar-foreground: #f9f9fb;
+  --myiitb-sidebar-primary: #fb6720;
+  --myiitb-sidebar-primary-foreground: #1e1f24;
+  --myiitb-sidebar-accent: #36363c;
+  --myiitb-sidebar-accent-foreground: #f9f9fb;
+  --myiitb-sidebar-border: #e0e1e6;
+  /* Status */
+  --myiitb-status-success: #42be65;
+  --myiitb-status-success-tint: #36363c;
+  --myiitb-status-success-border: #3b6c4c;
+  --myiitb-status-warning: #f1c21b;
+  --myiitb-status-warning-tint: #36363c;
+  --myiitb-status-warning-border: #816e2f;
+  --myiitb-status-error: #ff8389;
+  --myiitb-status-error-tint: #36363c;
+  --myiitb-status-error-border: #86555b;
+  --myiitb-status-info: #78a9ff;
+  --myiitb-status-info-tint: #36363c;
+  --myiitb-status-info-border: #50648a;
+  /* Disabled */
+  --myiitb-disabled-background: #36363c;
+  --myiitb-disabled-foreground: #80828d;
+}

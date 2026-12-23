@@ -13,7 +13,7 @@
   border-bottom: 1px solid var(--gray-200);
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: var(--layer-header);
 }
 
 .header-left {
@@ -43,13 +43,13 @@
 
 .portal-title strong {
   font: var(--role-subsection-title); /* DRONA / MY IITB */
-  color: var(--teal-600);
+  color: var(--gray-700);
   letter-spacing: -0.2px;
 }
 
 .portal-title span {
   font: var(--role-interface-body);
-  color: var(--gray-400);
+  color: var(--gray-700);
 }
 
 /* Header = logo · app name · "Indian Institute of Technology Bombay" under it, same place on every page
@@ -80,7 +80,7 @@
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  z-index: 30;
+  z-index: var(--layer-navigation);
 }
 
 .nav-list {
@@ -111,7 +111,7 @@ html:has(.app-shell) {
   scrollbar-gutter: stable;
   background: linear-gradient(to bottom,
     var(--surface) calc(var(--header-height) - 1px),
-    var(--gray-200) calc(var(--header-height) - 1px) var(--header-height),
+    var(--fill-active) calc(var(--header-height) - 1px) var(--header-height),
     var(--page-bg) var(--header-height));
 }
 
@@ -160,7 +160,7 @@ html:has(.app-shell) {
 }
 
 /* ---------- Responsive shell ---------- */
-@media (max-width: 980px) {
+@media (max-width: 768px) {
   /* The shell stacks and the whole page scrolls here, so the app-page lock (html:has(.app-shell)) is lifted. */
   html:has(.app-shell) { overflow-y: auto; }
   .app-shell {
@@ -211,13 +211,13 @@ html:has(.app-shell) {
   text-align: left;
   text-decoration: none;
   box-sizing: border-box;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background var(--motion-moderate) var(--ease-standard), color var(--motion-moderate) var(--ease-standard), border-color var(--motion-moderate) var(--ease-standard);
 }
 
 .nav-item[hidden] { display: none !important; }
 
 /* Apps without pages yet (Ethics, Internships — UI rule 6): listed, greyed, not clickable. */
-.nav-item.is-disabled { cursor: default; color: var(--gray-300); }
+.nav-item.is-disabled { cursor: default; color: var(--disabled-text); }
 
 .nav-item.is-disabled:hover { background: transparent; }
 
@@ -252,7 +252,7 @@ html:has(.app-shell) {
 
 .nav-tree .nav-sub-item:hover { background: transparent; color: var(--gray-700); }
 
-.nav-tree .nav-sub-item.active { border-color: transparent; background: transparent; color: var(--teal-600); }
+.nav-tree .nav-sub-item.active { border-color: transparent; background: transparent; color: var(--primary-text); }
 
 /* ---------- Entity detail: page wrap + bars ---------- */
 .page-wrap {
@@ -287,13 +287,13 @@ html:has(.app-shell) {
   padding: var(--space-5) var(--space-6) var(--space-9);
 }
 
-@media (max-width: 800px) {
+@media (max-width: 768px) {
   .app-shell.detail-shell .app-main.form-page {
     padding: var(--space-5) var(--space-4) var(--space-8);
   }
 }
 
-@media (max-width: 980px) {
+@media (max-width: 768px) {
   .app-shell.detail-shell .app-sidebar {
     width: 100%;
     height: auto;

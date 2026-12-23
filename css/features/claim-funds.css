@@ -9,7 +9,7 @@
 
 .cf-filter label { display: inline-flex; align-items: center; gap: var(--space-1); cursor: pointer; }
 
-.cf-filter input[type="radio"], .cf-filter input[type="checkbox"] { width: 0.75rem; height: 0.75rem; margin: 0; accent-color: var(--teal-500); }
+.cf-filter input[type="radio"], .cf-filter input[type="checkbox"] { width: 0.75rem; height: 0.75rem; margin: 0; accent-color: var(--primary); }
 
 .cf-filter-label { color: var(--gray-500); }
 
@@ -30,7 +30,7 @@
 
 .hub-filters.is-stepped-aside { opacity: 0.5; }
 
-.cf-notice { margin: 0 0 var(--space-3); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--teal-700); }
+.cf-notice { margin: 0 0 var(--space-3); font-size: var(--text-body1); line-height: var(--lh-compact-text); color: var(--primary-text-strong); }
 
 .cf-table .cf-from { max-width: 22rem; }
 
@@ -53,7 +53,7 @@ tr.cf-claim-row > td { background: var(--gray-50); padding: var(--space-4) var(-
 
 .cf-claim-field { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-body1); line-height: var(--lh-compact-text); }
 
-.cf-claim-field > label, .cf-field-label { font-weight: 500; color: var(--gray-900); }
+.cf-claim-field > label, .cf-field-label { font-weight: 500; color: var(--gray-700); }
 
 .cf-claim-field .hint { margin: 0; }
 
@@ -61,7 +61,7 @@ tr.cf-claim-row > td { background: var(--gray-50); padding: var(--space-4) var(-
 
 .cf-docs { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
-.cf-doc { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); border: 1px solid var(--gray-300); border-radius: var(--radius-md); background: var(--white, #fff); }
+.cf-doc { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); border: 1px solid var(--gray-300); border-radius: var(--radius-md); background: var(--white, var(--surface)); }
 
 .cf-drop { cursor: pointer; }
 

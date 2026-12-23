@@ -3,47 +3,67 @@
 
 /* ---------- Design tokens ---------- */
 :root {
-  --teal-50: #f3fbf9;
-  --teal-100: #e0f8f4;
-  --teal-200: #b8eae2;
-  --teal-500: #019487;
-  --teal-600: #007f73;
-  --teal-700: #103d37;
+  /* Colours point at Abhikalpa's own file (css/vendor/myiitb-colour.css, copied unchanged): <html data-theme="staff |
+     external | student"> picks the theme, data-mode="dark" the mode (js/core/theme.js). UI-11b, user 23 Dec. */
+  --primary: var(--myiitb-primary-background);          /* filled buttons, active tabs, ticks */
+  --primary-hover: var(--myiitb-primary-hover);
+  --on-primary: var(--myiitb-primary-foreground);       /* text on --primary */
+  --primary-text: var(--myiitb-primary-text);           /* links and accent text */
+  --primary-text-strong: var(--myiitb-primary-active);  /* the same, on hover */
+  --ring: var(--myiitb-sidebar-ring);                   /* focus rings, selected and hover borders */
+  --on-fill: var(--myiitb-foreground-inverse);          /* a mark on a status or progress fill */
+  --teal-50: var(--myiitb-background-elevated);         /* accent tint */
+  --teal-100: #e0f8f4;                                  /* stronger accent tint; other themes below */
+  --teal-200: var(--myiitb-border-accent);
+  --accent-blue: #103cc6;                               /* IITB Blue (external.blue.500), a fourth tone on the Faculty Portal */
+  --accent-300: #85cdc2;                                /* the Upload block; other themes below */
+  --teal-500: var(--ring);                              /* old names, for the dev pages only */
+  --teal-600: var(--primary-text);
+  --teal-700: var(--primary-text-strong);
 
-  --gray-50: #f9f9fb;
-  --gray-100: #eff0f3;
-  --gray-200: #e0e1e6;
-  --gray-300: #b9bbc6;
-  --gray-400: #686a75; /* was #80828d; darkened for 4.5:1 contrast (2026-12-02, user) */
-  --gray-500: #4a4b54; /* VD draft Staff greys/500 */
-  --gray-600: #36363c; /* VD draft Staff greys/600 (was referenced but undefined) */
-  --gray-700: #1e1f24;
+  --gray-50: var(--myiitb-background-muted);
+  --gray-100: var(--myiitb-secondary-hover);
+  --gray-200: var(--myiitb-border-default);
+  --gray-300: var(--myiitb-border-subtle);
+  --gray-400: var(--myiitb-foreground-secondary);
+  --gray-500: #4a4b54;                                  /* primitives gray.500; dark below */
+  --gray-600: #36363c;                                  /* primitives gray.600; dark below */
+  --gray-700: var(--myiitb-foreground-primary);
+  --black: #000000;                                     /* table headings, MOU codes; dark below */
+  --fill-active: var(--myiitb-background-active);       /* grey bars, dots and tracks */
+  --field-bg: var(--myiitb-field-background);
+  --disabled-bg: var(--myiitb-disabled-background);
+  --disabled-text: var(--myiitb-disabled-foreground);
 
-  --page-bg: #f5f9f8;
-  --surface: #ffffff;
+  --page-bg: var(--myiitb-background-page);
+  --surface: var(--myiitb-background-surface);
 
-  --success: #43a35e;
-  --error: #d65a4a;
-  --warning: #e8a100;
-  --info: #2f80ed;
-  --info-bg: #eef6ff;
-  /* Status tints = VD draft error/success/warning 50 */
-  --error-bg: #fff1ef;
-  --danger: #b91c1c;        /* Abhikalpa danger.text / danger.background — destructive actions (Delete) */
-  --danger-hover: #991b1b;  /* Abhikalpa danger.hover */
-  --success-bg: #eef7f0;
-  --warning-bg: #fff7e6;
+  --success: var(--myiitb-status-success);
+  --error: var(--myiitb-status-error);
+  --warning: var(--myiitb-status-warning);
+  --info: var(--myiitb-status-info);
+  --success-bg: var(--myiitb-status-success-tint);
+  --error-bg: var(--myiitb-status-error-tint);
+  --warning-bg: var(--myiitb-status-warning-tint);
+  --info-bg: var(--myiitb-status-info-tint);
+  --status-success: var(--success);
+  --status-success-border: var(--myiitb-status-success-border);
+  --status-warning: var(--warning);
+  --status-warning-border: var(--myiitb-status-warning-border);
+  --status-error: var(--error);
+  --status-error-border: var(--myiitb-status-error-border);
+  --status-info: var(--info);
+  --status-info-border: var(--myiitb-status-info-border);
+  --danger: var(--myiitb-danger-text);                  /* destructive text and borders (Delete) */
+  --danger-fill: var(--myiitb-danger-background);
+  --danger-hover: var(--myiitb-danger-hover);
+  --progress-accent: var(--primary-text);
 
-  /* Status chip and progress marks (Abhikalpa status.*, primary.text, border.subtle; user 22 Dec) */
-  --status-success: #15803d;
-  --status-success-border: #97c7a8;
-  --status-warning: #b45309;
-  --status-warning-border: #e1b58e;
-  --status-error: #b91c1c;
-  --status-error-border: #e39c9b;
-  --status-info: #2563eb;
-  --status-info-border: #9ebbf7;
-  --progress-accent: #006b61;
+  /* Calendar and grid squares: Abhikalpa's status steps 400 / 500 as a tint on the surface */
+  --cal-ok: color-mix(in srgb, #43a35e 26%, var(--surface));
+  --cal-wait: color-mix(in srgb, #e8a100 28%, var(--surface));
+  --cal-bad: color-mix(in srgb, #d65a4a 30%, var(--surface));
+  --cal-leave: color-mix(in srgb, #2f80ed 22%, var(--surface));
 
   --radius-sm: 0.5rem;  /* draft has no 6 — smallest draft radius is 8 (= md) */
   --radius-md: 0.5rem;
@@ -51,13 +71,6 @@
   --radius-menu: 0.875rem;  /* 14, Abhikalpa radius.menu: menus and popovers that open over the page (10 Dec) */
   --shadow-menu: 0 20px 40px -10px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.06);  /* Abhikalpa shadow.menu — layers only */
   --radius-pill: 999px;
-
-  /* Candidate portal accent (overrides teal tokens on body.role-candidate) */
-  --cand-blue: #1D4ED8;
-  --cand-blue-600: #1e40af;
-  --cand-blue-700: #1e3a8a;
-  --cand-blue-100: #dbeafe;
-  --cand-blue-50: #eff6ff;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -133,19 +146,37 @@
   --font-mono: "DM Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 
   /* Data-table stripe / chrome */
-  --table-header-bg: #f9f9fb; /* Abhikalpa background.muted (16 Dec) */
-  --table-row-odd: #ffffff;
-  --table-row-even: #f9f9fb;
-  --table-row-line: #e0e1e6;
+  --table-header-bg: var(--gray-50); /* Abhikalpa background.muted (16 Dec) */
+  --table-row-odd: var(--surface);
+  --table-row-even: var(--gray-50);
+  --table-row-line: var(--gray-200);
+
+  /* Stacking order (Abhikalpa layer.*); 0-2 stay plain numbers for order inside one component */
+  --layer-sticky: var(--myiitb-layer-sticky);          /* 10 */
+  --layer-dropdown: var(--myiitb-layer-dropdown);      /* 20 */
+  --layer-navigation: var(--myiitb-layer-navigation);  /* 30 */
+  --layer-header: var(--myiitb-layer-header);          /* 40 */
+  --layer-toast: var(--myiitb-layer-toast);            /* 70 */
+  --layer-tooltip: var(--myiitb-layer-tooltip);        /* 80 */
+
+  /* Motion (Abhikalpa motion.*, design-tokens.json; not in his CSS files) */
+  --motion-fast: 110ms;       /* fast-02: press, small fades */
+  --motion-moderate: 150ms;   /* moderate-01: hover colours */
+  --motion-reveal: 240ms;     /* moderate-02: things that move or open */
+  --ease-standard: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --ease-entrance: cubic-bezier(0, 0, 0.38, 0.9);
 }
 
-/* Candidate role — blue accent (#1D4ED8) instead of teal */
-body.role-candidate {
-  --teal-50: var(--cand-blue-50);
-  --teal-100: var(--cand-blue-100);
-  --teal-200: #bfdbfe;
-  --teal-500: var(--cand-blue);
-  --teal-600: var(--cand-blue-600);
-  --teal-700: var(--cand-blue-700);
-  --page-bg: #f5f7fb;
+/* The few steps his CSS files don't name for each theme (design-tokens.json primitives) */
+:root[data-theme="external"] { --teal-100: #ddeaff; --accent-300: #80a6f7; }
+:root[data-theme="student"] { --teal-100: #ffd7c3; --accent-300: #ffb99a; }
+
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --teal-100: var(--myiitb-background-active);
+  --gray-500: #b9bbc6;
+  --accent-blue: #80a6f7;
+  --gray-600: #e0e1e6;
+  --black: var(--gray-700);
+  --primary-text-strong: var(--gray-700);
 }

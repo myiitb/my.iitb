@@ -390,10 +390,7 @@
     return '';
   }
   /* Country: its own field, preselected where the party type says it (India for Indian types; never for a foreign individual). */
-  const COUNTRIES = ['India', 'Australia', 'Bangladesh', 'Belgium', 'Brazil', 'Canada', 'China', 'Denmark', 'Finland', 'France',
-    'Germany', 'Israel', 'Italy', 'Japan', 'Malaysia', 'Nepal', 'Netherlands', 'New Zealand', 'Norway', 'Singapore',
-    'South Africa', 'South Korea', 'Spain', 'Sri Lanka', 'Sweden', 'Switzerland', 'Taiwan', 'United Arab Emirates',
-    'United Kingdom', 'United States', 'Other'];
+  const COUNTRIES = MyIITB.COUNTRIES;
   const INDIAN_TYPES = ['Indian Company', 'Indian Individual', 'Government'];
   const countryOpts = (type, v) => '<option value="">Select country</option>' + COUNTRIES.map((c) =>
     '<option' + (c === v ? ' selected' : '') + (c === 'India' && type === 'Foreign Individual' ? ' disabled' : '') + '>' + esc(c) + '</option>').join('');
@@ -677,6 +674,16 @@
           address: realText(c.address) || directoryAddress(c.name),
           contactName: realText(c.contactName), contactDesignation: realText(c.contactDesignation),
           contactEmail: realText(c.contactEmail) || realText(c.email), contactPhone: realText(c.contactPhone) }));
+      });
+      // Its research partners are parties too (PRJ-50, MOU-6, user 22 Dec); one that is also a client is there already.
+      (p.partners || []).forEach((c) => {
+        if (!c || !c.name || c.name === client || (p.clients || []).some((x) => x && x.name === c.name)) return;
+        const dup = otherParties.findIndex((o) => o.name === c.name);
+        if (dup !== -1) otherParties.splice(dup, 1);
+        const known = CLIENTS.find((x) => x.name === c.name) || {};
+        const kind = c.type || known.kind || '';
+        otherParties.push(newParty({ name: c.name, type: kind, typeLabel: kind, from: p.code, fromProject: true,
+          country: c.country || known.country || countryFromKind(kind), address: c.address || known.address || '', contactEmail: c.email || '' }));
       });
     }
     renderOthers();
